@@ -7,12 +7,16 @@
   <meta name="description" content="Professional driver training courses and exam preparation - 1000+ NTSA-style questions">
   <meta name="theme-color" content="#0a192f">
 
-  <!-- ===== FAVICON ===== -->
+  <!-- ===== FAVICON - Inline to avoid 404 ===== -->
   <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGrSURBVHgB7VdLjsIwDDWNQOyKD5WwQd2wZ8EOsStnUWBYMEhQqX8lKvXpJGrlpZN2Ho6dxBOw2Ww2my/AJNurZdl/jmFd1zZ5yI+ygk+UD8d2yfL5gB8gWdd1+jAMoP0fSpIkhCFx1es5v/+yEOi67hCGIYwgiqKk67oX+AjGcRwf8CfwwjRNs5hhaZpmL8gFEo7j+C+P44CZ/6wsy08ulzAMQwjDMN+CIHhGm9frBZqm2R3H8ZeWZT0mSfJGlmUx+GEYhjeoG0IhHMcJqqpKMQxjuJPlF7Isy5FyHMffwzCMw3EcYBjG/zHGkGVZMAxD0DRtMQzDv+M4fgUhboL2lUIIMRLFccxtNpsN6SNZliVMCBGGIee2YZp1BBsFQRAy9nK5RM/nU3H7y+VyS9M0h8MhYYJhGMLv9wu2+QUi0ul0QlnTNB+M8ZcofRiGlIqi4LIsUz4ej5zf7/cTTiRJQtfrlc+Y+Q+hmWlZlhTOsvnFGIu+70PEfTweVItzHMdxFEUR3e93evr7/ULZ7/dLqZqm4XQ6hWma0vF4/DcAEdlRg+2X/IIAAAAASUVORK5CYII=">
+  
+  <!-- Also add a second favicon format for better compatibility -->
+  <link rel="shortcut icon" href="#">
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+  <!-- Single Source of Truth -->
   <script src="supabase.js"></script>
   <style>
     /* Prevent bfcache issues */
@@ -22,7 +26,6 @@
       color: #ffffff; 
       line-height: 1.5; 
       min-height: 100vh;
-      /* Prevent bfcache */ 
       -webkit-backface-visibility: hidden;
       backface-visibility: hidden;
     }
@@ -153,26 +156,25 @@
     // ============================================
     // PREVENT BFCACHE ISSUES
     // ============================================
-    // Prevent page from being stored in bfcache
     window.addEventListener('beforeunload', function(e) {
-        // Cancel any pending connections
         if (window._realtimeChannels) {
             window._realtimeChannels.forEach(channel => {
-                try { supabase.removeChannel(channel); } catch(e) {}
+                try { 
+                    if (typeof supabase !== 'undefined' && supabase.removeChannel) {
+                        supabase.removeChannel(channel); 
+                    }
+                } catch(e) {}
             });
         }
     });
 
-    // Handle page visibility change to reconnect if needed
     document.addEventListener('visibilitychange', function() {
         if (document.visibilityState === 'visible') {
-            // Page became visible again - refresh data if needed
             if (window._needsRefresh) {
                 loadData().then(() => renderPage(currentPage));
                 window._needsRefresh = false;
             }
         } else {
-            // Page hidden - mark for refresh
             window._needsRefresh = true;
         }
     });
@@ -496,6 +498,7 @@
 
     // ============================================
     // VIEW COURSE - Navigates to course-detail.html
+    // FIXED: No more "course?id=2" 404 errors
     // ============================================
     function viewCourse(courseId) {
         console.log('Viewing course:', courseId);
@@ -509,7 +512,7 @@
         // Check if user is enrolled
         if (isEnrolled(courseId)) {
             console.log('User is enrolled, redirecting to course-detail.html?id=' + courseId);
-            // Use window.location for navigation
+            // FIXED: Use course-detail.html not course?id=2
             window.location.href = `course-detail.html?id=${courseId}`;
         } else {
             console.log('User not enrolled, starting enrollment process');
@@ -559,6 +562,7 @@
                         <i class="fas fa-exclamation-triangle" style="font-size:3rem;color:var(--warning);"></i>
                         <h2>Configuration Error</h2>
                         <p>MEIDrive API not loaded. Please ensure supabase.js is loaded correctly.</p>
+                        <button class="btn btn-primary" onclick="location.reload()">Retry</button>
                     </div>
                 </div>`;
             return;
