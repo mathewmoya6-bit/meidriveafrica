@@ -1,9 +1,9 @@
-// ============================================
+update here // ============================================
 // MEI DRIVE AFRICA - SINGLE SOURCE OF TRUTH
 // ============================================
 
 const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
 
 // ✅ CORRECT BACKEND URL - Your Render deployment
 const API_BASE_URL = 'https://meidriveafrica-backend.onrender.com';
@@ -15,7 +15,6 @@ const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // STORAGE BUCKET CONFIGURATION
 // ============================================
 const COURSE_IMAGE_BUCKET = 'course-images';
-const UNIT_IMAGE_BUCKET = 'unit-images';  // NEW: For unit/lesson images
 const QUIZ_IMAGE_BUCKET = 'quiz-images';
 const QUIZ_IMAGE_FOLDER = 'questions';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5MB
@@ -226,38 +225,7 @@ async function deleteCourseImage(path) {
 }
 
 // ============================================
-// UNIT IMAGES (Supabase Storage) – NEW
-// ============================================
-async function uploadUnitImage(file) {
-    if (!file) return null;
-
-    const check = validateImageFile(file);
-    if (!check.valid) throw new Error(check.error);
-
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-
-    const { error } = await supabase.storage
-        .from(UNIT_IMAGE_BUCKET)
-        .upload(path, file, { contentType: file.type, upsert: false });
-
-    if (error) throw error;
-
-    const { data } = supabase.storage.from(UNIT_IMAGE_BUCKET).getPublicUrl(path);
-    return { url: data.publicUrl, path };
-}
-
-async function deleteUnitImage(path) {
-    if (!path) return;
-    try {
-        await supabase.storage.from(UNIT_IMAGE_BUCKET).remove([path]);
-    } catch (error) {
-        console.error('Failed to delete unit image:', error.message);
-    }
-}
-
-// ============================================
-// QUIZ IMAGES (Supabase Storage)
+// QUIZ IMAGES (Supabase Storage) – NEW
 // ============================================
 async function uploadQuizImage(file) {
     if (!file) return null;
@@ -465,49 +433,18 @@ async function updateProgress(userId, courseId, progress) {
 }
 
 // ============================================
-// REAL-TIME COURSE SUBSCRIPTION (IMPROVED)
+// REAL-TIME COURSE SUBSCRIPTION
 // ============================================
 function subscribeToCourses(callback) {
-    try {
-        // Check if we have a session before subscribing
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            if (!session) {
-                console.warn('⚠️ No active session for real-time subscription');
-                return;
-            }
-            console.log('✅ Session found, setting up real-time subscription...');
-        }).catch(() => {});
-        
-        const channel = supabase
-            .channel('courses-changes')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, async () => {
-                try {
-                    const courses = await getAllCourses();
-                    if (callback) callback(courses);
-                } catch (err) {
-                    console.warn('Error in real-time callback:', err);
-                }
-            })
-            .subscribe((status) => {
-                if (status === 'SUBSCRIBED') {
-                    console.log('✅ Real-time subscription active');
-                } else if (status === 'CHANNEL_ERROR') {
-                    console.warn('⚠️ Real-time subscription error');
-                }
-            });
+    const channel = supabase
+        .channel('courses-changes')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, async () => {
+            const courses = await getAllCourses();
+            callback(courses);
+        })
+        .subscribe();
 
-        return () => {
-            try {
-                supabase.removeChannel(channel);
-                console.log('✅ Real-time subscription removed');
-            } catch (e) {
-                console.warn('Error removing channel:', e);
-            }
-        };
-    } catch (error) {
-        console.warn('Failed to setup real-time subscription:', error);
-        return () => {};
-    }
+    return () => supabase.removeChannel(channel);
 }
 
 // ============================================
@@ -704,11 +641,7 @@ window.MEIDrive = {
     uploadCourseImage,
     deleteCourseImage,
     
-    // Unit images (NEW)
-    uploadUnitImage,
-    deleteUnitImage,
-    
-    // Quiz images
+    // Quiz images (NEW)
     uploadQuizImage,
     deleteQuizImage,
     
@@ -746,8 +679,6 @@ console.log('📚 Courses: LEARNER HUB, PSV, EV, REFRESHER, BODA, SCHOOL BUS, DE
 console.log('💰 M-Pesa Paybill: 4095377');
 console.log('⚠️  REAL MONEY will be deducted from M-Pesa accounts');
 console.log('🔗 Backend API:', API_BASE_URL);
-console.log('🖼️  Course images stored in: course-images');
-console.log('🖼️  Unit images stored in: unit-images (NEW)');
 console.log('🖼️  Quiz images stored in: quiz-images/questions');
 console.log('==============================================================');
 
