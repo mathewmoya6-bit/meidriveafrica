@@ -539,14 +539,25 @@
         document.getElementById('page-content').innerHTML = `<div class="container" style="padding-top:90px;"><h1 class="section-title">All <span>Professional Courses</span></h1><div class="grid">${courses.map(c => `<div class="card" onclick="viewCourse(${c.id})"><i class="fas ${c.icon}" style="font-size:1.8rem;color:${c.color}"></i><h3>${escapeHtml(c.short_name)}${isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : ''}</h3><p>${escapeHtml(c.description || '')}</p><div class="course-price">KES ${c.price.toLocaleString()}</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(${c.id})">${isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now'}</button></div>`).join('')}</div></div>`;
     }
 
+    // ============================================
+    // VIEW COURSE - FIXED REDIRECT
+    // ============================================
     function viewCourse(courseId) {
+        console.log('Viewing course:', courseId); // Debug log
+        
         // Course ID 8 is the quiz course
         if (courseId === 8) {
             navigateTo('quiz');
-        } else if (isEnrolled(courseId)) {
+            return;
+        }
+        
+        // Check if user is enrolled
+        if (isEnrolled(courseId)) {
+            console.log('User is enrolled, redirecting to course-detail.html?id=' + courseId);
             // Navigate to course detail page - both files are in the same directory
             window.location.href = `course-detail.html?id=${courseId}`;
         } else {
+            console.log('User not enrolled, starting enrollment process');
             enrollCourse(courseId);
         }
     }
