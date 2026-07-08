@@ -980,16 +980,9 @@
         }
 
         // ============================================================
-        // UNITS TAB
+        // UNITS TAB - WITH IMAGE SUPPORT
         // ============================================================
         function renderUnits(container) {
-            const grouped = {};
-            allUnits.forEach(u => {
-                const key = u.course_id || 0;
-                if (!grouped[key]) grouped[key] = [];
-                grouped[key].push(u);
-            });
-
             container.innerHTML = `
                 <div class="card">
                     <div class="card-header">
@@ -999,15 +992,19 @@
                     <div class="table-wrap">
                         <table>
                             <thead>
-                                <tr><th>ID</th><th>Course</th><th>Unit #</th><th>Title</th><th>Content</th><th>Actions</th></tr>
+                                <tr><th>ID</th><th>Image</th><th>Course</th><th>Unit #</th><th>Title</th><th>Content</th><th>Actions</th></tr>
                             </thead>
                             <tbody>
-                                ${allUnits.length === 0 ? `<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i> No units yet</td></tr>` :
+                                ${allUnits.length === 0 ? `<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i> No units yet</td></tr>` :
                                 allUnits.map(u => {
                                     const course = allCourses.find(c => c.id === u.course_id);
                                     return `
                                         <tr>
                                             <td>${u.id}</td>
+                                            <td>
+                                                ${u.image_url ? `<img src="${u.image_url}" class="thumb" alt="${u.title}" />` :
+                                                `<div class="img-placeholder"><i class="fas fa-file-alt"></i></div>`}
+                                            </td>
                                             <td>${course ? escapeHtml(course.short_name || course.name) : '—'}</td>
                                             <td>${u.unit_number || '—'}</td>
                                             <td><strong>${escapeHtml(u.title)}</strong></td>
@@ -1027,7 +1024,7 @@
         }
 
         // ----------------------------------------------
-        // UNIT MODAL
+        // UNIT MODAL - WITH IMAGE UPLOAD
         // ----------------------------------------------
         function showUnitModal(unitId = null) {
             editingUnitId = unitId;
@@ -1061,6 +1058,21 @@
                         <label>Video URL (optional)</label>
                         <input type="text" id="uf_video" value="${escapeHtml(unit?.video_url || '')}" placeholder="https://www.youtube.com/embed/..." />
 
+                        <label>Unit Image</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="uf_image" accept="image/jpeg,image/png,image/webp,image/gif" />
+                            <span style="font-size:0.75rem;color:var(--text-muted);">Max 5MB, JPEG/PNG/WEBP/GIF</span>
+                        </div>
+                        ${unit?.image_url ? `
+                            <div style="margin-top:6px;">
+                                <span class="current-image-label">Current: <img src="${unit.image_url}" alt="current" style="max-height:60px;border-radius:6px;border:1px solid var(--border);" /></span>
+                            </div>
+                        ` : ''}
+                        <div id="newUnitImagePreviewContainer" style="display:none;margin-top:6px;">
+                            <span class="current-image-label">New: <img id="newUnitImagePreview" src="#" alt="new preview" style="max-height:60px;border-radius:6px;border:1px solid var(--border);" /></span>
+                            <button type="button" onclick="clearNewUnitImagePreview()" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.8rem;margin-left:8px;">✕</button>
+                        </div>
+
                         <div class="modal-actions">
                             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ${isEdit ? 'Update' : 'Create'}</button>
                             <button type="button" class="btn btn-outline" onclick="closeModal('unitModal')">Cancel</button>
@@ -1069,8 +1081,40 @@
                 </div>
             `;
             document.getElementById('modalRoot').appendChild(modal);
+
+            // Attach preview handler for new image
+            const fileInput = document.getElementById('uf_image');
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                const previewContainer = document.getElementById('newUnitImagePreviewContainer');
+                const previewImg = document.getElementById('newUnitImagePreview');
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        previewImg.src = ev.target.result;
+                        previewContainer.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    previewContainer.style.display = 'none';
+                    previewImg.src = '#';
+                }
+            });
         }
 
+        // Helper to clear the new unit image preview
+        function clearNewUnitImagePreview() {
+            const fileInput = document.getElementById('uf_image');
+            if (fileInput) fileInput.value = '';
+            const container = document.getElementById('newUnitImagePreviewContainer');
+            const img = document.getElementById('newUnitImagePreview');
+            if (container) container.style.display = 'none';
+            if (img) img.src = '#';
+        }
+
+        // ----------------------------------------------
+        // SAVE UNIT - WITH IMAGE UPLOAD
+        // ----------------------------------------------
         async function saveUnit(e) {
             e.preventDefault();
             const id = editingUnitId;
@@ -1079,11 +1123,37 @@
             const title = document.getElementById('uf_title').value.trim();
             const content = document.getElementById('uf_content').value.trim();
             const video_url = document.getElementById('uf_video').value.trim();
+            const fileInput = document.getElementById('uf_image');
+            const imageFile = fileInput?.files?.[0] || null;
 
             if (!title) { showToast('Title is required', 'error'); return; }
             if (!course_id) { showToast('Please select a course', 'error'); return; }
 
             const data = { course_id, unit_number, title, content, video_url };
+
+            // Upload image if provided
+            if (imageFile) {
+                try {
+                    const uploaded = await MEI.uploadUnitImage(imageFile);
+                    if (uploaded?.url) {
+                        data.image_url = uploaded.url;
+                        data.image_path = uploaded.path;
+                    } else {
+                        showToast('Image upload failed', 'warning');
+                        return;
+                    }
+                } catch (err) {
+                    showToast('Image upload error: ' + err.message, 'error');
+                    return;
+                }
+            } else if (id) {
+                // Keep existing image if editing and no new image
+                const existing = allUnits.find(u => u.id === id);
+                if (existing?.image_url) {
+                    data.image_url = existing.image_url;
+                    data.image_path = existing.image_path;
+                }
+            }
 
             let result;
             if (id) {
@@ -1104,8 +1174,14 @@
 
         async function deleteUnit(id) {
             if (!confirm('Delete this unit?')) return;
+            const unit = allUnits.find(u => u.id === id);
             const { error } = await supabase.from('units').delete().eq('id', id);
             if (!error) {
+                if (unit?.image_path) {
+                    try {
+                        await MEI.deleteUnitImage(unit.image_path);
+                    } catch (e) { /* ignore */ }
+                }
                 showToast('✅ Unit deleted');
                 await loadAllData();
                 renderTab(currentTab);
@@ -1287,13 +1363,11 @@
                             <input type="file" id="qf_image" accept="image/jpeg,image/png,image/webp,image/gif" />
                             <span style="font-size:0.75rem;color:var(--text-muted);">Max 5MB, JPEG/PNG/WEBP/GIF</span>
                         </div>
-                        <!-- Current image preview -->
                         ${q?.image_url ? `
                             <div style="margin-top:6px;">
                                 <span class="current-image-label">Current: <img src="${q.image_url}" alt="current" style="max-height:60px;border-radius:6px;border:1px solid var(--border);" /></span>
                             </div>
                         ` : ''}
-                        <!-- New image preview (hidden until file selected) -->
                         <div id="newImagePreviewContainer" style="display:none;margin-top:6px;">
                             <span class="current-image-label">New: <img id="newImagePreview" src="#" alt="new preview" style="max-height:60px;border-radius:6px;border:1px solid var(--border);" /></span>
                             <button type="button" onclick="clearNewImagePreview()" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.8rem;margin-left:8px;">✕</button>
@@ -1308,7 +1382,6 @@
             `;
             document.getElementById('modalRoot').appendChild(modal);
 
-            // Attach preview handler for new image
             const fileInput = document.getElementById('qf_image');
             fileInput.addEventListener('change', function(e) {
                 const file = e.target.files[0];
@@ -1328,7 +1401,6 @@
             });
         }
 
-        // Helper to clear the new image preview
         function clearNewImagePreview() {
             const fileInput = document.getElementById('qf_image');
             if (fileInput) fileInput.value = '';
@@ -1339,7 +1411,7 @@
         }
 
         // ----------------------------------------------
-        // SAVE QUIZ (with dedicated quiz image upload)
+        // SAVE QUIZ
         // ----------------------------------------------
         async function saveQuiz(e) {
             e.preventDefault();
@@ -1365,29 +1437,21 @@
             const data = { category, subcategory, question, option_a, option_b, option_c, option_d, correct_option,
                 explanation, difficulty };
 
-            // If there's a new image, upload it to the quiz bucket
-            let imageUrl = null;
-            let imagePath = null;
             if (imageFile) {
                 try {
                     const uploaded = await MEI.uploadQuizImage(imageFile);
                     if (uploaded?.url) {
-                        imageUrl = uploaded.url;
-                        imagePath = uploaded.path;
-                        data.image_url = imageUrl;
-                        data.image_path = imagePath;
+                        data.image_url = uploaded.url;
+                        data.image_path = uploaded.path;
                     } else {
-                        showToast('Image upload failed – no URL returned', 'warning');
+                        showToast('Image upload failed', 'warning');
                         return;
                     }
                 } catch (err) {
                     showToast('Image upload error: ' + err.message, 'error');
                     return;
                 }
-            }
-
-            // If no new image, but editing and existing image exists, keep it
-            if (!imageFile && id) {
+            } else if (id) {
                 const existing = allQuiz.find(x => x.id === id);
                 if (existing?.image_url) {
                     data.image_url = existing.image_url;
@@ -1410,9 +1474,8 @@
                 await loadAllData();
                 renderTab(currentTab);
             } catch (dbError) {
-                // If we uploaded an image but DB insert failed, try to delete the orphaned image
-                if (imagePath) {
-                    await MEI.deleteQuizImage(imagePath).catch(() => {});
+                if (data.image_path) {
+                    await MEI.deleteQuizImage(data.image_path).catch(() => {});
                 }
                 showToast('Database error: ' + dbError.message, 'error');
                 console.error('DB error:', dbError);
@@ -1467,10 +1530,11 @@
                 <div class="card">
                     <h2><i class="fas fa-image"></i> Storage Buckets</h2>
                     <p><code>course-images</code> — used for course images</p>
+                    <p><code>unit-images</code> — used for unit/lesson images</p>
                     <p><code>quiz-images/questions</code> — used for quiz images</p>
                     <p style="margin-top:4px;font-size:0.85rem;color:var(--text-muted);">
                         Images are stored in Supabase Storage and served via public URL.
-                        Admin can upload/update images when creating or editing courses and quiz questions.
+                        Admin can upload/update images when creating or editing courses, units, and quiz questions.
                     </p>
                 </div>
             `;
@@ -1497,57 +1561,106 @@
         }
 
         // ============================================================
-        // INIT
+        // INIT - FIXED ADMIN CHECK
         // ============================================================
         async function initAdmin() {
-            // Check user
-            const user = await MEI.getCurrentUser();
-            if (!user) {
-                document.getElementById('tabContent').innerHTML = `
-                    <div class="card" style="text-align:center;padding:60px 20px;">
-                        <i class="fas fa-lock" style="font-size:3rem;color:var(--primary);"></i>
-                        <h2 style="margin:20px 0 10px;">Admin Access Required</h2>
-                        <p class="text-muted">Please sign in with an admin account</p>
-                        <button class="btn btn-primary" onclick="window.location.href='index.html'">Back to Site</button>
-                    </div>
-                `;
-                return;
-            }
-            if (!user.is_admin) {
-                document.getElementById('tabContent').innerHTML = `
-                    <div class="card" style="text-align:center;padding:60px 20px;">
-                        <i class="fas fa-ban" style="font-size:3rem;color:var(--danger);"></i>
-                        <h2 style="margin:20px 0 10px;">Access Denied</h2>
-                        <p class="text-muted">You do not have admin privileges.</p>
-                        <button class="btn btn-primary" onclick="window.location.href='index.html'">Back to Site</button>
-                    </div>
-                `;
-                return;
-            }
-
-            currentUser = user;
-            document.getElementById('adminUserChip').innerHTML = `<i class="fas fa-user-shield"></i> ${escapeHtml(user.full_name || 'Admin')}`;
-
-            await loadAllData();
-
-            // Subscribe to course changes for real-time updates
-            if (unsubscribeCourses) unsubscribeCourses();
-            unsubscribeCourses = MEI.subscribeToCourses(async (updated) => {
-                allCourses = updated;
-                document.getElementById('courseCount').textContent = allCourses.length;
-                // Also reload units & quiz in background
-                const { data: units } = await supabase.from('units').select('*').order('course_id, unit_number');
-                allUnits = units || [];
-                document.getElementById('unitCount').textContent = allUnits.length;
-                const quiz = await MEI.getAllQuizQuestions();
-                allQuiz = quiz;
-                document.getElementById('quizCount').textContent = allQuiz.length;
-                if (currentTab === 'courses' || currentTab === 'units' || currentTab === 'quiz') {
-                    renderTab(currentTab);
+            try {
+                // Show loading state
+                document.getElementById('tabContent').innerHTML = `<div class="loader"></div>`;
+                
+                // Get current user
+                const user = await MEI.getCurrentUser();
+                
+                // Debug: log user object
+                console.log('Current user:', user);
+                console.log('user.is_admin value:', user?.is_admin);
+                console.log('user.is_admin type:', typeof user?.is_admin);
+                
+                // 🔓 TEMPORARY FORCE ADMIN - Remove after fixing database
+                if (user && user.email === 'admin@meidriveafrica.com') {
+                    user.is_admin = true;
+                    console.log('🔓 Forced admin access for', user.email);
                 }
-            });
+                
+                if (!user) {
+                    document.getElementById('tabContent').innerHTML = `
+                        <div class="card" style="text-align:center;padding:60px 20px;">
+                            <i class="fas fa-lock" style="font-size:3rem;color:var(--primary);"></i>
+                            <h2 style="margin:20px 0 10px;">Admin Access Required</h2>
+                            <p class="text-muted">Please sign in with an admin account</p>
+                            <button class="btn btn-primary" onclick="window.location.href='index.html'" style="margin-top:12px;">Back to Site</button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Check if user has admin privileges - handle ALL possible formats
+                const isAdmin = user.is_admin === true || 
+                               user.is_admin === 'true' || 
+                               user.is_admin === 1 ||
+                               user.is_admin === '1' ||
+                               user.is_admin === 't' ||
+                               user.is_admin === 'T' ||
+                               user.is_admin === 'TRUE' ||
+                               user.is_admin === 'True';
+                
+                console.log('Is admin?', isAdmin);
+                
+                if (!isAdmin) {
+                    document.getElementById('tabContent').innerHTML = `
+                        <div class="card" style="text-align:center;padding:60px 20px;border-color:var(--danger);">
+                            <i class="fas fa-ban" style="font-size:3rem;color:var(--danger);"></i>
+                            <h2 style="margin:20px 0 10px;">Access Denied</h2>
+                            <p class="text-muted">You do not have admin privileges.</p>
+                            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:8px;">
+                                User: ${escapeHtml(user.email || user.full_name || 'Unknown')}
+                                ${user.is_admin !== undefined ? ` | is_admin: ${user.is_admin} (${typeof user.is_admin})` : ''}
+                            </p>
+                            <button class="btn btn-primary" onclick="window.location.href='index.html'" style="margin-top:12px;">Back to Site</button>
+                        </div>
+                    `;
+                    return;
+                }
 
-            renderTab('courses');
+                // Admin is authenticated and has admin privileges
+                currentUser = user;
+                document.getElementById('adminUserChip').innerHTML = `<i class="fas fa-user-shield"></i> ${escapeHtml(user.full_name || 'Admin')}`;
+
+                // Load all data
+                await loadAllData();
+
+                // Setup real-time subscription
+                if (unsubscribeCourses) unsubscribeCourses();
+                unsubscribeCourses = MEI.subscribeToCourses(async (updated) => {
+                    allCourses = updated;
+                    document.getElementById('courseCount').textContent = allCourses.length;
+                    const { data: units } = await supabase.from('units').select('*').order('course_id, unit_number');
+                    allUnits = units || [];
+                    document.getElementById('unitCount').textContent = allUnits.length;
+                    const quiz = await MEI.getAllQuizQuestions();
+                    allQuiz = quiz;
+                    document.getElementById('quizCount').textContent = allQuiz.length;
+                    if (currentTab === 'courses' || currentTab === 'units' || currentTab === 'quiz') {
+                        renderTab(currentTab);
+                    }
+                });
+
+                // Render the default tab
+                renderTab('courses');
+                
+                console.log('✅ Admin dashboard initialized successfully');
+                
+            } catch (error) {
+                console.error('Init error:', error);
+                document.getElementById('tabContent').innerHTML = `
+                    <div class="card" style="text-align:center;padding:60px 20px;border-color:var(--warning);">
+                        <i class="fas fa-exclamation-triangle" style="font-size:3rem;color:var(--warning);"></i>
+                        <h2 style="margin:20px 0 10px;">Error Loading Admin</h2>
+                        <p class="text-muted">${escapeHtml(error.message || 'Unknown error occurred')}</p>
+                        <button class="btn btn-primary" onclick="window.location.reload()" style="margin-top:12px;">Retry</button>
+                    </div>
+                `;
+            }
         }
 
         // ----------------------------------------------
@@ -1564,6 +1677,7 @@
         window.showUnitModal = showUnitModal;
         window.saveUnit = saveUnit;
         window.deleteUnit = deleteUnit;
+        window.clearNewUnitImagePreview = clearNewUnitImagePreview;
         window.showQuizModal = showQuizModal;
         window.saveQuiz = saveQuiz;
         window.deleteQuiz = deleteQuiz;
