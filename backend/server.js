@@ -1,7 +1,7 @@
-import express from 'express';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import axios from 'axios';
+const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+const axios = require('axios');
 
 dotenv.config();
 
@@ -11,11 +11,6 @@ const BACKEND_URL = process.env.BACKEND_URL || 'https://meidriveafrica-backend.o
 
 // ============================================
 // M-Pesa Credentials - PRODUCTION (REAL MONEY)
-// REQUIRED from environment only. No hardcoded fallback values —
-// if one of these is missing, the app must fail loudly at startup
-// rather than silently falling back to a secret baked into source.
-// Set these in the Render dashboard (render.yaml already marks
-// them `sync: false`, which means "set manually, don't commit").
 // ============================================
 const REQUIRED_ENV_VARS = ['MPESA_CONSUMER_KEY', 'MPESA_CONSUMER_SECRET', 'MPESA_PASSKEY'];
 const missingVars = REQUIRED_ENV_VARS.filter((key) => !process.env[key]);
@@ -29,7 +24,6 @@ if (missingVars.length > 0) {
 const MPESA_CONSUMER_KEY = process.env.MPESA_CONSUMER_KEY;
 const MPESA_CONSUMER_SECRET = process.env.MPESA_CONSUMER_SECRET;
 const MPESA_PASSKEY = process.env.MPESA_PASSKEY;
-// Shortcode is the public paybill number, not a secret — safe to default.
 const MPESA_SHORTCODE = process.env.MPESA_SHORTCODE || '4095377';
 const MPESA_CALLBACK_URL = `${BACKEND_URL}/api/payments/mpesa/callback`;
 
@@ -46,9 +40,8 @@ app.use(express.json({ limit: '10mb' }));
 // TIMEOUT HANDLING FIXES - CRITICAL FOR RENDER
 // ============================================
 
-// Increase server timeout
 app.use((req, res, next) => {
-    req.setTimeout(120000); // 2 minutes
+    req.setTimeout(120000);
     res.setTimeout(120000);
     next();
 });
@@ -74,7 +67,7 @@ app.get('/health', (req, res) => {
 });
 
 // ============================================
-// HELPER FUNCTIONS WITH BETTER ERROR HANDLING
+// HELPER FUNCTIONS
 // ============================================
 
 function getTimestamp() {
@@ -112,7 +105,6 @@ async function getMpesaAccessToken() {
         console.error('Status:', error.response?.status);
         console.error('Message:', error.message);
         
-        // Don't throw for network errors - return null and let caller handle
         if (error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND') {
             throw new Error('Network error connecting to Safaricom. Please check your internet connection.');
         }
@@ -211,7 +203,6 @@ app.post('/api/payments/mpesa/initiate', async (req, res) => {
             }
             console.log('Formatted Phone:', formattedPhone);
 
-            // Get Access Token with timeout
             console.log('🔑 Getting access token...');
             const accessToken = await getMpesaAccessToken();
             console.log('✅ Access token obtained');
@@ -269,7 +260,6 @@ app.post('/api/payments/mpesa/initiate', async (req, res) => {
         }
     };
     
-    // Execute with retry logic
     while (retryCount < maxRetries) {
         try {
             const result = await attemptPayment();
@@ -454,7 +444,7 @@ app.use((err, req, res, next) => {
 });
 
 // ============================================
-// START SERVER WITH PROPER HANDLING
+// START SERVER
 // ============================================
 
 const server = app.listen(PORT, '0.0.0.0', () => {
@@ -490,4 +480,4 @@ process.on('SIGTERM', () => {
     });
 });
 
-export default app;
+module.exports = app;
