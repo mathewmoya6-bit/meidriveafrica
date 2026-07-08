@@ -1,9 +1,43 @@
 services:
+  # ============================================
+  # FRONTEND STATIC SITE - meidriveafrica
+  # ============================================
+  - type: web
+    name: meidriveafrica
+    runtime: static
+    repo: https://github.com/mathewmoya6-bit/meidriveafrica
+    plan: free
+    staticPublishPath: ./public
+    buildCommand: npm install || echo "No build needed"
+    envVars:
+      - key: NODE_VERSION
+        value: 18
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /index.html
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    domains:
+      - meidriveafrica.onrender.com
+
+  # ============================================
+  # BACKEND API - meidriveafrica-backend
+  # ============================================
   - type: web
     name: meidriveafrica-backend
     runtime: node
-    repo: https://github.com/meidriveafrica/backend
+    repo: https://github.com/mathewmoya6-bit/meidriveafrica-backend
     plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    numInstances: 1
     envVars:
       - key: NODE_ENV
         value: production
@@ -11,6 +45,12 @@ services:
         value: 10000
       - key: BACKEND_URL
         value: https://meidriveafrica-backend.onrender.com
+      - key: FRONTEND_URL
+        value: https://meidriveafrica.onrender.com
+      - key: SUPABASE_URL
+        value: https://qpqkmmkrzxlhcpccefjn.supabase.co
+      - key: SUPABASE_ANON_KEY
+        value: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s
       - key: MPESA_CONSUMER_KEY
         sync: false
       - key: MPESA_CONSUMER_SECRET
@@ -19,9 +59,5 @@ services:
         sync: false
       - key: MPESA_SHORTCODE
         value: 4095377
-    buildCommand: npm install
-    startCommand: npm start
-    healthCheckPath: /health
-    numInstances: 1
     domains:
       - meidriveafrica-backend.onrender.com
