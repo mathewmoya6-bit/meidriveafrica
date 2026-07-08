@@ -13,6 +13,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+  <!-- Single Source of Truth -->
+  <script src="supabase.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #0a192f 0%, #0d2137 50%, #0a192f 100%); color: #ffffff; line-height: 1.5; min-height: 100vh; }
@@ -141,101 +143,9 @@
 
 <script>
     // ============================================
-    // SUPABASE CONFIG
+    // USE SINGLE SOURCE OF TRUTH (MEIDrive)
     // ============================================
-    const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
-    const BACKEND_URL = 'https://meidriveafrica-backend.onrender.com';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true }
-    });
-
-    // ============================================
-    // MEI DRIVE API WRAPPER
-    // ============================================
-    const MEI = {
-        getCurrentUser: async () => {
-            const { data: { user } } = await supabase.auth.getUser();
-            if (!user) return null;
-            const { data: profile } = await supabase.from('user_profiles').select('*').eq('id', user.id).maybeSingle();
-            return { ...user, ...profile };
-        },
-        signOut: () => supabase.auth.signOut(),
-        signIn: async (email, password) => {
-            const { error } = await supabase.auth.signInWithPassword({ email, password });
-            if (error) return { success: false, error: error.message };
-            return { success: true };
-        },
-        signUp: async (email, password, fullName) => {
-            const { error } = await supabase.auth.signUp({
-                email, password,
-                options: { data: { full_name: fullName || email.split('@')[0] } }
-            });
-            if (error) return { success: false, error: error.message };
-            return { success: true };
-        },
-        getAllCourses: async () => {
-            const { data } = await supabase.from('courses').select('*').order('id');
-            return data || [];
-        },
-        getAllQuizQuestions: async () => {
-            const { data } = await supabase.from('quiz_questions').select('*');
-            return data || [];
-        },
-        getUserEnrollments: async (userId) => {
-            const { data } = await supabase.from('enrollments').select('course_id').eq('user_id', userId).eq('status', 'active');
-            return data || [];
-        },
-        createEnrollment: async (userId, courseId, amount, transactionId = null) => {
-            const { error } = await supabase.from('enrollments').insert({
-                user_id: userId,
-                course_id: courseId,
-                amount_paid: amount,
-                transaction_id: transactionId,
-                status: 'active',
-                enrolled_at: new Date().toISOString()
-            });
-            if (error && error.code === '23505') return { success: true, message: 'Already enrolled' };
-            if (error) return { success: false, error: error.message };
-            return { success: true };
-        },
-        initiateMpesaPayment: async (phone, amount, courseId, userId, email, courseName) => {
-            try {
-                const response = await fetch(`${BACKEND_URL}/api/v1/payments/mpesa/initiate`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        phoneNumber: phone,
-                        amount,
-                        courseId,
-                        userId,
-                        email,
-                        courseName
-                    })
-                });
-                const data = await response.json();
-                if (!data.success) return { success: false, error: data.error || 'Payment failed' };
-                return { success: true, checkoutRequestID: data.checkoutRequestID || data.mpesa?.checkoutRequestID };
-            } catch (e) {
-                return { success: false, error: e.message };
-            }
-        },
-        checkPaymentStatus: async (checkoutRequestID) => {
-            try {
-                const response = await fetch(`${BACKEND_URL}/api/v1/payments/status/${checkoutRequestID}`);
-                const data = await response.json();
-                if (!response.ok) return { success: false, status: 'failed' };
-                const payment = data.payment || {};
-                if (payment.status === 'completed' || payment.status === 'success') {
-                    return { success: true, status: 'completed', transaction_id: payment.transaction_id || payment.mpesa_receipt };
-                }
-                if (payment.status === 'failed') return { success: false, status: 'failed' };
-                return { success: false, status: 'pending' };
-            } catch (e) {
-                return { success: false, status: 'pending' };
-            }
-        }
-    };
+    const MEI = window.MEIDrive;
 
     // ============================================
     // GLOBAL STATE
@@ -256,7 +166,8 @@
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
         toast.className = 'toast';
-        toast.innerHTML = `${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'} ${msg}`;
+        const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+        toast.innerHTML = `${icon} ${msg}`;
         container.appendChild(toast);
         setTimeout(() => toast.remove(), 5000);
     }
@@ -290,7 +201,7 @@
         const container = document.getElementById('authButtons');
         if (!container) return;
         if (currentUser) {
-            container.innerHTML = `<div class="user-badge"><i class="fas fa-user-check"></i> ${escapeHtml(currentUser.email?.split('@')[0] || 'User')}</div><button onclick="logout()" class="btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</button>`;
+            container.innerHTML = `<div class="user-badge"><i class="fas fa-user-check"></i> ${escapeHtml(currentUser.full_name || currentUser.email?.split('@')[0] || 'User')}</div><button onclick="logout()" class="btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</button>`;
             document.getElementById('navDashboard').style.display = 'inline-block';
         } else {
             container.innerHTML = `<button onclick="showAuthModal('login')" class="btn-outline btn-sm"><i class="fas fa-key"></i> Login</button><button onclick="showAuthModal('signup')" class="btn-primary btn-sm"><i class="fas fa-user-plus"></i> Sign Up</button>`;
@@ -371,7 +282,7 @@
     }
 
     function showPaymentModal(course) {
-        document.getElementById('modal-root').innerHTML = `<div class="payment-modal" id="paymentModal"><div class="payment-card"><div class="mpesa-logo"><i class="fas fa-money-bill-wave"></i></div><h2>M-Pesa Payment</h2><p style="margin:0.8rem 0;">Course: <strong>${escapeHtml(course.name)}</strong></p><p style="font-size:1.6rem;color:var(--primary);">KES ${course.price.toLocaleString()}</p><div class="phone-input"><span>+254</span><input type="tel" id="mpesaPhone" placeholder="712345678" autocomplete="off"></div><p style="font-size:12px;opacity:0.7;">Enter your M-Pesa number to receive payment prompt</p><button class="btn btn-primary" id="payNowBtn" style="width:100%;margin-top:0.8rem;" onclick="processPayment()"><i class="fas fa-arrow-right"></i> Pay Now</button><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="closePaymentModal()">Cancel</button></div></div>`;
+        document.getElementById('modal-root').innerHTML = `<div class="payment-modal" id="paymentModal"><div class="payment-card"><div class="mpesa-logo"><i class="fas fa-money-bill-wave"></i></div><h2>M-Pesa Payment</h2><p style="margin:0.8rem 0;">Course: <strong>${escapeHtml(course.name)}</strong></p><p style="font-size:1.6rem;color:var(--primary);">KES ${course.price.toLocaleString()}</p><p style="font-size:12px;color:var(--text-muted);">Paybill: <strong>4095377</strong> | Account: <strong>${course.id}</strong></p><div class="phone-input"><span>+254</span><input type="tel" id="mpesaPhone" placeholder="712345678" autocomplete="off"></div><p style="font-size:12px;opacity:0.7;">Enter your M-Pesa number to receive payment prompt</p><button class="btn btn-primary" id="payNowBtn" style="width:100%;margin-top:0.8rem;" onclick="processPayment()"><i class="fas fa-arrow-right"></i> Pay Now</button><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="closePaymentModal()">Cancel</button></div></div>`;
     }
 
     function closePaymentModal() {
@@ -387,6 +298,8 @@
 
         const payBtn = document.getElementById('payNowBtn');
         if (payBtn) { payBtn.disabled = true; payBtn.innerHTML = 'Sending request...'; }
+
+        showToast('Initiating payment... Please wait.', 'info');
 
         const result = await MEI.initiateMpesaPayment(
             phone,
@@ -532,11 +445,12 @@
 
     function renderHome() {
         const totalModules = courses.reduce((sum, c) => sum + (c.lessons_count || 0), 0);
-        document.getElementById('page-content').innerHTML = `<div class="hero"><h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1><p>Professional driver training with ${courses.length} comprehensive courses and 1000+ exam questions.</p><button class="btn btn-primary" onclick="navigateTo('courses')">🚀 Explore Courses</button></div><div class="container"><div class="stats-bar"><div class="stat-item"><h3>${courses.length}</h3><p>Professional Courses</p></div><div class="stat-item"><h3>${quizQuestions.length}+</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>${totalModules}</h3><p>Training Modules</p></div></div><h2 class="section-title">Our <span>Courses</span></h2><div class="grid">${courses.slice(0, 4).map(c => `<div class="card" onclick="viewCourse(${c.id})"><i class="fas ${c.icon}" style="font-size:1.8rem;color:${c.color}"></i><h3>${escapeHtml(c.short_name)}${isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : ''}</h3><p>${escapeHtml((c.description || '').substring(0, 120))}...</p><div class="course-price">KES ${c.price.toLocaleString()}</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(${c.id})">${isEnrolled(c.id) ? 'Continue' : 'Enroll Now'}</button></div>`).join('')}</div></div>`;
+        const freeCount = courses.filter(c => c.price === 0).length;
+        document.getElementById('page-content').innerHTML = `<div class="hero"><h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1><p>Professional driver training with ${courses.length} comprehensive courses and 1000+ exam questions.</p><button class="btn btn-primary" onclick="navigateTo('courses')">🚀 Explore Courses</button></div><div class="container"><div class="stats-bar"><div class="stat-item"><h3>${courses.length}</h3><p>Professional Courses</p></div><div class="stat-item"><h3>${freeCount}</h3><p>Free Courses</p></div><div class="stat-item"><h3>${quizQuestions.length}+</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>${totalModules}</h3><p>Training Modules</p></div></div><h2 class="section-title">Our <span>Courses</span></h2><div class="grid">${courses.slice(0, 4).map(c => `<div class="card" onclick="viewCourse(${c.id})"><i class="fas ${c.icon}" style="font-size:1.8rem;color:${c.color}"></i><h3>${escapeHtml(c.short_name)}${isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : ''}</h3><p>${escapeHtml((c.description || '').substring(0, 120))}...</p><div class="course-price">${c.price === 0 ? 'FREE' : `KES ${c.price.toLocaleString()}`}</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(${c.id})">${isEnrolled(c.id) ? 'Continue' : 'Enroll Now'}</button></div>`).join('')}</div></div>`;
     }
 
     function renderCourses() {
-        document.getElementById('page-content').innerHTML = `<div class="container" style="padding-top:90px;"><h1 class="section-title">All <span>Professional Courses</span></h1><div class="grid">${courses.map(c => `<div class="card" onclick="viewCourse(${c.id})"><i class="fas ${c.icon}" style="font-size:1.8rem;color:${c.color}"></i><h3>${escapeHtml(c.short_name)}${isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : ''}</h3><p>${escapeHtml(c.description || '')}</p><div class="course-price">KES ${c.price.toLocaleString()}</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(${c.id})">${isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now'}</button></div>`).join('')}</div></div>`;
+        document.getElementById('page-content').innerHTML = `<div class="container" style="padding-top:90px;"><h1 class="section-title">All <span>Professional Courses</span></h1><div class="grid">${courses.map(c => `<div class="card" onclick="viewCourse(${c.id})"><i class="fas ${c.icon}" style="font-size:1.8rem;color:${c.color}"></i><h3>${escapeHtml(c.short_name)}${isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : ''}</h3><p>${escapeHtml(c.description || '')}</p><div class="course-price">${c.price === 0 ? 'FREE' : `KES ${c.price.toLocaleString()}`}</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(${c.id})">${isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now'}</button></div>`).join('')}</div></div>`;
     }
 
     // ============================================
@@ -596,6 +510,18 @@
     // INITIALIZATION
     // ============================================
     async function init() {
+        // Check if MEIDrive is loaded
+        if (!MEI) {
+            document.getElementById('page-content').innerHTML = `
+                <div class="container" style="padding-top:120px;">
+                    <div class="card" style="text-align:center;">
+                        <i class="fas fa-exclamation-triangle" style="font-size:3rem;color:var(--warning);"></i>
+                        <h2>Configuration Error</h2>
+                        <p>MEIDrive API not loaded. Please ensure supabase.js is loaded correctly.</p>
+                    </div>
+                </div>`;
+            return;
+        }
         await loadData();
         renderPage(location.hash.slice(1) || 'home');
     }
@@ -616,7 +542,12 @@
     window.processPayment = processPayment;
     window.toggleMobileMenu = toggleMobileMenu;
 
-    init();
+    // Wait for DOM and MEIDrive to be ready
+    if (document.readyState === 'complete') {
+        init();
+    } else {
+        document.addEventListener('DOMContentLoaded', init);
+    }
 </script>
 </body>
 </html>
