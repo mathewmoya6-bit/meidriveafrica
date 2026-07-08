@@ -720,22 +720,41 @@
     JAVASCRIPT — Full Admin Logic
     ============================================================ -->
     <script>
-        // ----------------------------------------------
-        // GLOBALS
-        // ----------------------------------------------
-        const MEI = window.MEIDrive;
-        let currentUser = null;
-        let currentTab = 'courses';
-        let allCourses = [];
-        let allUnits = [];
-        let allQuiz = [];
-        let allEnrollments = [];
-        let allPayments = [];
-        let allUsers = [];
-        let unsubscribeCourses = null;
-        let editingCourseId = null;
-        let editingUnitId = null;
-        let editingQuizId = null;
+       // ----------------------------------------------
+// GLOBALS
+// ----------------------------------------------
+
+// Ensure the API is loaded
+const MEI = window.MEIDrive || window.API || window.api || null;
+
+if (!MEI) {
+    console.error("❌ MEIDrive API not found.");
+    alert("Failed to load application API. Check that supabase.js is loaded before admin-dashboard.js.");
+    throw new Error("MEIDrive API not loaded");
+}
+
+// Ensure Supabase client exists
+if (typeof supabase === "undefined") {
+    console.error("❌ Supabase client not found.");
+    alert("Supabase client failed to initialize.");
+    throw new Error("Supabase not initialized");
+}
+
+let currentUser = null;
+let currentTab = "courses";
+
+let allCourses = [];
+let allUnits = [];
+let allQuiz = [];
+let allEnrollments = [];
+let allPayments = [];
+let allUsers = [];
+
+let unsubscribeCourses = null;
+
+let editingCourseId = null;
+let editingUnitId = null;
+let editingQuizId = null;
 
         // ----------------------------------------------
         // TOAST
