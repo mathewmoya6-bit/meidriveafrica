@@ -3,7 +3,7 @@
 // ============================================
 
 const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
 
 // ✅ CORRECT BACKEND URL - Your Render deployment
 const API_BASE_URL = 'https://meidriveafrica-backend.onrender.com';
@@ -15,6 +15,7 @@ const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 // STORAGE BUCKET CONFIGURATION
 // ============================================
 const COURSE_IMAGE_BUCKET = 'course-images';
+const UNIT_IMAGE_BUCKET = 'unit-images';  // NEW: For unit/lesson images
 const QUIZ_IMAGE_BUCKET = 'quiz-images';
 const QUIZ_IMAGE_FOLDER = 'questions';
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5MB
@@ -225,7 +226,38 @@ async function deleteCourseImage(path) {
 }
 
 // ============================================
-// QUIZ IMAGES (Supabase Storage) – NEW
+// UNIT IMAGES (Supabase Storage) – NEW
+// ============================================
+async function uploadUnitImage(file) {
+    if (!file) return null;
+
+    const check = validateImageFile(file);
+    if (!check.valid) throw new Error(check.error);
+
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+
+    const { error } = await supabase.storage
+        .from(UNIT_IMAGE_BUCKET)
+        .upload(path, file, { contentType: file.type, upsert: false });
+
+    if (error) throw error;
+
+    const { data } = supabase.storage.from(UNIT_IMAGE_BUCKET).getPublicUrl(path);
+    return { url: data.publicUrl, path };
+}
+
+async function deleteUnitImage(path) {
+    if (!path) return;
+    try {
+        await supabase.storage.from(UNIT_IMAGE_BUCKET).remove([path]);
+    } catch (error) {
+        console.error('Failed to delete unit image:', error.message);
+    }
+}
+
+// ============================================
+// QUIZ IMAGES (Supabase Storage)
 // ============================================
 async function uploadQuizImage(file) {
     if (!file) return null;
@@ -641,7 +673,11 @@ window.MEIDrive = {
     uploadCourseImage,
     deleteCourseImage,
     
-    // Quiz images (NEW)
+    // Unit images (NEW)
+    uploadUnitImage,
+    deleteUnitImage,
+    
+    // Quiz images
     uploadQuizImage,
     deleteQuizImage,
     
@@ -679,6 +715,8 @@ console.log('📚 Courses: LEARNER HUB, PSV, EV, REFRESHER, BODA, SCHOOL BUS, DE
 console.log('💰 M-Pesa Paybill: 4095377');
 console.log('⚠️  REAL MONEY will be deducted from M-Pesa accounts');
 console.log('🔗 Backend API:', API_BASE_URL);
+console.log('🖼️  Course images stored in: course-images');
+console.log('🖼️  Unit images stored in: unit-images (NEW)');
 console.log('🖼️  Quiz images stored in: quiz-images/questions');
 console.log('==============================================================');
 
