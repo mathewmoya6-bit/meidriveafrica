@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Dashboard | MEI DRIVE AFRICA</title>
+    <meta name="theme-color" content="#0a192f">
+    
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGrSURBVHgB7VdLjsIwDDWNQOyKD5WwQd2wZ8EOsStnUWBYMEhQqX8lKvXpJGrlpZN2Ho6dxBOw2Ww2my/AJNurZdl/jmFd1zZ5yI+ygk+UD8d2yfL5gB8gWdd1+jAMoP0fSpIkhCFx1es5v/+yEOi67hCGIYwgiqKk67oX+AjGcRwf8CfwwjRNs5hhaZpmL8gFEo7j+C+P44CZ/6wsy08ulzAMQwjDMN+CIHhGm9frBZqm2R3H8ZeWZT0mSfJGlmUx+GEYhjeoG0IhHMcJqqpKMQxjuJPlF7Isy5FyHMffwzCMw3EcYBjG/zHGkGVZMAxD0DRtMQzDv+M4fgUhboL2lUIIMRLFccxtNpsN6SNZliVMCBGGIee2YZp1BBsFQRAy9nK5RM/nU3H7y+VyS9M0h8MhYYJhGMLv9wu2+QUi0ul0QlnTNB+M8ZcofRiGlIqi4LIsUz4ej5zf7/cTTiRJQtfrlc+Y+Q+hmWlZlhTOsvnFGIu+70PEfTweVItzHMdxFEUR3e93evr7/ULZ7/dLqZqm4XQ6hWma0vF4/DcAEdlRg+2X/IIAAAAASUVORK5CYII=">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+    <script src="supabase.js"></script>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #0a192f 0%, #0d2137 50%, #0a192f 100%); 
+            color: #ffffff; 
+            line-height: 1.5; 
+            min-height: 100vh;
+        }
+        :root { --primary: #00ff88; --primary-dark: #00cc66; --border: rgba(0,255,136,0.25); --text-muted: #a0b3d9; --bg-card: rgba(13,33,55,0.8); }
+        
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10,25,47,0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 0.8rem 2rem;
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #fff;
+        }
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            color: #0a192f;
+        }
+        .logo span { color: var(--primary); }
+        .nav-links { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+        .nav-links button {
+            background: transparent;
+            border: none;
+            color: #a0b3d9;
+            padding: 8px 14px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .nav-links button:hover { background: rgba(0,255,136,0.1); color: var(--primary); }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #0a192f;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,255,136,0.3);
+        }
+        .btn-outline {
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+        }
+        .btn-outline:hover { background: rgba(0,255,136,0.1); }
+        .btn-sm { padding: 6px 14px; font-size: 12px; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1.2rem;
+            text-align: center;
+        }
+        .stat-card h3 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 800;
+        }
+        .stat-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.2rem;
+            margin: 1.5rem 0;
+        }
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1.2rem;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+        .card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+        .card .icon {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        
+        .badge {
+            display: inline-block;
+            background: rgba(0,255,136,0.2);
+            color: var(--primary);
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 50px;
+            margin-left: 6px;
+        }
+        
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1100;
+        }
+        .toast {
+            background: #0d2137;
+            border-left: 4px solid var(--primary);
+            padding: 10px 16px;
+            border-radius: 12px;
+            margin-top: 6px;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-size: 0.9rem;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            margin: 1.5rem 0 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-title span { color: var(--primary); }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .user-badge {
+            background: rgba(0,255,136,0.15);
+            border-radius: 40px;
+            padding: 6px 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        
+        .mobile-menu { display: none; font-size: 1.4rem; cursor: pointer; color: var(--primary); }
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .bg-animation .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,255,136,0.06) 0%, rgba(0,255,136,0) 70%);
+            animation: float 20s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(-40px) translateX(-10px); }
+            75% { transform: translateY(-20px) translateX(20px); }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            margin-top: 2rem;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 640px) {
+            .navbar { padding: 0.5rem 1rem; }
+            .nav-links { display: none; width: 100%; flex-direction: column; padding: 0.5rem 0; }
+            .nav-links.show { display: flex; }
+            .mobile-menu { display: block; }
+            .grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-animation">
+    <div class="circle" style="width:300px;height:300px;top:10%;left:-100px;"></div>
+    <div class="circle" style="width:500px;height:500px;bottom:10%;right:-150px;"></div>
+    <div class="circle" style="width:200px;height:200px;top:50%;left:30%;"></div>
+</div>
+
+<div id="app">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='index.html'">
+                <div class="logo-icon">M</div>
+                MEI DRIVE <span>AFRICA</span>
+            </div>
+            <div class="mobile-menu" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+            <div class="nav-links" id="navLinks">
+                <button onclick="window.location.href='index.html'"><i class="fas fa-home"></i> Home</button>
+                <button onclick="window.location.href='index.html?page=courses'"><i class="fas fa-book"></i> Courses</button>
+                <button onclick="window.location.href='index.html?page=quiz'"><i class="fas fa-question-circle"></i> Quiz Bank</button>
+                <div id="authButtons"></div>
+            </div>
+        </div>
+    </nav>
+    
+    <main id="page-content" style="padding-top: 100px;">
+        <div style="text-align:center;padding:60px 16px;">
+            <div style="width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto;"></div>
+            <p style="margin-top:20px;color:var(--text-muted);">Loading dashboard...</p>
+        </div>
+    </main>
+    
+    <footer>© 2026 MEI DRIVE AFRICA | Drive Safe, Arrive Alive</footer>
+</div>
+<div id="toast-container"></div>
+
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+
+<script>
+    // ============================================
+    // USE SINGLE SOURCE OF TRUTH (MEIDrive)
+    // ============================================
+    const MEI = window.MEIDrive;
+
+    let currentUser = null;
+    let courses = [];
+    let userEnrollments = {};
+    let quizQuestions = [];
+
+    function showToast(msg, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+        toast.innerHTML = `${icon} ${msg}`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 5000);
+    }
+
+    function toggleMobileMenu() { document.getElementById('navLinks')?.classList.toggle('show'); }
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])); }
+
+    function isEnrolled(courseId) { return userEnrollments[courseId] === true; }
+
+    // ============================================
+    // VIEW COURSE - FIXED: No more "course?id=2" 404 errors
+    // ============================================
+    function viewCourse(courseId) {
+        console.log('Viewing course:', courseId);
+        
+        if (courseId === 8) {
+            window.location.href = 'index.html?page=quiz';
+            return;
+        }
+        
+        if (isEnrolled(courseId)) {
+            // FIXED: Use course-detail.html not course?id=2
+            window.location.href = `course-detail.html?id=${courseId}`;
+        } else {
+            window.location.href = `index.html?page=courses`;
+        }
+    }
+
+    function updateAuthUI() {
+        const container = document.getElementById('authButtons');
+        if (!container) return;
+        if (currentUser) {
+            container.innerHTML = `
+                <div class="user-badge"><i class="fas fa-user-check"></i> ${escapeHtml(currentUser.full_name || currentUser.email?.split('@')[0] || 'User')}</div>
+                <button onclick="logout()" class="btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            `;
+        } else {
+            container.innerHTML = `
+                <button onclick="window.location.href='login.html'" class="btn-outline btn-sm"><i class="fas fa-key"></i> Login</button>
+                <button onclick="window.location.href='register.html'" class="btn-primary btn-sm"><i class="fas fa-user-plus"></i> Sign Up</button>
+            `;
+        }
+    }
+
+    async function logout() {
+        await MEI.signOut();
+        window.location.href = 'index.html';
+    }
+
+    async function loadData() {
+        try {
+            currentUser = await MEI.getCurrentUser();
+            
+            if (!currentUser) {
+                document.getElementById('page-content').innerHTML = `
+                    <div class="container">
+                        <div class="card" style="text-align:center;padding:60px 20px;">
+                            <i class="fas fa-lock" style="font-size:3rem;color:var(--primary);"></i>
+                            <h2 style="margin:20px 0 10px;">Please Login</h2>
+                            <p class="text-muted">You need to be logged in to view your dashboard.</p>
+                            <div style="margin-top:1.5rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+                                <button class="btn btn-primary" onclick="window.location.href='login.html'">Login</button>
+                                <button class="btn btn-outline" onclick="window.location.href='register.html'">Sign Up</button>
+                            </div>
+                        </div>
+                    </div>`;
+                updateAuthUI();
+                return;
+            }
+
+            const [coursesData, quizData] = await Promise.all([
+                MEI.getAllCourses(),
+                MEI.getAllQuizQuestions()
+            ]);
+            
+            courses = coursesData || [];
+            quizQuestions = quizData || [];
+            
+            const enrollments = await MEI.getUserEnrollments(currentUser.id);
+            userEnrollments = {};
+            enrollments.forEach(e => { userEnrollments[e.course_id] = true; });
+            
+            updateAuthUI();
+            renderDashboard();
+        } catch (error) {
+            console.error('Load data error:', error);
+            showToast('Error loading dashboard', 'error');
+        }
+    }
+
+    function renderDashboard() {
+        const myCourses = courses.filter(c => isEnrolled(c.id));
+        const totalSpent = myCourses.reduce((sum, c) => sum + (c.price || 0), 0);
+        
+        document.getElementById('page-content').innerHTML = `
+            <div class="container">
+                <h1 style="font-size:1.8rem;margin-bottom:0.5rem;">
+                    <i class="fas fa-tachometer-alt" style="color:var(--primary);"></i> 
+                    My Dashboard
+                </h1>
+                <p style="color:var(--text-muted);margin-bottom:1.5rem;">
+                    Welcome back, ${escapeHtml(currentUser.full_name || currentUser.email.split('@')[0])}!
+                </p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>${myCourses.length}</h3>
+                        <p>Enrolled Courses</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${quizQuestions.length}</h3>
+                        <p>Quiz Questions</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>KES ${totalSpent.toLocaleString()}</h3>
+                        <p>Total Invested</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>${courses.length}</h3>
+                        <p>Available Courses</p>
+                    </div>
+                </div>
+                
+                <h2 class="section-title"><i class="fas fa-book-open"></i> My <span>Courses</span></h2>
+                
+                ${myCourses.length === 0 ? `
+                    <div class="card" style="text-align:center;padding:40px 20px;">
+                        <div class="empty-state">
+                            <i class="fas fa-shopping-cart"></i>
+                            <h3>No Courses Yet</h3>
+                            <p>Start your learning journey by enrolling in a course.</p>
+                            <button class="btn btn-primary" onclick="window.location.href='index.html?page=courses'" style="margin-top:1rem;">
+                                Browse Courses
+                            </button>
+                        </div>
+                    </div>
+                ` : `
+                    <div class="grid">
+                        ${myCourses.map(c => `
+                            <div class="card" onclick="viewCourse(${c.id})">
+                                <div class="icon"><i class="fas ${c.icon || 'fa-book'}" style="color:${c.color || '#00ff88'}"></i></div>
+                                <h3>${escapeHtml(c.short_name || c.name)} <span class="badge">Enrolled</span></h3>
+                                <p>${escapeHtml((c.description || '').substring(0, 120))}...</p>
+                                <button class="btn btn-primary" style="margin-top:0.8rem;width:100%;justify-content:center;">
+                                    <i class="fas fa-arrow-right"></i> Continue Learning
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `}
+                
+                <h2 class="section-title"><i class="fas fa-rocket"></i> Recommended <span>Courses</span></h2>
+                <div class="grid">
+                    ${courses.filter(c => !isEnrolled(c.id)).slice(0, 4).map(c => `
+                        <div class="card" onclick="window.location.href='index.html?page=courses'">
+                            <div class="icon"><i class="fas ${c.icon || 'fa-book'}" style="color:${c.color || '#00ff88'}"></i></div>
+                            <h3>${escapeHtml(c.short_name || c.name)}</h3>
+                            <p>${escapeHtml((c.description || '').substring(0, 120))}...</p>
+                            <div style="font-size:1.1rem;font-weight:800;color:var(--primary);margin:0.4rem 0;">
+                                ${c.price === 0 ? 'FREE' : `KES ${c.price.toLocaleString()}`}
+                            </div>
+                            <button class="btn btn-outline" style="width:100%;justify-content:center;">
+                                <i class="fas fa-plus-circle"></i> Enroll Now
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    // Expose functions
+    window.viewCourse = viewCourse;
+    window.logout = logout;
+    window.toggleMobileMenu = toggleMobileMenu;
+    window.showToast = showToast;
+
+    // Init
+    document.addEventListener('DOMContentLoaded', loadData);
+</script>
+</body>
+</html>
