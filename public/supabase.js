@@ -465,18 +465,49 @@ async function updateProgress(userId, courseId, progress) {
 }
 
 // ============================================
-// REAL-TIME COURSE SUBSCRIPTION
+// REAL-TIME COURSE SUBSCRIPTION (IMPROVED)
 // ============================================
 function subscribeToCourses(callback) {
-    const channel = supabase
-        .channel('courses-changes')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, async () => {
-            const courses = await getAllCourses();
-            callback(courses);
-        })
-        .subscribe();
+    try {
+        // Check if we have a session before subscribing
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            if (!session) {
+                console.warn('⚠️ No active session for real-time subscription');
+                return;
+            }
+            console.log('✅ Session found, setting up real-time subscription...');
+        }).catch(() => {});
+        
+        const channel = supabase
+            .channel('courses-changes')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, async () => {
+                try {
+                    const courses = await getAllCourses();
+                    if (callback) callback(courses);
+                } catch (err) {
+                    console.warn('Error in real-time callback:', err);
+                }
+            })
+            .subscribe((status) => {
+                if (status === 'SUBSCRIBED') {
+                    console.log('✅ Real-time subscription active');
+                } else if (status === 'CHANNEL_ERROR') {
+                    console.warn('⚠️ Real-time subscription error');
+                }
+            });
 
-    return () => supabase.removeChannel(channel);
+        return () => {
+            try {
+                supabase.removeChannel(channel);
+                console.log('✅ Real-time subscription removed');
+            } catch (e) {
+                console.warn('Error removing channel:', e);
+            }
+        };
+    } catch (error) {
+        console.warn('Failed to setup real-time subscription:', error);
+        return () => {};
+    }
 }
 
 // ============================================
