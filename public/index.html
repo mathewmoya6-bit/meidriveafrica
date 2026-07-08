@@ -139,7 +139,6 @@
         <button id="navCourses" onclick="navigateTo('courses')"><i class="fas fa-book"></i> Courses</button>
         <button id="navQuiz" onclick="navigateTo('quiz')"><i class="fas fa-question-circle"></i> Quiz Bank</button>
         <button id="navDashboard" onclick="navigateTo('dashboard')" style="display:none;"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
-        <button onclick="window.location.href='admin.html'"><i class="fas fa-crown"></i> Admin</button>
         <div id="authButtons"></div>
       </div>
     </div>
@@ -158,7 +157,7 @@
     // ============================================
     window.addEventListener('beforeunload', function(e) {
         if (window._realtimeChannels) {
-            window._realtimeChannels.forEach(channel => {
+            window._realtimeChannels.forEach(function(channel) {
                 try { 
                     if (typeof supabase !== 'undefined' && supabase.removeChannel) {
                         supabase.removeChannel(channel); 
@@ -171,7 +170,7 @@
     document.addEventListener('visibilitychange', function() {
         if (document.visibilityState === 'visible') {
             if (window._needsRefresh) {
-                loadData().then(() => renderPage(currentPage));
+                loadData().then(function() { renderPage(currentPage); });
                 window._needsRefresh = false;
             }
         } else {
@@ -182,51 +181,61 @@
     // ============================================
     // USE SINGLE SOURCE OF TRUTH (MEIDrive)
     // ============================================
-    const MEI = window.MEIDrive;
+    var MEI = window.MEIDrive;
 
     // ============================================
     // GLOBAL STATE
     // ============================================
-    let currentUser = null;
-    let currentPage = 'home';
-    let courses = [];
-    let quizQuestions = [];
-    let userEnrollments = {};
-    let pendingCourse = null;
-    let pendingCheckoutInterval = null;
-    let quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
+    var currentUser = null;
+    var currentPage = 'home';
+    var courses = [];
+    var quizQuestions = [];
+    var userEnrollments = {};
+    var pendingCourse = null;
+    var pendingCheckoutInterval = null;
+    var quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
 
     // ============================================
     // HELPER FUNCTIONS
     // ============================================
-    function showToast(msg, type = 'info') {
-        const container = document.getElementById('toast-container');
-        const toast = document.createElement('div');
+    function showToast(msg, type) {
+        type = type || 'info';
+        var container = document.getElementById('toast-container');
+        var toast = document.createElement('div');
         toast.className = 'toast';
-        const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
-        toast.innerHTML = `${icon} ${msg}`;
+        var icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+        toast.innerHTML = icon + ' ' + msg;
         container.appendChild(toast);
-        setTimeout(() => toast.remove(), 5000);
+        setTimeout(function() { toast.remove(); }, 5000);
     }
 
-    function toggleMobileMenu() { document.getElementById('navLinks')?.classList.toggle('show'); }
-    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m])); }
+    function toggleMobileMenu() { 
+        var links = document.getElementById('navLinks');
+        if (links) links.classList.toggle('show'); 
+    }
+    
+    function escapeHtml(str) { 
+        if (!str) return ''; 
+        return String(str).replace(/[&<>]/g, function(m) { 
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]; 
+        }); 
+    }
 
     // ============================================
     // DATA FETCHING
     // ============================================
     async function fetchUserEnrollments() {
         if (!currentUser) { userEnrollments = {}; return; }
-        const enrollments = await MEI.getUserEnrollments(currentUser.id);
+        var enrollments = await MEI.getUserEnrollments(currentUser.id);
         userEnrollments = {};
-        enrollments.forEach(e => { userEnrollments[e.course_id] = true; });
+        enrollments.forEach(function(e) { userEnrollments[e.course_id] = true; });
     }
 
     async function loadData() {
         try {
-            const [coursesData, quizData] = await Promise.all([MEI.getAllCourses(), MEI.getAllQuizQuestions()]);
-            courses = coursesData || [];
-            quizQuestions = quizData || [];
+            var results = await Promise.all([MEI.getAllCourses(), MEI.getAllQuizQuestions()]);
+            courses = results[0] || [];
+            quizQuestions = results[1] || [];
             currentUser = await MEI.getCurrentUser();
             if (currentUser) await fetchUserEnrollments();
             updateAuthUI();
@@ -241,13 +250,13 @@
     // AUTHENTICATION
     // ============================================
     function updateAuthUI() {
-        const container = document.getElementById('authButtons');
+        var container = document.getElementById('authButtons');
         if (!container) return;
         if (currentUser) {
-            container.innerHTML = `<div class="user-badge"><i class="fas fa-user-check"></i> ${escapeHtml(currentUser.full_name || currentUser.email?.split('@')[0] || 'User')}</div><button onclick="logout()" class="btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</button>`;
+            container.innerHTML = '<div class="user-badge"><i class="fas fa-user-check"></i> ' + escapeHtml(currentUser.full_name || currentUser.email?.split('@')[0] || 'User') + '</div><button onclick="logout()" class="btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</button>';
             document.getElementById('navDashboard').style.display = 'inline-block';
         } else {
-            container.innerHTML = `<button onclick="showAuthModal('login')" class="btn-outline btn-sm"><i class="fas fa-key"></i> Login</button><button onclick="showAuthModal('signup')" class="btn-primary btn-sm"><i class="fas fa-user-plus"></i> Sign Up</button>`;
+            container.innerHTML = '<button onclick="showAuthModal(\'login\')" class="btn-outline btn-sm"><i class="fas fa-key"></i> Login</button><button onclick="showAuthModal(\'signup\')" class="btn-primary btn-sm"><i class="fas fa-user-plus"></i> Sign Up</button>';
             document.getElementById('navDashboard').style.display = 'none';
         }
     }
@@ -262,7 +271,7 @@
     }
 
     function showAuthModal(mode) {
-        document.getElementById('modal-root').innerHTML = `<div class="modal" style="display:flex;"><div class="modal-content"><h2 style="text-align:center;">${mode === 'login' ? '🔐 Welcome Back' : '📝 Create Account'}</h2>${mode === 'signup' ? '<input type="text" id="signupName" placeholder="Full Name">' : ''}<input type="email" id="authEmail" placeholder="Email"><input type="password" id="authPassword" placeholder="Password (min 6)"><button class="btn btn-primary" style="width:100%" onclick="handleAuth('${mode}')">${mode === 'login' ? 'Login' : 'Sign Up'}</button><p style="margin-top:1rem;text-align:center;">${mode === 'login' ? 'No account? ' : 'Have account? '}<span style="color:var(--primary);cursor:pointer;" onclick="showAuthModal('${mode === 'login' ? 'signup' : 'login'}')">${mode === 'login' ? 'Sign Up' : 'Login'}</span></p><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="closeAuthModal()">Cancel</button></div></div>`;
+        document.getElementById('modal-root').innerHTML = '<div class="modal" style="display:flex;"><div class="modal-content"><h2 style="text-align:center;">' + (mode === 'login' ? '🔐 Welcome Back' : '📝 Create Account') + '</h2>' + (mode === 'signup' ? '<input type="text" id="signupName" placeholder="Full Name">' : '') + '<input type="email" id="authEmail" placeholder="Email"><input type="password" id="authPassword" placeholder="Password (min 6)"><button class="btn btn-primary" style="width:100%" onclick="handleAuth(\'' + mode + '\')">' + (mode === 'login' ? 'Login' : 'Sign Up') + '</button><p style="margin-top:1rem;text-align:center;">' + (mode === 'login' ? 'No account? ' : 'Have account? ') + '<span style="color:var(--primary);cursor:pointer;" onclick="showAuthModal(\'' + (mode === 'login' ? 'signup' : 'login') + '\')">' + (mode === 'login' ? 'Sign Up' : 'Login') + '</span></p><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="closeAuthModal()">Cancel</button></div></div>';
     }
 
     function closeAuthModal() {
@@ -270,15 +279,15 @@
     }
 
     async function handleAuth(mode) {
-        const email = document.getElementById('authEmail')?.value.trim();
-        const password = document.getElementById('authPassword')?.value;
-        const fullName = document.getElementById('signupName')?.value;
+        var email = document.getElementById('authEmail')?.value.trim();
+        var password = document.getElementById('authPassword')?.value;
+        var fullName = document.getElementById('signupName')?.value;
 
         if (!email || !password) { showToast('Enter email and password', 'error'); return; }
         if (password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
 
         if (mode === 'signup') {
-            const result = await MEI.signUp(email, password, fullName);
+            var result = await MEI.signUp(email, password, fullName);
             if (result.success) {
                 showToast('Account created! Please check your email to verify.', 'success');
                 showAuthModal('login');
@@ -286,11 +295,11 @@
                 showToast(result.error, 'error');
             }
         } else {
-            const result = await MEI.signIn(email, password);
+            var result = await MEI.signIn(email, password);
             if (result.success) {
                 await loadData();
                 closeAuthModal();
-                showToast(`Welcome back, ${email.split('@')[0]}!`, 'success');
+                showToast('Welcome back, ' + email.split('@')[0] + '!', 'success');
                 renderPage(currentPage);
             } else {
                 showToast(result.error, 'error');
@@ -305,17 +314,17 @@
 
     async function enrollCourse(courseId) {
         if (!currentUser) { showAuthModal('login'); return; }
-        const course = courses.find(c => c.id === courseId);
+        var course = courses.find(function(c) { return c.id === courseId; });
         if (!course) return;
 
         if (course.price > 0) {
             pendingCourse = course;
             showPaymentModal(course);
         } else {
-            const result = await MEI.createEnrollment(currentUser.id, courseId, 0);
+            var result = await MEI.createEnrollment(currentUser.id, courseId, 0);
             if (result.success) {
                 userEnrollments[courseId] = true;
-                showToast(`✅ Successfully enrolled in ${course.name}!`, 'success');
+                showToast('✅ Successfully enrolled in ' + course.name + '!', 'success');
                 if (currentPage === 'courses') renderCourses();
                 else if (currentPage === 'home') renderHome();
             } else {
@@ -325,7 +334,7 @@
     }
 
     function showPaymentModal(course) {
-        document.getElementById('modal-root').innerHTML = `<div class="payment-modal" id="paymentModal"><div class="payment-card"><div class="mpesa-logo"><i class="fas fa-money-bill-wave"></i></div><h2>M-Pesa Payment</h2><p style="margin:0.8rem 0;">Course: <strong>${escapeHtml(course.name)}</strong></p><p style="font-size:1.6rem;color:var(--primary);">KES ${course.price.toLocaleString()}</p><p style="font-size:12px;color:var(--text-muted);">Paybill: <strong>4095377</strong> | Account: <strong>${course.id}</strong></p><div class="phone-input"><span>+254</span><input type="tel" id="mpesaPhone" placeholder="712345678" autocomplete="off"></div><p style="font-size:12px;opacity:0.7;">Enter your M-Pesa number to receive payment prompt</p><button class="btn btn-primary" id="payNowBtn" style="width:100%;margin-top:0.8rem;" onclick="processPayment()"><i class="fas fa-arrow-right"></i> Pay Now</button><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="closePaymentModal()">Cancel</button></div></div>`;
+        document.getElementById('modal-root').innerHTML = '<div class="payment-modal" id="paymentModal"><div class="payment-card"><div class="mpesa-logo"><i class="fas fa-money-bill-wave"></i></div><h2>M-Pesa Payment</h2><p style="margin:0.8rem 0;">Course: <strong>' + escapeHtml(course.name) + '</strong></p><p style="font-size:1.6rem;color:var(--primary);">KES ' + course.price.toLocaleString() + '</p><p style="font-size:12px;color:var(--text-muted);">Paybill: <strong>4095377</strong> | Account: <strong>' + course.id + '</strong></p><div class="phone-input"><span>+254</span><input type="tel" id="mpesaPhone" placeholder="712345678" autocomplete="off"></div><p style="font-size:12px;opacity:0.7;">Enter your M-Pesa number to receive payment prompt</p><button class="btn btn-primary" id="payNowBtn" style="width:100%;margin-top:0.8rem;" onclick="processPayment()"><i class="fas fa-arrow-right"></i> Pay Now</button><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="closePaymentModal()">Cancel</button></div></div>';
     }
 
     function closePaymentModal() {
@@ -335,16 +344,16 @@
     }
 
     async function processPayment() {
-        const phone = document.getElementById('mpesaPhone')?.value.trim();
+        var phone = document.getElementById('mpesaPhone')?.value.trim();
         if (!phone) { showToast('Please enter your M-Pesa phone number', 'error'); return; }
         if (!pendingCourse || !currentUser) return;
 
-        const payBtn = document.getElementById('payNowBtn');
+        var payBtn = document.getElementById('payNowBtn');
         if (payBtn) { payBtn.disabled = true; payBtn.innerHTML = 'Sending request...'; }
 
         showToast('Initiating payment... Please wait.', 'info');
 
-        const result = await MEI.initiateMpesaPayment(
+        var result = await MEI.initiateMpesaPayment(
             phone,
             pendingCourse.price,
             pendingCourse.id,
@@ -362,15 +371,15 @@
         showToast('Payment request sent! Check your phone for the M-Pesa prompt.', 'success');
         if (payBtn) payBtn.innerHTML = 'Waiting for confirmation...';
 
-        let attempts = 0;
-        const paidCourse = pendingCourse;
-        pendingCheckoutInterval = setInterval(async () => {
+        var attempts = 0;
+        var paidCourse = pendingCourse;
+        pendingCheckoutInterval = setInterval(async function() {
             attempts++;
-            const status = await MEI.checkPaymentStatus(result.checkoutRequestID);
+            var status = await MEI.checkPaymentStatus(result.checkoutRequestID);
 
             if (status.success && status.status === 'completed') {
                 clearInterval(pendingCheckoutInterval);
-                const enrollResult = await MEI.createEnrollment(currentUser.id, paidCourse.id, paidCourse.price, status.transaction_id);
+                var enrollResult = await MEI.createEnrollment(currentUser.id, paidCourse.id, paidCourse.price, status.transaction_id);
                 if (enrollResult.success) {
                     userEnrollments[paidCourse.id] = true;
                     showToast('✅ Payment successful! Course unlocked.', 'success');
@@ -395,74 +404,65 @@
     // ============================================
     function renderQuiz() {
         if (quizState.questions.length === 0 && quizQuestions.length) {
-            quizState.questions = quizQuestions.map(q => ({
-                id: q.id,
-                category: q.category,
-                question: q.question,
-                options: [q.option_a, q.option_b, q.option_c, q.option_d],
-                correct: q.correct_option,
-                explanation: q.explanation,
-                image_url: q.image_url
-            }));
+            quizState.questions = quizQuestions.map(function(q) {
+                return {
+                    id: q.id,
+                    category: q.category,
+                    question: q.question,
+                    options: [q.option_a, q.option_b, q.option_c, q.option_d],
+                    correct: q.correct_option,
+                    explanation: q.explanation,
+                    image_url: q.image_url
+                };
+            });
         }
 
         if (quizState.questions.length === 0) {
             document.getElementById('page-content').innerHTML =
-                `<div class="container" style="padding-top:100px;"><div class="card"><h2>No quiz questions available</h2></div></div>`;
+                '<div class="container" style="padding-top:100px;"><div class="card"><h2>No quiz questions available</h2></div></div>';
             return;
         }
 
         if (quizState.currentIndex >= quizState.questions.length) {
-            const percent = Math.round((quizState.score / quizState.questions.length) * 100);
+            var percent = Math.round((quizState.score / quizState.questions.length) * 100);
             document.getElementById('page-content').innerHTML =
-                `<div class="container" style="padding-top:100px;max-width:800px;"><div class="card" style="text-align:center;"><h2>🎉 Quiz Complete!</h2><p>Score: <strong>${quizState.score}</strong> / ${quizState.questions.length} (${percent}%)</p><div class="progress-bar"><div class="progress-fill" style="width:${percent}%;"></div></div><button class="btn btn-primary" onclick="resetQuiz()">Restart Quiz</button><button class="btn btn-outline" onclick="navigateTo('home')">Back Home</button></div></div>`;
+                '<div class="container" style="padding-top:100px;max-width:800px;"><div class="card" style="text-align:center;"><h2>🎉 Quiz Complete!</h2><p>Score: <strong>' + quizState.score + '</strong> / ' + quizState.questions.length + ' (' + percent + '%)</p><div class="progress-bar"><div class="progress-fill" style="width:' + percent + '%;"></div></div><button class="btn btn-primary" onclick="resetQuiz()">Restart Quiz</button><button class="btn btn-outline" onclick="navigateTo(\'home\')">Back Home</button></div></div>';
             return;
         }
 
-        const q = quizState.questions[quizState.currentIndex];
-        const hasAnswered = quizState.userAnswers[quizState.currentIndex] !== undefined;
+        var q = quizState.questions[quizState.currentIndex];
+        var hasAnswered = quizState.userAnswers[quizState.currentIndex] !== undefined;
 
-        let imageHtml = '';
+        var imageHtml = '';
         if (q.image_url) {
-            imageHtml = `<img class="quiz-image" src="${q.image_url}" alt="Quiz illustration" loading="lazy">`;
+            imageHtml = '<img class="quiz-image" src="' + q.image_url + '" alt="Quiz illustration" loading="lazy">';
         } else {
-            imageHtml = `<div class="quiz-image-placeholder">📷 No image available</div>`;
+            imageHtml = '<div class="quiz-image-placeholder">📷 No image available</div>';
+        }
+
+        var optionsHtml = q.options.map(function(opt, idx) {
+            var classes = 'quiz-option';
+            if (hasAnswered && idx === q.correct) classes += ' correct';
+            if (hasAnswered && idx === quizState.userAnswers[quizState.currentIndex] && idx !== q.correct) classes += ' wrong';
+            var onclick = !hasAnswered ? 'selectAnswer(' + idx + ')' : '';
+            return '<div class="' + classes + '" onclick="' + onclick + '"><span style="font-weight:600;">' + String.fromCharCode(65+idx) + '.</span> ' + escapeHtml(opt) + '</div>';
+        }).join('');
+
+        var answeredHtml = '';
+        if (hasAnswered) {
+            var isCorrect = quizState.userAnswers[quizState.currentIndex] === q.correct;
+            answeredHtml = '<div style="margin-top:0.8rem;padding:0.8rem;background:rgba(0,255,136,0.1);border-radius:12px;"><i class="fas ' + (isCorrect ? 'fa-check-circle' : 'fa-times-circle') + '"></i><strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><p style="margin-top:4px;font-size:0.9rem;">' + escapeHtml(q.explanation) + '</p><div class="quiz-nav-buttons"><button class="btn btn-outline btn-sm" onclick="previousQuestion()">Previous</button><button class="btn btn-primary btn-sm" onclick="nextQuestion()">Next</button></div></div>';
+        } else {
+            answeredHtml = '<p style="margin-top:0.8rem;text-align:center;font-size:0.9rem;"><i class="fas fa-hand-pointer"></i> Click on an option to answer</p>';
         }
 
         document.getElementById('page-content').innerHTML =
-            `<div class="container" style="padding-top:90px;max-width:800px;">
-                <div class="card">
-                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.3rem;">
-                        <span class="category-tag">${escapeHtml(q.category || '')}</span>
-                        <span style="font-size:0.9rem;">${quizState.currentIndex+1}/${quizState.questions.length}</span>
-                    </div>
-                    ${imageHtml}
-                    <h3 style="margin:0.8rem 0;font-size:1.1rem;">${escapeHtml(q.question)}</h3>
-                    <div>
-                        ${q.options.map((opt, idx) =>
-                            `<div class="quiz-option ${hasAnswered && idx === q.correct ? 'correct' : ''} ${hasAnswered && idx === quizState.userAnswers[quizState.currentIndex] && idx !== q.correct ? 'wrong' : ''}" onclick="${!hasAnswered ? `selectAnswer(${idx})` : ''}">
-                                <span style="font-weight:600;">${String.fromCharCode(65+idx)}.</span> ${escapeHtml(opt)}
-                            </div>`
-                        ).join('')}
-                    </div>
-                    ${hasAnswered ?
-                        `<div style="margin-top:0.8rem;padding:0.8rem;background:rgba(0,255,136,0.1);border-radius:12px;">
-                            <i class="fas ${quizState.userAnswers[quizState.currentIndex] === q.correct ? 'fa-check-circle' : 'fa-times-circle'}"></i>
-                            <strong>${quizState.userAnswers[quizState.currentIndex] === q.correct ? 'Correct!' : 'Incorrect'}</strong>
-                            <p style="margin-top:4px;font-size:0.9rem;">${escapeHtml(q.explanation)}</p>
-                            <div class="quiz-nav-buttons">
-                                <button class="btn btn-outline btn-sm" onclick="previousQuestion()">Previous</button>
-                                <button class="btn btn-primary btn-sm" onclick="nextQuestion()">Next</button>
-                            </div>
-                        </div>`
-                    : '<p style="margin-top:0.8rem;text-align:center;font-size:0.9rem;"><i class="fas fa-hand-pointer"></i> Click on an option to answer</p>'}
-                </div>
-            </div>`;
+            '<div class="container" style="padding-top:90px;max-width:800px;"><div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.3rem;"><span class="category-tag">' + escapeHtml(q.category || '') + '</span><span style="font-size:0.9rem;">' + (quizState.currentIndex+1) + '/' + quizState.questions.length + '</span></div>' + imageHtml + '<h3 style="margin:0.8rem 0;font-size:1.1rem;">' + escapeHtml(q.question) + '</h3><div>' + optionsHtml + '</div>' + answeredHtml + '</div></div>';
     }
 
     function selectAnswer(idx) {
         if (quizState.userAnswers[quizState.currentIndex] !== undefined) return;
-        const q = quizState.questions[quizState.currentIndex];
+        var q = quizState.questions[quizState.currentIndex];
         quizState.userAnswers[quizState.currentIndex] = idx;
         if (idx === q.correct) quizState.score++;
         renderQuiz();
@@ -481,19 +481,35 @@
     // ============================================
     async function renderDashboard() {
         if (!currentUser) { navigateTo('home'); return; }
-        const myCourses = courses.filter(c => isEnrolled(c.id));
-        const totalSpent = myCourses.reduce((sum, c) => sum + (c.price || 0), 0);
-        document.getElementById('page-content').innerHTML = `<div style="padding-top:80px;"><div class="container"><h1 class="section-title">My <span>Dashboard</span></h1><div class="stats-bar"><div class="stat-item"><h3>${myCourses.length}</h3><p>Enrolled Courses</p></div><div class="stat-item"><h3>${quizQuestions.length}</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>KES ${totalSpent.toLocaleString()}</h3><p>Invested</p></div></div><h2 style="font-size:1.2rem;margin:1rem 0;"><i class="fas fa-book-open"></i> My Courses</h2><div class="grid">${myCourses.map(c => `<div class="card" onclick="viewCourse(${c.id})"><i class="fas ${c.icon}" style="font-size:1.8rem;color:${c.color}"></i><h3>${escapeHtml(c.short_name)} <span class="badge">Enrolled</span></h3><p>${escapeHtml((c.description || '').substring(0, 100))}...</p><button class="btn btn-primary" style="margin-top:0.8rem;">Continue →</button></div>`).join('')}${myCourses.length === 0 ? `<div class="card" style="text-align:center;"><i class="fas fa-shopping-cart" style="font-size:2.5rem;color:var(--primary);"></i><h3>No Courses Yet</h3><button class="btn btn-primary" onclick="navigateTo('courses')">Browse Courses</button></div>` : ''}</div></div></div>`;
+        var myCourses = courses.filter(function(c) { return isEnrolled(c.id); });
+        var totalSpent = myCourses.reduce(function(sum, c) { return sum + (c.price || 0); }, 0);
+        var coursesHtml = myCourses.map(function(c) {
+            return '<div class="card" onclick="viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + ' <span class="badge">Enrolled</span></h3><p>' + escapeHtml((c.description || '').substring(0, 100)) + '...</p><button class="btn btn-primary" style="margin-top:0.8rem;">Continue →</button></div>';
+        }).join('');
+        
+        if (myCourses.length === 0) {
+            coursesHtml = '<div class="card" style="text-align:center;"><i class="fas fa-shopping-cart" style="font-size:2.5rem;color:var(--primary);"></i><h3>No Courses Yet</h3><button class="btn btn-primary" onclick="navigateTo(\'courses\')">Browse Courses</button></div>';
+        }
+        
+        document.getElementById('page-content').innerHTML = '<div style="padding-top:80px;"><div class="container"><h1 class="section-title">My <span>Dashboard</span></h1><div class="stats-bar"><div class="stat-item"><h3>' + myCourses.length + '</h3><p>Enrolled Courses</p></div><div class="stat-item"><h3>' + quizQuestions.length + '</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>KES ' + totalSpent.toLocaleString() + '</h3><p>Invested</p></div></div><h2 style="font-size:1.2rem;margin:1rem 0;"><i class="fas fa-book-open"></i> My Courses</h2><div class="grid">' + coursesHtml + '</div></div></div>';
     }
 
     function renderHome() {
-        const totalModules = courses.reduce((sum, c) => sum + (c.lessons_count || 0), 0);
-        const freeCount = courses.filter(c => c.price === 0).length;
-        document.getElementById('page-content').innerHTML = `<div class="hero"><h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1><p>Professional driver training with ${courses.length} comprehensive courses and 1000+ exam questions.</p><button class="btn btn-primary" onclick="navigateTo('courses')">🚀 Explore Courses</button></div><div class="container"><div class="stats-bar"><div class="stat-item"><h3>${courses.length}</h3><p>Professional Courses</p></div><div class="stat-item"><h3>${freeCount}</h3><p>Free Courses</p></div><div class="stat-item"><h3>${quizQuestions.length}+</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>${totalModules}</h3><p>Training Modules</p></div></div><h2 class="section-title">Our <span>Courses</span></h2><div class="grid">${courses.slice(0, 4).map(c => `<div class="card" onclick="viewCourse(${c.id})"><i class="fas ${c.icon}" style="font-size:1.8rem;color:${c.color}"></i><h3>${escapeHtml(c.short_name)}${isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : ''}</h3><p>${escapeHtml((c.description || '').substring(0, 120))}...</p><div class="course-price">${c.price === 0 ? 'FREE' : `KES ${c.price.toLocaleString()}`}</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(${c.id})">${isEnrolled(c.id) ? 'Continue' : 'Enroll Now'}</button></div>`).join('')}</div></div>`;
+        var totalModules = courses.reduce(function(sum, c) { return sum + (c.lessons_count || 0); }, 0);
+        var freeCount = courses.filter(function(c) { return c.price === 0; }).length;
+        var coursesHtml = courses.slice(0, 4).map(function(c) {
+            return '<div class="card" onclick="viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') + '</h3><p>' + escapeHtml((c.description || '').substring(0, 120)) + '...</p><div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue' : 'Enroll Now') + '</button></div>';
+        }).join('');
+        
+        document.getElementById('page-content').innerHTML = '<div class="hero"><h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1><p>Professional driver training with ' + courses.length + ' comprehensive courses and 1000+ exam questions.</p><button class="btn btn-primary" onclick="navigateTo(\'courses\')">🚀 Explore Courses</button></div><div class="container"><div class="stats-bar"><div class="stat-item"><h3>' + courses.length + '</h3><p>Professional Courses</p></div><div class="stat-item"><h3>' + freeCount + '</h3><p>Free Courses</p></div><div class="stat-item"><h3>' + quizQuestions.length + '+</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>' + totalModules + '</h3><p>Training Modules</p></div></div><h2 class="section-title">Our <span>Courses</span></h2><div class="grid">' + coursesHtml + '</div></div>';
     }
 
     function renderCourses() {
-        document.getElementById('page-content').innerHTML = `<div class="container" style="padding-top:90px;"><h1 class="section-title">All <span>Professional Courses</span></h1><div class="grid">${courses.map(c => `<div class="card" onclick="viewCourse(${c.id})"><i class="fas ${c.icon}" style="font-size:1.8rem;color:${c.color}"></i><h3>${escapeHtml(c.short_name)}${isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : ''}</h3><p>${escapeHtml(c.description || '')}</p><div class="course-price">${c.price === 0 ? 'FREE' : `KES ${c.price.toLocaleString()}`}</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(${c.id})">${isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now'}</button></div>`).join('')}</div></div>`;
+        var coursesHtml = courses.map(function(c) {
+            return '<div class="card" onclick="viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') + '</h3><p>' + escapeHtml(c.description || '') + '</p><div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now') + '</button></div>';
+        }).join('');
+        
+        document.getElementById('page-content').innerHTML = '<div class="container" style="padding-top:90px;"><h1 class="section-title">All <span>Professional Courses</span></h1><div class="grid">' + coursesHtml + '</div></div>';
     }
 
     // ============================================
@@ -512,7 +528,7 @@
         if (isEnrolled(courseId)) {
             console.log('User is enrolled, redirecting to course-detail.html?id=' + courseId);
             // FIXED: Use course-detail.html not course?id=2
-            window.location.href = `course-detail.html?id=${courseId}`;
+            window.location.href = 'course-detail.html?id=' + courseId;
         } else {
             console.log('User not enrolled, starting enrollment process');
             enrollCourse(courseId);
@@ -527,7 +543,7 @@
         else if (page === 'dashboard') await renderDashboard();
         else renderHome();
 
-        document.querySelectorAll('.nav-links button').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.nav-links button').forEach(function(btn) { btn.classList.remove('active'); });
         if (page === 'home') document.getElementById('navHome')?.classList.add('active');
         if (page === 'courses') document.getElementById('navCourses')?.classList.add('active');
         if (page === 'quiz') document.getElementById('navQuiz')?.classList.add('active');
@@ -537,7 +553,7 @@
     }
 
     function navigateTo(page) {
-        const currentHashPage = location.hash.slice(1) || 'home';
+        var currentHashPage = location.hash.slice(1) || 'home';
         if (currentHashPage === page) {
             renderPage(page);
         } else {
@@ -545,7 +561,7 @@
         }
     }
 
-    window.addEventListener('hashchange', () => {
+    window.addEventListener('hashchange', function() {
         renderPage(location.hash.slice(1) || 'home');
     });
 
@@ -555,7 +571,7 @@
     async function init() {
         // Check if MEIDrive is loaded
         if (!MEI) {
-            document.getElementById('page-content').innerHTML = `
+            document.getElementById('page-content').innerHTML = '
                 <div class="container" style="padding-top:120px;">
                     <div class="card" style="text-align:center;">
                         <i class="fas fa-exclamation-triangle" style="font-size:3rem;color:var(--warning);"></i>
@@ -563,7 +579,7 @@
                         <p>MEIDrive API not loaded. Please ensure supabase.js is loaded correctly.</p>
                         <button class="btn btn-primary" onclick="location.reload()">Retry</button>
                     </div>
-                </div>`;
+                </div>';
             return;
         }
         await loadData();
