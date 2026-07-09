@@ -15,306 +15,378 @@ const MPESA_PASSKEY = process.env.MPESA_PASSKEY;
 const MPESA_SHORTCODE = process.env.MPESA_SHORTCODE || '4095377';
 const MPESA_CALLBACK_URL = process.env.MPESA_CALLBACK_URL || `${process.env.BACKEND_URL}/api/payments/mpesa/callback`;
 
+// Validate M-Pesa credentials on startup
+if (!MPESA_CONSUMER_KEY || !MPESA_CONSUMER_SECRET || !MPESA_PASSKEY) {
+    console.error('❌ ERROR: Missing M-Pesa credentials in environment variables!');
+    console.error('   Please set: MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_PASSKEY');
+}
+
 // -----------------------------------------------------
 // Helper: Get timestamp
 // -----------------------------------------------------
 function getTimestamp() {
-  const date = new Date();
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  const hours = String(date.getHours()).padStart(2, '0');
-  const minutes = String(date.getMinutes()).padStart(2, '0');
-  const seconds = String(date.getSeconds()).padStart(2, '0');
-  return `${year}${month}${day}${hours}${minutes}${seconds}`;
+    const date = new Date();
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+    return `${year}${month}${day}${hours}${minutes}${seconds}`;
 }
 
 // -----------------------------------------------------
-// Helper: Get M-Pesa Access Token
+// Helper: Get M-Pesa Access Token with better error handling
 // -----------------------------------------------------
 async function getMpesaAccessToken() {
-  const auth = Buffer.from(`${MPESA_CONSUMER_KEY}:${MPESA_CONSUMER_SECRET}`).toString('base64');
-  
-  try {
-    const response = await axios.get(
-      'https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials',
-      {
-        headers: { Authorization: `Basic ${auth}` },
-        timeout: 30000
-      }
-    );
-    
-    if (!response.data.access_token) {
-      throw new Error('No access token received from Safaricom');
+    if (!MPESA_CONSUMER_KEY || !MPESA_CONSUMER_SECRET) {
+        throw new Error('M-Pesa credentials are not configured. Please check your environment variables.');
     }
+
+    const auth = Buffer.from(`${MPESA_CONSUMER_KEY}:${MPESA_CONSUMER_SECRET}`).toString('base64');
     
-    return response.data.access_token;
-  } catch (error) {
-    console.error('❌ Error getting M-Pesa token:', error.message);
-    if (error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND') {
-      throw new Error('Network error connecting to Safaricom. Please check your internet connection.');
+    console.log('🔑 Requesting M-Pesa access token...');
+    console.log(`   Consumer Key: ${MPESA_CONSUMER_KEY.substring(0, 10)}...`);
+    console.log(`   Environment: ${process.env.MPESA_ENVIRONMENT || 'production'}`);
+    
+    try {
+        const response = await axios.get(
+            'https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials',
+            {
+                headers: { 
+                    Authorization: `Basic ${auth}`,
+                    'Content-Type': 'application/json'
+                },
+                timeout: 30000
+            }
+        );
+        
+        if (!response.data || !response.data.access_token) {
+            console.error('❌ No access token in response:', response.data);
+            throw new Error('No access token received from Safaricom');
+        }
+        
+        console.log('✅ M-Pesa access token obtained successfully');
+        return response.data.access_token;
+        
+    } catch (error) {
+        console.error('❌ Error getting M-Pesa token:');
+        console.error('   Status:', error.response?.status);
+        console.error('   Message:', error.response?.data?.errorMessage || error.message);
+        console.error('   Full response:', error.response?.data);
+        
+        // Check for specific error types
+        if (error.response?.status === 400) {
+            const errorMsg = error.response?.data?.errorMessage || '';
+            if (errorMsg.includes('Invalid consumer key')) {
+                throw new Error('Invalid M-Pesa Consumer Key. Please check your credentials.');
+            } else if (errorMsg.includes('Invalid consumer secret')) {
+                throw new Error('Invalid M-Pesa Consumer Secret. Please check your credentials.');
+            } else {
+                throw new Error(`M-Pesa authentication failed: ${errorMsg || 'Invalid credentials'}`);
+            }
+        }
+        
+        if (error.code === 'ECONNABORTED' || error.code === 'ENOTFOUND') {
+            throw new Error('Network error connecting to Safaricom. Please check your internet connection.');
+        }
+        
+        throw new Error(`Failed to get M-Pesa token: ${error.response?.data?.errorMessage || error.message}`);
     }
-    throw new Error(`Failed to get M-Pesa token: ${error.response?.data?.errorMessage || error.message}`);
-  }
 }
 
 // -----------------------------------------------------
 // M-Pesa STK Push Endpoint
 // -----------------------------------------------------
 router.post('/mpesa/initiate', async (req, res) => {
-  const startTime = Date.now();
-  
-  try {
-    const { phone, amount, courseId, userId, email, courseName, accountReference, transactionDesc } = req.body;
+    const startTime = Date.now();
     
-    console.log('========================================');
-    console.log('📱 STK PUSH INITIATION');
-    console.log('========================================');
-    console.log('📞 Phone:', phone);
-    console.log('💰 Amount:', amount);
-    console.log('📚 Course ID:', courseId);
-    console.log('👤 User ID:', userId);
-    console.log('========================================');
-    
-    // Validate required fields
-    if (!phone) {
-      return res.status(400).json({ success: false, error: 'Phone number is required' });
+    try {
+        const { phone, amount, courseId, userId, email, courseName, accountReference, transactionDesc } = req.body;
+        
+        console.log('========================================');
+        console.log('📱 STK PUSH INITIATION');
+        console.log('========================================');
+        console.log('📞 Phone:', phone);
+        console.log('💰 Amount:', amount);
+        console.log('📚 Course ID:', courseId);
+        console.log('👤 User ID:', userId);
+        console.log('========================================');
+        
+        // Validate required fields
+        if (!phone) {
+            return res.status(400).json({ success: false, error: 'Phone number is required' });
+        }
+        
+        if (!amount || amount < MINIMUM_PAYMENT_AMOUNT) {
+            return res.status(400).json({ 
+                success: false, 
+                error: `Amount must be at least ${MINIMUM_PAYMENT_AMOUNT} KES` 
+            });
+        }
+        
+        if (amount > MAXIMUM_PAYMENT_AMOUNT) {
+            return res.status(400).json({ 
+                success: false, 
+                error: `Amount cannot exceed ${MAXIMUM_PAYMENT_AMOUNT} KES` 
+            });
+        }
+        
+        if (!courseId) {
+            return res.status(400).json({ success: false, error: 'Course ID is required' });
+        }
+        
+        if (!userId) {
+            return res.status(400).json({ success: false, error: 'User ID is required' });
+        }
+        
+        // Get access token
+        let accessToken;
+        try {
+            accessToken = await getMpesaAccessToken();
+        } catch (tokenError) {
+            console.error('❌ Token error:', tokenError.message);
+            return res.status(500).json({
+                success: false,
+                error: tokenError.message || 'Failed to authenticate with M-Pesa. Please check credentials.',
+                responseTime: `${Date.now() - startTime}ms`
+            });
+        }
+        
+        const timestamp = getTimestamp();
+        const password = Buffer.from(`${MPESA_SHORTCODE}${MPESA_PASSKEY}${timestamp}`).toString('base64');
+        
+        const stkRequest = {
+            BusinessShortCode: MPESA_SHORTCODE,
+            Password: password,
+            Timestamp: timestamp,
+            TransactionType: 'CustomerPayBillOnline',
+            Amount: Math.round(amount),
+            PartyA: phone,
+            PartyB: MPESA_SHORTCODE,
+            PhoneNumber: phone,
+            CallBackURL: MPESA_CALLBACK_URL,
+            AccountReference: accountReference || `C${courseId}`,
+            TransactionDesc: transactionDesc || 'MEI DRIVE COURSE'
+        };
+        
+        console.log('📤 Sending STK Push to Safaricom...');
+        console.log('   Paybill:', MPESA_SHORTCODE);
+        console.log('   Amount:', Math.round(amount));
+        console.log('   Phone:', phone);
+        console.log('   Callback:', MPESA_CALLBACK_URL);
+        
+        const stkResponse = await axios.post(
+            'https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest',
+            stkRequest,
+            {
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                },
+                timeout: 35000
+            }
+        );
+        
+        console.log('✅ STK Push Response:', stkResponse.data);
+        
+        if (stkResponse.data.ResponseCode !== '0') {
+            throw new Error(stkResponse.data.ResponseDescription || 'STK Push failed');
+        }
+        
+        res.json({
+            success: true,
+            checkoutRequestID: stkResponse.data.CheckoutRequestID,
+            merchantRequestID: stkResponse.data.MerchantRequestID,
+            message: 'STK push sent. Check your phone for M-Pesa prompt.',
+            warning: '⚠️ REAL MONEY will be deducted from your M-Pesa account',
+            paybill: MPESA_SHORTCODE,
+            responseTime: `${Date.now() - startTime}ms`
+        });
+        
+    } catch (error) {
+        console.error('❌ Payment error:', error.message);
+        console.error('   Full error:', error.response?.data || error);
+        res.status(500).json({
+            success: false,
+            error: error.message || 'Payment initiation failed',
+            responseTime: `${Date.now() - startTime}ms`
+        });
     }
-    
-    if (!amount || amount < MINIMUM_PAYMENT_AMOUNT) {
-      return res.status(400).json({ 
-        success: false, 
-        error: `Amount must be at least ${MINIMUM_PAYMENT_AMOUNT} KES` 
-      });
-    }
-    
-    if (amount > MAXIMUM_PAYMENT_AMOUNT) {
-      return res.status(400).json({ 
-        success: false, 
-        error: `Amount cannot exceed ${MAXIMUM_PAYMENT_AMOUNT} KES` 
-      });
-    }
-    
-    if (!courseId) {
-      return res.status(400).json({ success: false, error: 'Course ID is required' });
-    }
-    
-    if (!userId) {
-      return res.status(400).json({ success: false, error: 'User ID is required' });
-    }
-    
-    // Get access token
-    const accessToken = await getMpesaAccessToken();
-    
-    const timestamp = getTimestamp();
-    const password = Buffer.from(`${MPESA_SHORTCODE}${MPESA_PASSKEY}${timestamp}`).toString('base64');
-    
-    const stkRequest = {
-      BusinessShortCode: MPESA_SHORTCODE,
-      Password: password,
-      Timestamp: timestamp,
-      TransactionType: 'CustomerPayBillOnline',
-      Amount: Math.round(amount),
-      PartyA: phone,
-      PartyB: MPESA_SHORTCODE,
-      PhoneNumber: phone,
-      CallBackURL: MPESA_CALLBACK_URL,
-      AccountReference: accountReference || `C${courseId}`,
-      TransactionDesc: transactionDesc || 'MEI DRIVE COURSE'
-    };
-    
-    console.log('📤 Sending STK Push to Safaricom...');
-    
-    const stkResponse = await axios.post(
-      'https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest',
-      stkRequest,
-      {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json'
-        },
-        timeout: 35000
-      }
-    );
-    
-    console.log('✅ STK Push Response:', stkResponse.data);
-    
-    if (stkResponse.data.ResponseCode !== '0') {
-      throw new Error(stkResponse.data.ResponseDescription || 'STK Push failed');
-    }
-    
-    res.json({
-      success: true,
-      checkoutRequestID: stkResponse.data.CheckoutRequestID,
-      merchantRequestID: stkResponse.data.MerchantRequestID,
-      message: 'STK push sent. Check your phone for M-Pesa prompt.',
-      warning: '⚠️ REAL MONEY will be deducted from your M-Pesa account',
-      paybill: MPESA_SHORTCODE,
-      responseTime: `${Date.now() - startTime}ms`
-    });
-    
-  } catch (error) {
-    console.error('❌ Payment error:', error.message);
-    res.status(500).json({
-      success: false,
-      error: error.message || 'Payment initiation failed',
-      responseTime: `${Date.now() - startTime}ms`
-    });
-  }
 });
 
 // -----------------------------------------------------
 // Check Payment Status
 // -----------------------------------------------------
 router.post('/mpesa/status', async (req, res) => {
-  try {
-    const { checkoutRequestID } = req.body;
-    
-    if (!checkoutRequestID) {
-      return res.status(400).json({
-        success: false,
-        error: 'CheckoutRequestID required'
-      });
+    try {
+        const { checkoutRequestID } = req.body;
+        
+        if (!checkoutRequestID) {
+            return res.status(400).json({
+                success: false,
+                error: 'CheckoutRequestID required'
+            });
+        }
+        
+        console.log(`🔍 Checking payment status for: ${checkoutRequestID}`);
+        
+        const accessToken = await getMpesaAccessToken();
+        const timestamp = getTimestamp();
+        const password = Buffer.from(`${MPESA_SHORTCODE}${MPESA_PASSKEY}${timestamp}`).toString('base64');
+        
+        const statusResponse = await axios.post(
+            'https://api.safaricom.co.ke/mpesa/stkpushquery/v1/query',
+            {
+                BusinessShortCode: MPESA_SHORTCODE,
+                Password: password,
+                Timestamp: timestamp,
+                CheckoutRequestID: checkoutRequestID
+            },
+            {
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                    'Content-Type': 'application/json'
+                },
+                timeout: 30000
+            }
+        );
+        
+        const resultCode = statusResponse.data.ResultCode;
+        const isCompleted = resultCode === '0';
+        const resultDesc = statusResponse.data.ResultDesc;
+        
+        console.log(`📊 Status: ${isCompleted ? 'COMPLETED' : 'PENDING'} - ${resultDesc}`);
+        
+        res.json({
+            success: true,
+            status: isCompleted ? 'completed' : 'pending',
+            message: resultDesc,
+            resultCode: resultCode,
+            resultDesc: resultDesc
+        });
+        
+    } catch (error) {
+        console.error('Status check error:', error.response?.data || error.message);
+        res.status(500).json({
+            success: false,
+            status: 'failed',
+            error: error.response?.data?.errorMessage || error.message
+        });
     }
-    
-    console.log(`🔍 Checking payment status for: ${checkoutRequestID}`);
-    
-    const accessToken = await getMpesaAccessToken();
-    const timestamp = getTimestamp();
-    const password = Buffer.from(`${MPESA_SHORTCODE}${MPESA_PASSKEY}${timestamp}`).toString('base64');
-    
-    const statusResponse = await axios.post(
-      'https://api.safaricom.co.ke/mpesa/stkpushquery/v1/query',
-      {
-        BusinessShortCode: MPESA_SHORTCODE,
-        Password: password,
-        Timestamp: timestamp,
-        CheckoutRequestID: checkoutRequestID
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json'
-        },
-        timeout: 30000
-      }
-    );
-    
-    const resultCode = statusResponse.data.ResultCode;
-    const isCompleted = resultCode === '0';
-    const resultDesc = statusResponse.data.ResultDesc;
-    
-    console.log(`📊 Status: ${isCompleted ? 'COMPLETED' : 'PENDING'} - ${resultDesc}`);
-    
-    res.json({
-      success: true,
-      status: isCompleted ? 'completed' : 'pending',
-      message: resultDesc,
-      resultCode: resultCode,
-      resultDesc: resultDesc
-    });
-    
-  } catch (error) {
-    console.error('Status check error:', error.response?.data || error.message);
-    res.status(500).json({
-      success: false,
-      status: 'failed',
-      error: error.response?.data?.errorMessage || error.message
-    });
-  }
 });
 
 // -----------------------------------------------------
 // M-Pesa Callback (Webhook)
 // -----------------------------------------------------
 router.post('/mpesa/callback', (req, res) => {
-  console.log('📞 M-Pesa Callback received at:', new Date().toISOString());
-  
-  const { Body } = req.body;
-  if (Body && Body.stkCallback) {
-    const { ResultCode, ResultDesc, CheckoutRequestID, CallbackMetadata } = Body.stkCallback;
+    console.log('📞 M-Pesa Callback received at:', new Date().toISOString());
+    console.log('   Body:', JSON.stringify(req.body, null, 2));
     
-    if (ResultCode === 0) {
-      const items = CallbackMetadata?.Item || [];
-      const receiptNumber = items.find(item => item.Name === 'MpesaReceiptNumber')?.Value;
-      const amount = items.find(item => item.Name === 'Amount')?.Value;
-      const phoneNumber = items.find(item => item.Name === 'PhoneNumber')?.Value;
-      
-      console.log(`✅ PAYMENT SUCCESSFUL!`);
-      console.log(`   Receipt: ${receiptNumber}`);
-      console.log(`   Amount: KES ${amount}`);
-      console.log(`   Phone: ${phoneNumber}`);
-      console.log(`   CheckoutID: ${CheckoutRequestID}`);
+    const { Body } = req.body;
+    if (Body && Body.stkCallback) {
+        const { ResultCode, ResultDesc, CheckoutRequestID, CallbackMetadata } = Body.stkCallback;
+        
+        if (ResultCode === 0) {
+            const items = CallbackMetadata?.Item || [];
+            const receiptNumber = items.find(item => item.Name === 'MpesaReceiptNumber')?.Value;
+            const amount = items.find(item => item.Name === 'Amount')?.Value;
+            const phoneNumber = items.find(item => item.Name === 'PhoneNumber')?.Value;
+            
+            console.log(`✅ PAYMENT SUCCESSFUL!`);
+            console.log(`   Receipt: ${receiptNumber}`);
+            console.log(`   Amount: KES ${amount}`);
+            console.log(`   Phone: ${phoneNumber}`);
+            console.log(`   CheckoutID: ${CheckoutRequestID}`);
+        } else {
+            console.log(`❌ PAYMENT FAILED: ${ResultDesc}`);
+            console.log(`   Result Code: ${ResultCode}`);
+            console.log(`   CheckoutID: ${CheckoutRequestID}`);
+        }
     } else {
-      console.log(`❌ PAYMENT FAILED: ${ResultDesc}`);
-      console.log(`   Result Code: ${ResultCode}`);
-      console.log(`   CheckoutID: ${CheckoutRequestID}`);
+        console.log('⚠️ No stkCallback in webhook body');
+        console.log('   Full body:', JSON.stringify(req.body, null, 2));
     }
-  } else {
-    console.log('⚠️ No stkCallback in webhook body');
-  }
-  
-  res.json({ ResultCode: 0, ResultDesc: 'Success' });
+    
+    res.json({ ResultCode: 0, ResultDesc: 'Success' });
 });
 
 // -----------------------------------------------------
-// Test endpoint
+// Test endpoint - with detailed diagnostics
 // -----------------------------------------------------
 router.get('/mpesa/test', async (req, res) => {
-  const startTime = Date.now();
-  try {
-    const token = await getMpesaAccessToken();
-    res.json({
-      success: true,
-      message: 'M-Pesa API connection successful',
-      paybill: MPESA_SHORTCODE,
-      mode: 'PRODUCTION - REAL MONEY',
-      minAmount: MINIMUM_PAYMENT_AMOUNT,
-      maxAmount: MAXIMUM_PAYMENT_AMOUNT,
-      responseTime: `${Date.now() - startTime}ms`,
-      warning: '⚠️ Real money will be deducted from customer accounts'
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      error: error.message,
-      mode: 'PRODUCTION',
-      paybill: MPESA_SHORTCODE,
-      responseTime: `${Date.now() - startTime}ms`
-    });
-  }
+    const startTime = Date.now();
+    try {
+        // Check credentials first
+        const hasCredentials = !!(MPESA_CONSUMER_KEY && MPESA_CONSUMER_SECRET && MPESA_PASSKEY);
+        if (!hasCredentials) {
+            return res.status(500).json({
+                success: false,
+                error: 'M-Pesa credentials are not fully configured',
+                missing: {
+                    consumerKey: !MPESA_CONSUMER_KEY,
+                    consumerSecret: !MPESA_CONSUMER_SECRET,
+                    passkey: !MPESA_PASSKEY
+                },
+                paybill: MPESA_SHORTCODE
+            });
+        }
+        
+        const token = await getMpesaAccessToken();
+        res.json({
+            success: true,
+            message: 'M-Pesa API connection successful',
+            paybill: MPESA_SHORTCODE,
+            mode: process.env.MPESA_ENVIRONMENT || 'production',
+            minAmount: MINIMUM_PAYMENT_AMOUNT,
+            maxAmount: MAXIMUM_PAYMENT_AMOUNT,
+            credentialsConfigured: true,
+            responseTime: `${Date.now() - startTime}ms`,
+            warning: '⚠️ Real money will be deducted from customer accounts'
+        });
+    } catch (error) {
+        console.error('Test endpoint error:', error.message);
+        res.status(500).json({
+            success: false,
+            error: error.message,
+            mode: process.env.MPESA_ENVIRONMENT || 'production',
+            paybill: MPESA_SHORTCODE,
+            credentialsConfigured: !!(MPESA_CONSUMER_KEY && MPESA_CONSUMER_SECRET && MPESA_PASSKEY),
+            responseTime: `${Date.now() - startTime}ms`
+        });
+    }
 });
 
 // -----------------------------------------------------
 // Timeout endpoint
 // -----------------------------------------------------
 router.post('/mpesa/timeout', (req, res) => {
-  console.log('⏰ M-Pesa Timeout received:', JSON.stringify(req.body, null, 2));
-  res.json({ ResultCode: 0, ResultDesc: 'Success' });
+    console.log('⏰ M-Pesa Timeout received:', JSON.stringify(req.body, null, 2));
+    res.json({ ResultCode: 0, ResultDesc: 'Success' });
 });
 
 // -----------------------------------------------------
 // Result endpoint
 // -----------------------------------------------------
 router.post('/mpesa/result', (req, res) => {
-  console.log('📊 M-Pesa Result received:', JSON.stringify(req.body, null, 2));
-  res.json({ ResultCode: 0, ResultDesc: 'Success' });
+    console.log('📊 M-Pesa Result received:', JSON.stringify(req.body, null, 2));
+    res.json({ ResultCode: 0, ResultDesc: 'Success' });
 });
 
 // -----------------------------------------------------
 // Confirmation endpoint
 // -----------------------------------------------------
 router.post('/mpesa/confirmation', (req, res) => {
-  console.log('✅ M-Pesa Confirmation received:', JSON.stringify(req.body, null, 2));
-  res.json({ ResultCode: 0, ResultDesc: 'Success' });
+    console.log('✅ M-Pesa Confirmation received:', JSON.stringify(req.body, null, 2));
+    res.json({ ResultCode: 0, ResultDesc: 'Success' });
 });
 
 // -----------------------------------------------------
 // Validation endpoint
 // -----------------------------------------------------
 router.post('/mpesa/validation', (req, res) => {
-  console.log('🔐 M-Pesa Validation received:', JSON.stringify(req.body, null, 2));
-  res.json({ ResultCode: 0, ResultDesc: 'Success' });
+    console.log('🔐 M-Pesa Validation received:', JSON.stringify(req.body, null, 2));
+    res.json({ ResultCode: 0, ResultDesc: 'Success' });
 });
 
 module.exports = router;
