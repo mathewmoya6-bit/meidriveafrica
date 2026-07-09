@@ -61,6 +61,8 @@ app.get('/api/health', (req, res) => {
     status: 'ok',
     service: 'MEI Drive Africa backend',
     mpesaEnabled: process.env.ENABLE_MPESA === 'true' && process.env.ENABLE_STK_PUSH === 'true',
+    minAmount: parseInt(process.env.MINIMUM_PAYMENT_AMOUNT) || 49,
+    maxAmount: parseInt(process.env.MAXIMUM_PAYMENT_AMOUNT) || 500000,
     time: new Date().toISOString()
   });
 });
@@ -84,4 +86,7 @@ app.use((err, req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(`MEI Drive Africa backend running on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
+  console.log(`💰 Minimum Payment Amount: ${parseInt(process.env.MINIMUM_PAYMENT_AMOUNT) || 49} KES`);
+  console.log(`💰 Maximum Payment Amount: ${parseInt(process.env.MAXIMUM_PAYMENT_AMOUNT) || 500000} KES`);
+  console.log(`🔗 CORS Origins: ${allowedOrigins.length > 0 ? allowedOrigins.join(', ') : 'All (no restriction)'}`);
 });
