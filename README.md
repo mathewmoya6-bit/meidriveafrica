@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MEI Drive Africa — Backend
 
 Node/Express backend that handles M-Pesa STK Push payments for the MEI Drive Africa
@@ -55,3 +56,22 @@ portal, and only ever paste secrets into Render's environment variable UI or a l
   URL with retries otherwise) and does the actual DB work after responding.
 - `stkQuery` in `services/mpesaService.js` is available if you want to add a manual
   "check with Safaricom directly" fallback instead of relying solely on the callback.
+=======
+# MEI DRIVE AFRICA 🚗
+
+NTSA-approved driver training platform in Kenya.
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Supabase account (free tier works)
+- GitHub account
+- Netlify/Vercel account (for hosting)
+
+### Setup Instructions
+
+1. **Clone repository**
+```bash
+git clone https://github.com/YOUR_USERNAME/mei-drive-africa.git
+cd mei-drive-africa
+>>>>>>> 4380fed575cf85ff229da223ca3bbe410c51c88a

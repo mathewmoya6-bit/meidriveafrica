@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   "name": "meidrive-africa-backend",
   "version": "1.0.0",
   "description": "Backend API for MEI DRIVE AFRICA - handles M-Pesa STK Push payments and Supabase-backed enrollment logic",
@@ -25,3 +26,22 @@
     "nodemon": "^3.1.0"
   }
 }
+=======
+  "name": "mei-drive-backend",
+  "version": "1.0.0",
+  "description": "MEI DRIVE AFRICA Backend API",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "axios": "^1.5.0",
+    "@supabase/supabase-js": "^2.38.0"
+  }
+}
+>>>>>>> 4380fed575cf85ff229da223ca3bbe410c51c88a
