@@ -24,7 +24,7 @@ services:
         source: /*
         destination: /index.html
     domains:
-      - meidriveafrica.onrender.com
+      - meidriveafrica-e0po.onrender.com
 
   # ============================================
   # BACKEND API - meidriveafrica-backend
@@ -44,9 +44,9 @@ services:
       - key: PORT
         value: 10000
       - key: BACKEND_URL
-        value: https://meidriveafrica-backend.onrender.com
+        value: https://meidriveafrica-e0po.onrender.com
       - key: FRONTEND_URL
-        value: https://meidriveafrica.onrender.com
+        value: https://meidriveafrica.com
       - key: SUPABASE_URL
         value: https://qpqkmmkrzxlhcpccefjn.supabase.co
       - key: SUPABASE_ANON_KEY
@@ -60,4 +60,4 @@ services:
       - key: MPESA_SHORTCODE
         value: 4095377
     domains:
-      - meidriveafrica-backend.onrender.com
+      - meidriveafrica-e0po.onrender.com
