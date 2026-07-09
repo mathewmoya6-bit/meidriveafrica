@@ -694,7 +694,7 @@
     <div id="modalRoot"></div>
 
     <!-- ============================================================
-    JAVASCRIPT — Full Admin Logic (combined)
+    JAVASCRIPT — Full Admin Logic
     ============================================================ -->
     <script>
         // ----------------------------------------------
@@ -794,6 +794,18 @@
             },
             deleteQuizImage: async (path) => {
                 await supabase.storage.from('quiz-images').remove([path]).catch(() => {});
+            },
+            // ----- UNIT IMAGE FUNCTIONS (NEW) -----
+            uploadUnitImage: async (file) => {
+                const ext = file.name.split('.').pop();
+                const path = `units/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+                const { error: upErr } = await supabase.storage.from('course-images').upload(path, file);
+                if (upErr) return { error: upErr.message };
+                const { data: urlData } = supabase.storage.from('course-images').getPublicUrl(path);
+                return { url: urlData.publicUrl, path };
+            },
+            deleteUnitImage: async (path) => {
+                await supabase.storage.from('course-images').remove([path]).catch(() => {});
             },
             subscribeToCourses: (callback) => {
                 const channel = supabase
@@ -982,7 +994,7 @@
                         <textarea id="cf_desc" rows="3">${escapeHtml(course?.description || '')}</textarea>
 
                         <label class="required">Price (KES)</label>
-                        <input type="number" id="cf_price" value="${course?.price || 0}" min="0" step="100" required />
+                        <input type="number" id="cf_price" value="${course?.price || 0}" min="0" step="any" required />
 
                         <label>Duration</label>
                         <input type="text" id="cf_duration" value="${escapeHtml(course?.duration || '')}" placeholder="e.g. 8 weeks" />
@@ -1022,7 +1034,7 @@
             const name = document.getElementById('cf_name').value.trim();
             const short_name = document.getElementById('cf_short').value.trim() || name;
             const description = document.getElementById('cf_desc').value.trim();
-            const price = parseInt(document.getElementById('cf_price').value) || 0;
+            const price = parseFloat(document.getElementById('cf_price').value) || 0;
             const duration = document.getElementById('cf_duration').value.trim();
             const icon = document.getElementById('cf_icon').value.trim() || 'fa-car';
             const color = document.getElementById('cf_color').value.trim() || '#00ff88';
@@ -1077,15 +1089,19 @@
                     <div class="table-wrap">
                         <table>
                             <thead>
-                                <tr><th>ID</th><th>Course</th><th>Unit #</th><th>Title</th><th>Content</th><th>Actions</th></tr>
+                                <tr><th>ID</th><th>Image</th><th>Course</th><th>Unit #</th><th>Title</th><th>Content</th><th>Actions</th></tr>
                             </thead>
                             <tbody>
-                                ${allUnits.length === 0 ? `<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i> No units yet</td></tr>` :
+                                ${allUnits.length === 0 ? `<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i> No units yet</td></tr>` :
                                 allUnits.map(u => {
                                     const course = allCourses.find(c => c.id === u.course_id);
                                     return `
                                         <tr>
                                             <td>${u.id}</td>
+                                            <td>
+                                                ${u.image_url ? `<img src="${u.image_url}" class="thumb" alt="${escapeHtml(u.title)}" />` :
+                                                `<div class="img-placeholder"><i class="fas fa-image"></i></div>`}
+                                            </td>
                                             <td>${course ? escapeHtml(course.short_name || course.name) : '—'}</td>
                                             <td>${u.unit_number || '—'}</td>
                                             <td><strong>${escapeHtml(u.title)}</strong></td>
@@ -1139,6 +1155,13 @@
                         <label>Video URL (optional)</label>
                         <input type="text" id="uf_video" value="${escapeHtml(unit?.video_url || '')}" placeholder="https://www.youtube.com/embed/..." />
 
+                        <label>Unit Image</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="uf_image" accept="image/jpeg,image/png,image/webp,image/gif" />
+                            ${unit?.image_url ? `<span class="current-image-label">Current: <img src="${unit.image_url}" alt="current" /></span>` : ''}
+                        </div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Max 5MB, JPEG/PNG/WEBP/GIF</div>
+
                         <div class="modal-actions">
                             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ${isEdit ? 'Update' : 'Create'}</button>
                             <button type="button" class="btn btn-outline" onclick="closeModal('unitModal')">Cancel</button>
@@ -1157,33 +1180,69 @@
             const title = document.getElementById('uf_title').value.trim();
             const content = document.getElementById('uf_content').value.trim();
             const video_url = document.getElementById('uf_video').value.trim();
+            const fileInput = document.getElementById('uf_image');
+            const imageFile = fileInput?.files?.[0] || null;
 
             if (!title) { showToast('Title is required', 'error'); return; }
             if (!course_id) { showToast('Please select a course', 'error'); return; }
 
             const data = { course_id, unit_number, title, content, video_url };
 
-            let result;
-            if (id) {
-                result = await supabase.from('units').update(data).eq('id', id);
-            } else {
-                result = await supabase.from('units').insert(data);
+            let imagePath = null;
+            if (imageFile) {
+                try {
+                    const uploaded = await MEI.uploadUnitImage(imageFile);
+                    if (uploaded?.url) {
+                        data.image_url = uploaded.url;
+                        data.image_path = uploaded.path;
+                        imagePath = uploaded.path;
+                    } else {
+                        showToast('Image upload failed – no URL returned', 'warning');
+                        return;
+                    }
+                } catch (err) {
+                    showToast('Image upload error: ' + err.message, 'error');
+                    return;
+                }
+            } else if (id) {
+                // Keep the existing image if no new file was chosen
+                const existing = allUnits.find(u => u.id === id);
+                if (existing?.image_url) {
+                    data.image_url = existing.image_url;
+                    data.image_path = existing.image_path;
+                }
             }
 
-            if (!result.error) {
+            let result;
+            try {
+                if (id) {
+                    result = await supabase.from('units').update(data).eq('id', id);
+                } else {
+                    result = await supabase.from('units').insert(data);
+                }
+
+                if (result.error) throw result.error;
+
                 showToast(id ? '✅ Unit updated!' : '✅ Unit created!');
                 closeModal('unitModal');
                 await loadAllData();
                 renderTab(currentTab);
-            } else {
-                showToast(result.error.message, 'error');
+            } catch (dbError) {
+                if (imagePath) {
+                    await MEI.deleteUnitImage(imagePath).catch(() => {});
+                }
+                showToast('Database error: ' + dbError.message, 'error');
             }
         }
 
         async function deleteUnit(id) {
             if (!confirm('Delete this unit?')) return;
+            const unit = allUnits.find(u => u.id === id);
             const { error } = await supabase.from('units').delete().eq('id', id);
             if (!error) {
+                if (unit?.image_path) {
+                    await MEI.deleteUnitImage(unit.image_path).catch(() => {});
+                }
                 showToast('✅ Unit deleted');
                 await loadAllData();
                 renderTab(currentTab);
