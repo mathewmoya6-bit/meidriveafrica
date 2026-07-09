@@ -54,6 +54,43 @@ async function updatePaymentStatus(checkoutRequestId, updates) {
 
 /**
  * Fetch a payment record by CheckoutRequestID — used by the frontend polling loop.
+ * Returns null if no matching record exists yet, instead of throwing,
+ * since the client may poll before the row is fully committed.
  */
 async function getPaymentByCheckoutId(checkoutRequestId) {
   const { data, error } = await supabaseAdmin
+    .from('payments')
+    .select('*')
+    .eq('checkout_request_id', checkoutRequestId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data || null;
+}
+
+/**
+ * Create the enrollment row once payment is confirmed complete.
+ */
+async function createEnrollment({ userId, courseId, amountPaid, transactionId }) {
+  const { data, error } = await supabaseAdmin
+    .from('enrollments')
+    .insert([{
+      user_id: userId,
+      course_id: courseId,
+      amount_paid: amountPaid,
+      transaction_id: transactionId
+    }])
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+module.exports = {
+  supabaseAdmin,
+  createPendingPayment,
+  updatePaymentStatus,
+  getPaymentByCheckoutId,
+  createEnrollment
+};
