@@ -55,6 +55,16 @@ app.get('/health', (req, res) => {
   res.json({ status: 'healthy' });
 });
 
+// supabase.js's testMpesaConnection() calls this exact path on load
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'MEI Drive Africa backend',
+    mpesaEnabled: process.env.ENABLE_MPESA === 'true' && process.env.ENABLE_STK_PUSH === 'true',
+    time: new Date().toISOString()
+  });
+});
+
 app.use('/api/payments', paymentsRouter);
 
 // -----------------------------------------------------
