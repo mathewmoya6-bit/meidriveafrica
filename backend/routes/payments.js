@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const axios = require('axios');
 
+// REMOVED: const mpesaService = require('./mpesaService'); - THIS WAS CAUSING THE ERROR
+
 // Get min/max payment amounts from environment variables
 const MINIMUM_PAYMENT_AMOUNT = parseInt(process.env.MINIMUM_PAYMENT_AMOUNT) || 1;
 const MAXIMUM_PAYMENT_AMOUNT = parseInt(process.env.MAXIMUM_PAYMENT_AMOUNT) || 500000;
