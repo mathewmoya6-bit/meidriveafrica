@@ -180,6 +180,50 @@
             margin-left: 6px;
         }
         
+        /* Progress Bar Styles */
+        .progress-section {
+            margin: 0.5rem 0 0.8rem;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .progress-bar {
+            background: #1e2a3a;
+            border-radius: 10px;
+            height: 6px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: var(--primary);
+            height: 6px;
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+        
+        /* Quiz Stats Badge */
+        .quiz-stats {
+            display: flex;
+            gap: 0.8rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+            flex-wrap: wrap;
+        }
+        .quiz-stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .quiz-stats .score-value {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
         .toast-container {
             position: fixed;
             bottom: 20px;
@@ -263,6 +307,17 @@
             font-size: 0.9rem;
         }
         
+        /* Quiz score badge on course cards */
+        .score-badge {
+            display: inline-block;
+            background: rgba(0,255,136,0.15);
+            color: var(--primary);
+            font-size: 0.65rem;
+            padding: 2px 10px;
+            border-radius: 50px;
+            margin-left: 6px;
+        }
+        
         @media (max-width: 640px) {
             .navbar { padding: 0.5rem 1rem; }
             .nav-links { display: none; width: 100%; flex-direction: column; padding: 0.5rem 0; }
@@ -320,6 +375,15 @@
     let courses = [];
     let userEnrollments = {};
     let quizQuestions = [];
+    let userProgress = {};
+
+    // Quiz session tracking
+    let quizSession = {
+        startTime: null,
+        totalQuestions: 0,
+        correctAnswers: 0,
+        attemptedQuestions: 0
+    };
 
     function showToast(msg, type = 'info') {
         const container = document.getElementById('toast-container');
@@ -337,18 +401,14 @@
     function isEnrolled(courseId) { return userEnrollments[courseId] === true; }
 
     // ============================================
-    // VIEW COURSE - FIXED: No more "course?id=2" 404 errors
+    // VIEW COURSE
     // ============================================
     function viewCourse(courseId) {
-        console.log('Viewing course:', courseId);
-        
         if (courseId === 8) {
             window.location.href = 'index.html?page=quiz';
             return;
         }
-        
         if (isEnrolled(courseId)) {
-            // FIXED: Use course-detail.html not course?id=2
             window.location.href = `course-detail.html?id=${courseId}`;
         } else {
             window.location.href = `index.html?page=courses`;
@@ -376,6 +436,26 @@
         window.location.href = 'index.html';
     }
 
+    // ============================================
+    // FETCH USER PROGRESS FOR ALL ENROLLED COURSES
+    // ============================================
+    async function fetchUserProgress() {
+        userProgress = {};
+        if (!currentUser) return;
+        
+        for (const courseId of Object.keys(userEnrollments)) {
+            try {
+                const result = await MEI.getUserProgress(currentUser.id, parseInt(courseId));
+                userProgress[courseId] = result.progress || 0;
+            } catch (e) {
+                userProgress[courseId] = 0;
+            }
+        }
+    }
+
+    // ============================================
+    // LOAD DATA
+    // ============================================
     async function loadData() {
         try {
             currentUser = await MEI.getCurrentUser();
@@ -409,6 +489,8 @@
             userEnrollments = {};
             enrollments.forEach(e => { userEnrollments[e.course_id] = true; });
             
+            await fetchUserProgress();
+            
             updateAuthUI();
             renderDashboard();
         } catch (error) {
@@ -417,9 +499,31 @@
         }
     }
 
+    // ============================================
+    // RENDER DASHBOARD
+    // ============================================
     function renderDashboard() {
         const myCourses = courses.filter(c => isEnrolled(c.id));
         const totalSpent = myCourses.reduce((sum, c) => sum + (c.price || 0), 0);
+        
+        // Calculate quiz stats if quiz bank is enrolled
+        const quizEnrolled = isEnrolled(8);
+        const quizCourse = courses.find(c => c.id === 8);
+        
+        // Quiz progress - if user has attempted quiz
+        let quizProgress = 0;
+        let quizScore = 0;
+        if (quizEnrolled && quizQuestions.length > 0) {
+            // Load quiz progress from localStorage if available
+            const savedQuiz = localStorage.getItem('mei_quiz_session');
+            if (savedQuiz) {
+                try {
+                    const data = JSON.parse(savedQuiz);
+                    quizScore = data.correctAnswers || 0;
+                    quizProgress = Math.round((data.attemptedQuestions || 0) / quizQuestions.length * 100);
+                } catch (e) {}
+            }
+        }
         
         document.getElementById('page-content').innerHTML = `
             <div class="container">
@@ -441,8 +545,8 @@
                         <p>Quiz Questions</p>
                     </div>
                     <div class="stat-card">
-                        <h3>KES ${totalSpent.toLocaleString()}</h3>
-                        <p>Total Invested</p>
+                        <h3>${quizEnrolled ? `${quizScore}/${quizQuestions.length}` : '🔒'}</h3>
+                        <p>Quiz Score ${quizEnrolled ? '' : '(Locked)'}</p>
                     </div>
                     <div class="stat-card">
                         <h3>${courses.length}</h3>
@@ -465,16 +569,50 @@
                     </div>
                 ` : `
                     <div class="grid">
-                        ${myCourses.map(c => `
-                            <div class="card" onclick="viewCourse(${c.id})">
-                                <div class="icon"><i class="fas ${c.icon || 'fa-book'}" style="color:${c.color || '#00ff88'}"></i></div>
-                                <h3>${escapeHtml(c.short_name || c.name)} <span class="badge">Enrolled</span></h3>
-                                <p>${escapeHtml((c.description || '').substring(0, 120))}...</p>
-                                <button class="btn btn-primary" style="margin-top:0.8rem;width:100%;justify-content:center;">
-                                    <i class="fas fa-arrow-right"></i> Continue Learning
-                                </button>
-                            </div>
-                        `).join('')}
+                        ${myCourses.map(c => {
+                            const progress = userProgress[c.id] || 0;
+                            const isQuiz = c.id === 8;
+                            let quizDisplay = '';
+                            
+                            if (isQuiz && quizEnrolled) {
+                                const savedQuiz = localStorage.getItem('mei_quiz_session');
+                                let score = 0, attempted = 0;
+                                if (savedQuiz) {
+                                    try {
+                                        const data = JSON.parse(savedQuiz);
+                                        score = data.correctAnswers || 0;
+                                        attempted = data.attemptedQuestions || 0;
+                                    } catch (e) {}
+                                }
+                                quizDisplay = `
+                                    <div class="quiz-stats">
+                                        <span><i class="fas fa-check-circle" style="color:var(--primary);"></i> Score: <span class="score-value">${score}</span></span>
+                                        <span><i class="fas fa-clock" style="color:var(--text-muted);"></i> ${attempted}/${quizQuestions.length} attempted</span>
+                                    </div>
+                                `;
+                            }
+                            
+                            return `
+                                <div class="card" onclick="viewCourse(${c.id})">
+                                    <div class="icon"><i class="fas ${c.icon || 'fa-book'}" style="color:${c.color || '#00ff88'}"></i></div>
+                                    <h3>${escapeHtml(c.short_name || c.name)} <span class="badge">Enrolled</span></h3>
+                                    <p>${escapeHtml((c.description || '').substring(0, 100))}...</p>
+                                    ${quizDisplay}
+                                    <div class="progress-section">
+                                        <div class="progress-label">
+                                            <span>${isQuiz ? 'Quiz Progress' : 'Course Progress'}</span>
+                                            <span>${isQuiz ? `${progress}%` : `${progress}%`}</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width:${progress}%;"></div>
+                                        </div>
+                                    </div>
+                                    <button class="btn btn-primary" style="margin-top:0.8rem;width:100%;justify-content:center;">
+                                        <i class="fas fa-arrow-right"></i> ${isQuiz ? 'Continue Quiz' : 'Continue Learning'}
+                                    </button>
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
                 `}
                 
@@ -498,11 +636,62 @@
         `;
     }
 
+    // ============================================
+    // QUIZ SESSION TRACKING (For use in quiz page)
+    // ============================================
+    function startQuizSession(totalQuestions) {
+        quizSession.startTime = Date.now();
+        quizSession.totalQuestions = totalQuestions;
+        quizSession.correctAnswers = 0;
+        quizSession.attemptedQuestions = 0;
+        saveQuizSession();
+    }
+
+    function updateQuizSession(correct, attempted) {
+        if (correct !== undefined) quizSession.correctAnswers = correct;
+        if (attempted !== undefined) quizSession.attemptedQuestions = attempted;
+        saveQuizSession();
+    }
+
+    function saveQuizSession() {
+        localStorage.setItem('mei_quiz_session', JSON.stringify({
+            startTime: quizSession.startTime,
+            totalQuestions: quizSession.totalQuestions,
+            correctAnswers: quizSession.correctAnswers,
+            attemptedQuestions: quizSession.attemptedQuestions
+        }));
+    }
+
+    function getQuizSession() {
+        const saved = localStorage.getItem('mei_quiz_session');
+        if (saved) {
+            try {
+                const data = JSON.parse(saved);
+                quizSession = { ...quizSession, ...data };
+                return quizSession;
+            } catch (e) {}
+        }
+        return quizSession;
+    }
+
+    function getQuizTimeElapsed() {
+        if (!quizSession.startTime) return '00:00';
+        const elapsed = Math.floor((Date.now() - quizSession.startTime) / 1000);
+        const mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+        const secs = String(elapsed % 60).padStart(2, '0');
+        return `${mins}:${secs}`;
+    }
+
     // Expose functions
     window.viewCourse = viewCourse;
     window.logout = logout;
     window.toggleMobileMenu = toggleMobileMenu;
     window.showToast = showToast;
+    window.startQuizSession = startQuizSession;
+    window.updateQuizSession = updateQuizSession;
+    window.getQuizSession = getQuizSession;
+    window.getQuizTimeElapsed = getQuizTimeElapsed;
+    window.saveQuizSession = saveQuizSession;
 
     // Init
     document.addEventListener('DOMContentLoaded', loadData);
