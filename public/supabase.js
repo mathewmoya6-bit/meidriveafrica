@@ -535,7 +535,7 @@ async function initiateMpesaPayment(phoneNumber, amount, courseId, userId, email
     }
 
     console.log('========================================');
-    console.log('💰 REAL M-PESA PAYMENT INITIATION');
+    console.log('💰 M-PESA PAYMENT INITIATION');
     console.log('========================================');
     console.log('📞 Phone:', formattedPhone);
     console.log('💰 Amount: KES', amount);
@@ -545,16 +545,15 @@ async function initiateMpesaPayment(phoneNumber, amount, courseId, userId, email
     console.log('========================================');
 
     try {
-        // FIXED: Using 'phone' instead of 'phoneNumber' to match backend
         var response = await fetch(API_BASE_URL + '/api/payments/mpesa/initiate', {
             method: 'POST', 
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ 
-                phone: formattedPhone,        // Changed from phoneNumber to phone
-                amount: Math.round(amount),   // Keep as amount
-                courseId: courseId,           // Keep as courseId
-                userId: userId,               // Keep as userId
-                email: email,                 // Keep as email
+                phone: formattedPhone,
+                amount: Math.round(amount),
+                courseId: courseId,
+                userId: userId,
+                email: email,
                 courseName: courseName || 'MEI DRIVE Course',
                 accountReference: 'C' + courseId,
                 transactionDesc: 'MEI DRIVE - ' + (courseName || 'Course ' + courseId)
