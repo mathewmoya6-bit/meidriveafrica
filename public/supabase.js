@@ -1,4 +1,4 @@
- // ============================================
+// ============================================
 // MEI DRIVE AFRICA - SINGLE SOURCE OF TRUTH
 // ============================================
 
@@ -50,37 +50,95 @@ const PREDEFINED_QUIZ = [
 // ============================================
 async function signUp(email, password, fullName) {
     try {
-        const { data, error } = await supabase.auth.signUp({
-            email, password,
-            options: { data: { full_name: fullName || email.split('@')[0] } }
-        });
-        if (error) throw error;
-        
-        // Create profile entry
-        const { error: profileError } = await supabase.from('user_profiles').insert({
-            id: data.user.id,
-            full_name: fullName || email.split('@')[0],
-            is_admin: false,
-            created_at: new Date().toISOString()
-        });
-        
-        if (profileError) {
-            console.error('Profile creation failed:', profileError);
+        // Validate email
+        if (!email || !email.includes('@') || !email.includes('.')) {
+            return { success: false, error: 'Please enter a valid email address' };
         }
         
-        return { success: true, user: data.user };
+        // Validate password
+        if (!password || password.length < 6) {
+            return { success: false, error: 'Password must be at least 6 characters long' };
+        }
+        
+        const cleanEmail = email.trim().toLowerCase();
+        const cleanPassword = password.trim();
+        const cleanFullName = fullName ? fullName.trim() : cleanEmail.split('@')[0];
+        
+        const { data, error } = await supabase.auth.signUp({
+            email: cleanEmail,
+            password: cleanPassword,
+            options: {
+                data: { full_name: cleanFullName }
+            }
+        });
+        
+        if (error) {
+            if (error.message.includes('already registered')) {
+                return { success: false, error: 'This email is already registered. Please login instead.' };
+            }
+            if (error.message.includes('weak password')) {
+                return { success: false, error: 'Password is too weak. Please use a stronger password (at least 6 characters).' };
+            }
+            return { success: false, error: error.message || 'Signup failed. Please try again.' };
+        }
+        
+        if (!data || !data.user) {
+            return { success: false, error: 'Signup failed. Please try again.' };
+        }
+        
+        // Create profile entry
+        try {
+            const { error: profileError } = await supabase.from('user_profiles').insert({
+                id: data.user.id,
+                full_name: cleanFullName,
+                is_admin: false,
+                created_at: new Date().toISOString()
+            });
+            
+            if (profileError) {
+                console.error('⚠️ Profile creation warning:', profileError);
+            }
+        } catch (profileErr) {
+            console.warn('Profile creation skipped:', profileErr);
+        }
+        
+        return { 
+            success: true, 
+            user: data.user,
+            message: 'Account created! Please check your email to verify.'
+        };
+        
     } catch (error) {
-        return { success: false, error: error.message };
+        console.error('❌ Signup exception:', error);
+        return { success: false, error: error.message || 'An unexpected error occurred during signup' };
     }
 }
 
 async function signIn(email, password) {
     try {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        if (!email || !password) {
+            return { success: false, error: 'Email and password are required' };
+        }
+        
+        const { data, error } = await supabase.auth.signInWithPassword({ 
+            email: email.trim(),
+            password: password.trim()
+        });
+        
+        if (error) {
+            if (error.message.includes('Invalid login credentials')) {
+                return { success: false, error: 'Invalid email or password. Please try again.' };
+            }
+            if (error.message.includes('Email not confirmed')) {
+                return { success: false, error: 'Please verify your email before logging in.' };
+            }
+            return { success: false, error: error.message || 'Login failed. Please try again.' };
+        }
+        
         return { success: true, user: data.user };
     } catch (error) {
-        return { success: false, error: error.message };
+        console.error('Login exception:', error);
+        return { success: false, error: error.message || 'An unexpected error occurred' };
     }
 }
 
@@ -96,8 +154,8 @@ async function signOut() {
 
 async function resetPassword(email) {
     try {
-        const redirectTo = `${window.location.origin}/update-password.html`;
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+        const redirectTo = window.location.origin + '/update-password.html';
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: redirectTo });
         if (error) throw error;
         return { success: true };
     } catch (error) {
@@ -107,6 +165,9 @@ async function resetPassword(email) {
 
 async function updatePassword(newPassword) {
     try {
+        if (!newPassword || newPassword.length < 6) {
+            return { success: false, error: 'Password must be at least 6 characters' };
+        }
         const { error } = await supabase.auth.updateUser({ password: newPassword });
         if (error) throw error;
         return { success: true };
@@ -118,7 +179,7 @@ async function updatePassword(newPassword) {
 async function getCurrentUser() {
     try {
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.user) return null;
+        if (!session || !session.user) return null;
         
         const { data: profile } = await supabase
             .from('user_profiles')
@@ -146,15 +207,15 @@ async function getAllCourses() {
         const { data, error } = await supabase.from('courses').select('*').order('id');
         if (error) throw error;
         if (data && data.length > 0) {
-            return data.map(c => {
-                const predefined = PREDEFINED_COURSES.find(pc => pc.id === c.id);
+            return data.map(function(c) {
+                var predefined = PREDEFINED_COURSES.find(function(pc) { return pc.id === c.id; });
                 return {
                     ...c,
                     short_name: c.short_name || predefined?.short_name || c.name,
                     icon: c.icon || predefined?.icon || 'fa-car',
                     color: c.color || predefined?.color || '#00ff88',
-                    lessons_count: c.lessons_count ?? predefined?.lessons_count ?? 0,
-                    price: c.price ?? predefined?.price ?? 0
+                    lessons_count: c.lessons_count !== undefined && c.lessons_count !== null ? c.lessons_count : (predefined?.lessons_count || 0),
+                    price: c.price !== undefined && c.price !== null ? c.price : (predefined?.price || 0)
                 };
             });
         }
@@ -166,13 +227,13 @@ async function getAllCourses() {
 }
 
 async function getCourseById(courseId) {
-    const courses = await getAllCourses();
-    return courses.find(c => c.id === parseInt(courseId)) || null;
+    var courses = await getAllCourses();
+    return courses.find(function(c) { return c.id === parseInt(courseId); }) || null;
 }
 
 async function getLessonsByCourseId(courseId) {
     try {
-        const { data, error } = await supabase.from('units').select('*').eq('course_id', courseId).order('unit_number');
+        var { data, error } = await supabase.from('units').select('*').eq('course_id', courseId).order('unit_number');
         if (error) throw error;
         return data || [];
     } catch (error) {
@@ -181,7 +242,7 @@ async function getLessonsByCourseId(courseId) {
 }
 
 // ============================================
-// IMAGE HELPER FUNCTIONS (shared)
+// IMAGE HELPER FUNCTIONS
 // ============================================
 function validateImageFile(file) {
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
@@ -194,25 +255,25 @@ function validateImageFile(file) {
 }
 
 // ============================================
-// COURSE IMAGES (Supabase Storage)
+// COURSE IMAGES
 // ============================================
 async function uploadCourseImage(file) {
     if (!file) return null;
 
-    const check = validateImageFile(file);
+    var check = validateImageFile(file);
     if (!check.valid) throw new Error(check.error);
 
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-    const path = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    var path = Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
 
-    const { error } = await supabase.storage
+    var { error } = await supabase.storage
         .from(COURSE_IMAGE_BUCKET)
         .upload(path, file, { contentType: file.type, upsert: false });
 
     if (error) throw error;
 
-    const { data } = supabase.storage.from(COURSE_IMAGE_BUCKET).getPublicUrl(path);
-    return { url: data.publicUrl, path };
+    var { data } = supabase.storage.from(COURSE_IMAGE_BUCKET).getPublicUrl(path);
+    return { url: data.publicUrl, path: path };
 }
 
 async function deleteCourseImage(path) {
@@ -225,25 +286,25 @@ async function deleteCourseImage(path) {
 }
 
 // ============================================
-// QUIZ IMAGES (Supabase Storage) – NEW
+// QUIZ IMAGES
 // ============================================
 async function uploadQuizImage(file) {
     if (!file) return null;
 
-    const check = validateImageFile(file);
+    var check = validateImageFile(file);
     if (!check.valid) throw new Error(check.error);
 
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
-    const path = `${QUIZ_IMAGE_FOLDER}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+    var ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    var path = QUIZ_IMAGE_FOLDER + '/' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
 
-    const { error } = await supabase.storage
+    var { error } = await supabase.storage
         .from(QUIZ_IMAGE_BUCKET)
         .upload(path, file, { contentType: file.type, upsert: false });
 
     if (error) throw error;
 
-    const { data } = supabase.storage.from(QUIZ_IMAGE_BUCKET).getPublicUrl(path);
-    return { url: data.publicUrl, path };
+    var { data } = supabase.storage.from(QUIZ_IMAGE_BUCKET).getPublicUrl(path);
+    return { url: data.publicUrl, path: path };
 }
 
 async function deleteQuizImage(path) {
@@ -256,22 +317,23 @@ async function deleteQuizImage(path) {
 }
 
 // ============================================
-// COURSE CRUD (with image support)
+// COURSE CRUD
 // ============================================
-async function addCourse(courseData, imageFile = null) {
+async function addCourse(courseData, imageFile) {
+    imageFile = imageFile || null;
     try {
-        let image_url = null;
-        let image_path = null;
+        var image_url = null;
+        var image_path = null;
 
         if (imageFile) {
-            const uploaded = await uploadCourseImage(imageFile);
+            var uploaded = await uploadCourseImage(imageFile);
             image_url = uploaded.url;
             image_path = uploaded.path;
         }
 
-        const { data, error } = await supabase
+        var { data, error } = await supabase
             .from('courses')
-            .insert({ ...courseData, image_url, image_path })
+            .insert({ ...courseData, image_url: image_url, image_path: image_path })
             .select()
             .single();
 
@@ -287,25 +349,26 @@ async function addCourse(courseData, imageFile = null) {
     }
 }
 
-async function updateCourse(id, courseData, imageFile = null) {
+async function updateCourse(id, courseData, imageFile) {
+    imageFile = imageFile || null;
     try {
-        const updates = { ...courseData };
-        let oldImagePath = null;
+        var updates = { ...courseData };
+        var oldImagePath = null;
 
         if (imageFile) {
-            const { data: existing } = await supabase
+            var { data: existing } = await supabase
                 .from('courses')
                 .select('image_path')
                 .eq('id', id)
                 .maybeSingle();
             oldImagePath = existing?.image_path || null;
 
-            const uploaded = await uploadCourseImage(imageFile);
+            var uploaded = await uploadCourseImage(imageFile);
             updates.image_url = uploaded.url;
             updates.image_path = uploaded.path;
         }
 
-        const { data, error } = await supabase
+        var { data, error } = await supabase
             .from('courses')
             .update(updates)
             .eq('id', id)
@@ -327,7 +390,7 @@ async function updateCourse(id, courseData, imageFile = null) {
 
 async function updateCoursePrice(id, price) {
     try {
-        const { error } = await supabase.from('courses').update({ price }).eq('id', id);
+        var { error } = await supabase.from('courses').update({ price: price }).eq('id', id);
         if (error) throw error;
         return { success: true };
     } catch (error) {
@@ -338,16 +401,16 @@ async function updateCoursePrice(id, price) {
 
 async function deleteCourse(id) {
     try {
-        const { data: existing } = await supabase
+        var { data: existing } = await supabase
             .from('courses')
             .select('image_path')
             .eq('id', id)
             .maybeSingle();
 
-        const { error } = await supabase.from('courses').delete().eq('id', id);
+        var { error } = await supabase.from('courses').delete().eq('id', id);
         if (error) throw error;
 
-        if (existing?.image_path) await deleteCourseImage(existing.image_path);
+        if (existing && existing.image_path) await deleteCourseImage(existing.image_path);
 
         return { success: true };
     } catch (error) {
@@ -361,7 +424,7 @@ async function deleteCourse(id) {
 // ============================================
 async function getAllQuizQuestions() {
     try {
-        const { data, error } = await supabase.from('quiz_questions').select('*').eq('is_active', true);
+        var { data, error } = await supabase.from('quiz_questions').select('*').eq('is_active', true);
         if (error) throw error;
         if (data && data.length > 0) return data;
         return PREDEFINED_QUIZ;
@@ -376,7 +439,7 @@ async function getAllQuizQuestions() {
 // ============================================
 async function getUserEnrollments(userId) {
     try {
-        const { data, error } = await supabase.from('enrollments').select('course_id').eq('user_id', userId).eq('status', 'active');
+        var { data, error } = await supabase.from('enrollments').select('course_id').eq('user_id', userId).eq('status', 'active');
         if (error) throw error;
         return data || [];
     } catch (error) {
@@ -384,12 +447,14 @@ async function getUserEnrollments(userId) {
     }
 }
 
-async function createEnrollment(userId, courseId, amountPaid, transactionId = null) {
+async function createEnrollment(userId, courseId, amountPaid, transactionId) {
+    amountPaid = amountPaid || 0;
+    transactionId = transactionId || null;
     try {
-        const { error } = await supabase.from('enrollments').insert({
+        var { error } = await supabase.from('enrollments').insert({
             user_id: userId, 
             course_id: courseId, 
-            amount_paid: amountPaid || 0,
+            amount_paid: amountPaid,
             transaction_id: transactionId,
             status: 'active',
             enrolled_at: new Date().toISOString()
@@ -409,7 +474,7 @@ async function createEnrollment(userId, courseId, amountPaid, transactionId = nu
 // ============================================
 async function getUserProgress(userId, courseId) {
     try {
-        const { data, error } = await supabase.from('user_progress').select('progress').eq('user_id', userId).eq('course_id', courseId).maybeSingle();
+        var { data, error } = await supabase.from('user_progress').select('progress').eq('user_id', userId).eq('course_id', courseId).maybeSingle();
         if (error && error.code !== 'PGRST116') throw error;
         return { progress: data?.progress || 0 };
     } catch (error) {
@@ -419,7 +484,7 @@ async function getUserProgress(userId, courseId) {
 
 async function updateProgress(userId, courseId, progress) {
     try {
-        const { error } = await supabase.from('user_progress').upsert({
+        var { error } = await supabase.from('user_progress').upsert({
             user_id: userId, 
             course_id: courseId, 
             progress: progress, 
@@ -436,22 +501,24 @@ async function updateProgress(userId, courseId, progress) {
 // REAL-TIME COURSE SUBSCRIPTION
 // ============================================
 function subscribeToCourses(callback) {
-    const channel = supabase
+    var channel = supabase
         .channel('courses-changes')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, async () => {
-            const courses = await getAllCourses();
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, async function() {
+            var courses = await getAllCourses();
             callback(courses);
         })
         .subscribe();
 
-    return () => supabase.removeChannel(channel);
+    return function() { 
+        supabase.removeChannel(channel); 
+    };
 }
 
 // ============================================
-// M-PESA PAYMENT - REAL PRODUCTION
+// M-PESA PAYMENT - FIXED: Correct parameter names
 // ============================================
 async function initiateMpesaPayment(phoneNumber, amount, courseId, userId, email, courseName) {
-    let formattedPhone = phoneNumber.replace(/\D/g, '');
+    var formattedPhone = phoneNumber.replace(/\D/g, '');
     if (formattedPhone.startsWith('0')) {
         formattedPhone = '254' + formattedPhone.slice(1);
     } else if (formattedPhone.startsWith('+254')) {
@@ -474,30 +541,32 @@ async function initiateMpesaPayment(phoneNumber, amount, courseId, userId, email
     console.log('💰 Amount: KES', amount);
     console.log('📚 Course:', courseId, courseName);
     console.log('👤 User:', userId, email);
-    console.log('📡 Endpoint:', `${API_BASE_URL}/api/payments/mpesa/initiate`);
+    console.log('📡 Endpoint:', API_BASE_URL + '/api/payments/mpesa/initiate');
     console.log('========================================');
 
     try {
-        const response = await fetch(`${API_BASE_URL}/api/payments/mpesa/initiate`, {
+        // FIXED: Using 'phone' instead of 'phoneNumber' to match backend
+        var response = await fetch(API_BASE_URL + '/api/payments/mpesa/initiate', {
             method: 'POST', 
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ 
-                phoneNumber: formattedPhone, 
-                amount: Math.round(amount), 
-                courseId: courseId, 
-                userId: userId, 
-                email: email, 
-                accountReference: `C${courseId}`, 
-                transactionDesc: `MEI DRIVE - ${courseName || `Course ${courseId}`}`
+                phone: formattedPhone,        // Changed from phoneNumber to phone
+                amount: Math.round(amount),   // Keep as amount
+                courseId: courseId,           // Keep as courseId
+                userId: userId,               // Keep as userId
+                email: email,                 // Keep as email
+                courseName: courseName || 'MEI DRIVE Course',
+                accountReference: 'C' + courseId,
+                transactionDesc: 'MEI DRIVE - ' + (courseName || 'Course ' + courseId)
             })
         });
         
-        const data = await response.json();
+        var data = await response.json();
         console.log('📡 API Response:', data);
         
         if (!response.ok) {
             console.error('❌ HTTP Error:', response.status, response.statusText);
-            throw new Error(data.error || `HTTP ${response.status}: Payment initiation failed`);
+            throw new Error(data.error || 'HTTP ' + response.status + ': Payment initiation failed');
         }
         
         if (!data.success) {
@@ -533,16 +602,16 @@ async function checkPaymentStatus(checkoutRequestID) {
         };
     }
 
-    console.log(`🔍 Checking payment status for: ${checkoutRequestID}`);
+    console.log('🔍 Checking payment status for:', checkoutRequestID);
 
     try {
-        const response = await fetch(`${API_BASE_URL}/api/payments/mpesa/status`, {
+        var response = await fetch(API_BASE_URL + '/api/payments/mpesa/status', {
             method: 'POST', 
             headers: { 'Content-Type': 'application/json' }, 
-            body: JSON.stringify({ checkoutRequestID })
+            body: JSON.stringify({ checkoutRequestID: checkoutRequestID })
         });
         
-        const data = await response.json();
+        var data = await response.json();
         console.log('📡 Status Response:', data);
         
         if (!response.ok) {
@@ -563,8 +632,8 @@ async function checkPaymentStatus(checkoutRequestID) {
 
 async function testMpesaConnection() {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/health`);
-        const data = await response.json();
+        var response = await fetch(API_BASE_URL + '/api/health');
+        var data = await response.json();
         console.log('✅ Backend Health Check:', data);
         return { success: true, ...data };
     } catch (error) {
@@ -578,7 +647,7 @@ async function testMpesaConnection() {
 // ============================================
 async function getAllPayments() { 
     try { 
-        const { data, error } = await supabase.from('payments').select('*').order('created_at', { ascending: false }); 
+        var { data, error } = await supabase.from('payments').select('*').order('created_at', { ascending: false }); 
         if (error) throw error;
         return data || []; 
     } catch (e) { 
@@ -588,7 +657,7 @@ async function getAllPayments() {
 
 async function getAllUsers() { 
     try { 
-        const { data, error } = await supabase.from('user_profiles').select('*').order('created_at', { ascending: false }); 
+        var { data, error } = await supabase.from('user_profiles').select('*').order('created_at', { ascending: false }); 
         if (error) throw error;
         return data || []; 
     } catch (e) { 
@@ -598,7 +667,7 @@ async function getAllUsers() {
 
 async function getAllEnrollments() { 
     try { 
-        const { data, error } = await supabase.from('enrollments').select('*, user_profiles(full_name), courses(name)').order('enrolled_at', { ascending: false });
+        var { data, error } = await supabase.from('enrollments').select('*, user_profiles(full_name), courses(name)').order('enrolled_at', { ascending: false });
         if (error) throw error;
         return data || []; 
     } catch (e) { 
@@ -620,71 +689,70 @@ async function updateUserRole(userId, isAdmin) {
 // ============================================
 window.MEIDrive = {
     // Auth
-    signUp, 
-    signIn, 
-    signOut, 
-    resetPassword,
-    updatePassword,
-    getCurrentUser,
+    signUp: signUp, 
+    signIn: signIn, 
+    signOut: signOut, 
+    resetPassword: resetPassword,
+    updatePassword: updatePassword,
+    getCurrentUser: getCurrentUser,
     
     // Courses
-    getAllCourses, 
-    getCourseById, 
-    getLessonsByCourseId,
-    addCourse,
-    updateCourse,
-    updateCoursePrice,
-    deleteCourse,
-    subscribeToCourses,
+    getAllCourses: getAllCourses, 
+    getCourseById: getCourseById, 
+    getLessonsByCourseId: getLessonsByCourseId,
+    addCourse: addCourse,
+    updateCourse: updateCourse,
+    updateCoursePrice: updateCoursePrice,
+    deleteCourse: deleteCourse,
+    subscribeToCourses: subscribeToCourses,
 
     // Course images
-    uploadCourseImage,
-    deleteCourseImage,
+    uploadCourseImage: uploadCourseImage,
+    deleteCourseImage: deleteCourseImage,
     
-    // Quiz images (NEW)
-    uploadQuizImage,
-    deleteQuizImage,
+    // Quiz images
+    uploadQuizImage: uploadQuizImage,
+    deleteQuizImage: deleteQuizImage,
     
     // Quiz
-    getAllQuizQuestions,
+    getAllQuizQuestions: getAllQuizQuestions,
     
     // Enrollment
-    getUserEnrollments, 
-    createEnrollment,
+    getUserEnrollments: getUserEnrollments, 
+    createEnrollment: createEnrollment,
     
     // Progress
-    getUserProgress, 
-    updateProgress,
+    getUserProgress: getUserProgress, 
+    updateProgress: updateProgress,
     
     // M-Pesa (Real)
-    initiateMpesaPayment, 
-    checkPaymentStatus,
-    testMpesaConnection,
+    initiateMpesaPayment: initiateMpesaPayment, 
+    checkPaymentStatus: checkPaymentStatus,
+    testMpesaConnection: testMpesaConnection,
     
     // Admin
-    getAllPayments, 
-    getAllUsers, 
-    getAllEnrollments, 
-    updateUserRole,
+    getAllPayments: getAllPayments, 
+    getAllUsers: getAllUsers, 
+    getAllEnrollments: getAllEnrollments, 
+    updateUserRole: updateUserRole,
     
     // Constants
     paybillNumber: '4095377',
-    supabase, 
-    isReady: () => true
+    supabase: supabase, 
+    isReady: function() { return true; }
 };
 
-console.log('✅ MEI DRIVE AFRICA - Single Source of Truth (REAL M-PESA MODE)');
+console.log('✅ MEI DRIVE AFRICA - Single Source of Truth');
 console.log('==============================================================');
 console.log('📚 Courses: LEARNER HUB, PSV, EV, REFRESHER, BODA, SCHOOL BUS, DEFENSIVE, QUIZ BANK');
 console.log('💰 M-Pesa Paybill: 4095377');
 console.log('⚠️  REAL MONEY will be deducted from M-Pesa accounts');
 console.log('🔗 Backend API:', API_BASE_URL);
-console.log('🖼️  Quiz images stored in: quiz-images/questions');
 console.log('==============================================================');
 
 // Test backend connection on load
-setTimeout(async () => {
-    const result = await testMpesaConnection();
+setTimeout(async function() {
+    var result = await testMpesaConnection();
     if (result.success) {
         console.log('✅ Backend connected successfully! Ready for real payments.');
     } else {
