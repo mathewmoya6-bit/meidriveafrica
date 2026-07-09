@@ -86,6 +86,7 @@
     .quiz-image { max-width: 100%; border-radius: 12px; margin-bottom: 14px; border: 1px solid rgba(0,255,136,0.15); object-fit: cover; max-height: 200px; width: auto; background: #1a2f44; }
     .quiz-image-placeholder { background: #1a2f44; display: flex; align-items: center; justify-content: center; padding: 16px; border-radius: 12px; border: 1px solid rgba(0,255,136,0.15); color: #8899aa; font-size: 13px; min-height: 70px; margin-bottom: 14px; }
     #page-content { padding-top: 70px; }
+    .locked-badge { background: rgba(255,71,87,0.2); color: #ff4757; font-size: 0.6rem; padding: 2px 8px; border-radius: 50px; margin-left: 6px; }
 
     @media (max-width: 640px) {
       .navbar { padding: 0.5rem 0.8rem; }
@@ -168,6 +169,11 @@ var pendingCheckoutInterval = null;
 var quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
 
 // ============================================
+// CONSTANTS
+// ============================================
+var QUIZ_COURSE_ID = 8; // Quiz Bank is treated as course ID 8
+
+// ============================================
 // HELPER FUNCTIONS
 // ============================================
 function showToast(msg, type) {
@@ -195,6 +201,11 @@ function escapeHtml(str) {
 
 function isEnrolled(courseId) {
     return userEnrollments[courseId] === true;
+}
+
+// Check if user has access to quiz (must be enrolled in quiz course)
+function hasQuizAccess() {
+    return isEnrolled(QUIZ_COURSE_ID);
 }
 
 // ============================================
@@ -295,6 +306,12 @@ async function enrollCourse(courseId) {
     var course = courses.find(function(c) { return c.id === courseId; });
     if (!course) return;
 
+    // If already enrolled, show message
+    if (isEnrolled(courseId)) {
+        showToast('You are already enrolled in this course!', 'info');
+        return;
+    }
+
     if (course.price > 0) {
         pendingCourse = course;
         showPaymentModal(course);
@@ -305,6 +322,10 @@ async function enrollCourse(courseId) {
             showToast('✅ Successfully enrolled in ' + course.name + '!', 'success');
             if (currentPage === 'courses') renderCourses();
             else if (currentPage === 'home') renderHome();
+            else if (currentPage === 'quiz') { 
+                // If user just enrolled in quiz, refresh quiz page
+                renderQuiz(); 
+            }
         } else {
             showToast('Enrollment failed. Please try again.', 'error');
         }
@@ -378,9 +399,38 @@ async function processPayment() {
 }
 
 // ============================================
-// QUIZ FUNCTIONS
+// QUIZ FUNCTIONS - RESTRICTED ACCESS
 // ============================================
 function renderQuiz() {
+    // Check if user has access to quiz
+    if (!hasQuizAccess()) {
+        // Show locked message with enrollment option
+        var quizCourse = courses.find(function(c) { return c.id === QUIZ_COURSE_ID; });
+        var courseName = quizCourse ? quizCourse.name : '📚 QUIZ BANK';
+        
+        document.getElementById('page-content').innerHTML = 
+            '<div class="container" style="padding-top:100px;max-width:600px;">' +
+                '<div class="card" style="text-align:center;padding:40px 20px;">' +
+                    '<i class="fas fa-lock" style="font-size:3rem;color:#ff4757;margin-bottom:1rem;"></i>' +
+                    '<h2>🔒 Quiz Bank Locked</h2>' +
+                    '<p style="margin:1rem 0;color:var(--text-muted);">' +
+                        'You need to enroll in the <strong>' + escapeHtml(courseName) + '</strong> course to access 1000+ NTSA-style exam questions.' +
+                    '</p>' +
+                    '<div style="font-size:1.2rem;color:var(--primary);margin:0.5rem 0;">' + 
+                        (quizCourse && quizCourse.price === 0 ? 'FREE' : 'KES ' + (quizCourse ? quizCourse.price.toLocaleString() : '0')) + 
+                    '</div>' +
+                    '<button class="btn btn-primary" onclick="window.enrollCourse(' + QUIZ_COURSE_ID + ')">' +
+                        '<i class="fas fa-graduation-cap"></i> Enroll Now' +
+                    '</button>' +
+                    '<button class="btn btn-outline" style="margin-top:0.5rem;" onclick="window.navigateTo(\'courses\')">' +
+                        '<i class="fas fa-arrow-left"></i> Browse Courses' +
+                    '</button>' +
+                '</div>' +
+            '</div>';
+        return;
+    }
+
+    // User has access - show quiz
     if (quizState.questions.length === 0 && quizQuestions.length) {
         quizState.questions = quizQuestions.map(function(q) {
             return {
@@ -435,7 +485,16 @@ function renderQuiz() {
     }
 
     document.getElementById('page-content').innerHTML =
-        '<div class="container" style="padding-top:90px;max-width:800px;"><div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.3rem;"><span class="category-tag">' + escapeHtml(q.category || '') + '</span><span style="font-size:0.9rem;">' + (quizState.currentIndex+1) + '/' + quizState.questions.length + '</span></div>' + imageHtml + '<h3 style="margin:0.8rem 0;font-size:1.1rem;">' + escapeHtml(q.question) + '</h3><div>' + optionsHtml + '</div>' + answeredHtml + '</div></div>';
+        '<div class="container" style="padding-top:90px;max-width:800px;"><div class="card">' +
+            '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.3rem;">' +
+                '<span class="category-tag">' + escapeHtml(q.category || '') + '</span>' +
+                '<span style="font-size:0.9rem;">' + (quizState.currentIndex+1) + '/' + quizState.questions.length + '</span>' +
+            '</div>' +
+            imageHtml + 
+            '<h3 style="margin:0.8rem 0;font-size:1.1rem;">' + escapeHtml(q.question) + '</h3>' +
+            '<div>' + optionsHtml + '</div>' + 
+            answeredHtml + 
+        '</div></div>';
 }
 
 function selectAnswer(idx) {
@@ -458,7 +517,8 @@ function resetQuiz() { quizState = { currentIndex: 0, score: 0, userAnswers: [],
 // VIEW COURSE - Navigates to course-detail.html
 // ============================================
 function viewCourse(courseId) {
-    if (courseId === 8) {
+    // If it's the quiz course, navigate to quiz page
+    if (courseId === QUIZ_COURSE_ID) {
         navigateTo('quiz');
         return;
     }
@@ -491,7 +551,8 @@ function renderHome() {
     var totalModules = courses.reduce(function(sum, c) { return sum + (c.lessons_count || 0); }, 0);
     var freeCount = courses.filter(function(c) { return c.price === 0; }).length;
     var coursesHtml = courses.slice(0, 4).map(function(c) {
-        return '<div class="card" onclick="window.viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') + '</h3><p>' + escapeHtml((c.description || '').substring(0, 120)) + '...</p><div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div><button class="btn btn-primary" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue' : 'Enroll Now') + '</button></div>';
+        var isQuizCourse = c.id === QUIZ_COURSE_ID;
+        return '<div class="card" onclick="window.viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') + (isQuizCourse && !isEnrolled(c.id) ? ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '') + '</h3><p>' + escapeHtml((c.description || '').substring(0, 120)) + '...</p><div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div><button class="btn btn-primary" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue' : 'Enroll Now') + '</button></div>';
     }).join('');
     
     document.getElementById('page-content').innerHTML = '<div class="hero"><h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1><p>Professional driver training with ' + courses.length + ' comprehensive courses and 1000+ exam questions.</p><button class="btn btn-primary" onclick="window.navigateTo(\'courses\')">🚀 Explore Courses</button></div><div class="container"><div class="stats-bar"><div class="stat-item"><h3>' + courses.length + '</h3><p>Professional Courses</p></div><div class="stat-item"><h3>' + freeCount + '</h3><p>Free Courses</p></div><div class="stat-item"><h3>' + quizQuestions.length + '+</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>' + totalModules + '</h3><p>Training Modules</p></div></div><h2 class="section-title">Our <span>Courses</span></h2><div class="grid">' + coursesHtml + '</div></div>';
@@ -499,7 +560,8 @@ function renderHome() {
 
 function renderCourses() {
     var coursesHtml = courses.map(function(c) {
-        return '<div class="card" onclick="window.viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') + '</h3><p>' + escapeHtml(c.description || '') + '</p><div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div><button class="btn btn-primary" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now') + '</button></div>';
+        var isQuizCourse = c.id === QUIZ_COURSE_ID;
+        return '<div class="card" onclick="window.viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') + (isQuizCourse && !isEnrolled(c.id) ? ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '') + '</h3><p>' + escapeHtml(c.description || '') + '</p><div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div><button class="btn btn-primary" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now') + '</button></div>';
     }).join('');
     
     document.getElementById('page-content').innerHTML = '<div class="container" style="padding-top:90px;"><h1 class="section-title">All <span>Professional Courses</span></h1><div class="grid">' + coursesHtml + '</div></div>';
