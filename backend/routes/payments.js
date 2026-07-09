@@ -1,27 +1,77 @@
 const express = require('express');
 const router = express.Router();
 const axios = require('axios');
-
-// REMOVED: const mpesaService = require('./mpesaService'); - THIS WAS CAUSING THE ERROR
+const util = require('util');
 
 // Get min/max payment amounts from environment variables
 const MINIMUM_PAYMENT_AMOUNT = parseInt(process.env.MINIMUM_PAYMENT_AMOUNT) || 1;
 const MAXIMUM_PAYMENT_AMOUNT = parseInt(process.env.MAXIMUM_PAYMENT_AMOUNT) || 500000;
 
 // -----------------------------------------------------
-// M-Pesa Credentials
+// M-Pesa Credentials - WITH TRIMMING
 // -----------------------------------------------------
-const MPESA_CONSUMER_KEY = process.env.MPESA_CONSUMER_KEY;
-const MPESA_CONSUMER_SECRET = process.env.MPESA_CONSUMER_SECRET;
-const MPESA_PASSKEY = process.env.MPESA_PASSKEY;
-const MPESA_SHORTCODE = process.env.MPESA_SHORTCODE || '4095377';
-const MPESA_ENVIRONMENT = process.env.MPESA_ENVIRONMENT || 'production';
-const MPESA_CALLBACK_URL = process.env.MPESA_CALLBACK_URL || `${process.env.BACKEND_URL}/api/payments/mpesa/callback`;
+const MPESA_CONSUMER_KEY = process.env.MPESA_CONSUMER_KEY?.trim();
+const MPESA_CONSUMER_SECRET = process.env.MPESA_CONSUMER_SECRET?.trim();
+const MPESA_PASSKEY = process.env.MPESA_PASSKEY?.trim();
+const MPESA_SHORTCODE = process.env.MPESA_SHORTCODE?.trim() || '4095377';
+const MPESA_ENVIRONMENT = process.env.MPESA_ENVIRONMENT?.trim() || 'production';
+const MPESA_CALLBACK_URL = process.env.MPESA_CALLBACK_URL?.trim() || `${process.env.BACKEND_URL}/api/payments/mpesa/callback`;
 
 // Determine which API URL to use
 const MPESA_API_URL = MPESA_ENVIRONMENT === 'production' 
     ? 'https://api.safaricom.co.ke' 
     : 'https://sandbox.safaricom.co.ke';
+
+// -----------------------------------------------------
+// SANITIZE FUNCTION - PREVENTS XML BREAKING CHARACTERS
+// -----------------------------------------------------
+function sanitize(text) {
+    if (!text) return '';
+    return String(text)
+        .replace(/&/g, 'and')
+        .replace(/</g, '')
+        .replace(/>/g, '')
+        .replace(/"/g, '')
+        .replace(/'/g, '')
+        .replace(/\n/g, ' ')
+        .replace(/\r/g, ' ')
+        .trim();
+}
+
+// -----------------------------------------------------
+// NORMALIZE PHONE NUMBER - FIXED
+// -----------------------------------------------------
+function normalizePhone(phone) {
+    if (!phone) return '';
+    let cleaned = String(phone).trim().replace(/\s/g, '');
+    
+    // Remove + prefix
+    if (cleaned.startsWith('+')) {
+        cleaned = cleaned.substring(1);
+    }
+    
+    // Handle 07xxxxxxxx format (local)
+    if (cleaned.startsWith('07')) {
+        cleaned = '254' + cleaned.substring(1);
+    }
+    
+    // Handle 01xxxxxxxx format (local)
+    if (cleaned.startsWith('01')) {
+        cleaned = '254' + cleaned.substring(1);
+    }
+    
+    // Handle 7xxxxxxxx format (missing country code)
+    if (cleaned.startsWith('7') && cleaned.length === 9) {
+        cleaned = '254' + cleaned;
+    }
+    
+    // Ensure it starts with 254 and is 12 digits
+    if (!cleaned.startsWith('254')) {
+        cleaned = '254' + cleaned;
+    }
+    
+    return cleaned;
+}
 
 // Validate M-Pesa credentials on startup
 console.log('========================================');
@@ -33,6 +83,7 @@ console.log(`   Shortcode: ${MPESA_SHORTCODE}`);
 console.log(`   Consumer Key: ${MPESA_CONSUMER_KEY ? MPESA_CONSUMER_KEY.substring(0, 10) + '...' : 'MISSING'}`);
 console.log(`   Consumer Secret: ${MPESA_CONSUMER_SECRET ? '✓ SET' : '❌ MISSING'}`);
 console.log(`   Passkey: ${MPESA_PASSKEY ? '✓ SET' : '❌ MISSING'}`);
+console.log(`   Passkey Length: ${MPESA_PASSKEY ? MPESA_PASSKEY.length : 0}`);
 console.log(`   Callback URL: ${MPESA_CALLBACK_URL}`);
 console.log('========================================');
 
@@ -114,7 +165,7 @@ async function getMpesaAccessToken() {
 }
 
 // -----------------------------------------------------
-// M-Pesa STK Push Endpoint
+// M-Pesa STK Push Endpoint - FULLY FIXED
 // -----------------------------------------------------
 router.post('/mpesa/initiate', async (req, res) => {
     const startTime = Date.now();
@@ -122,12 +173,16 @@ router.post('/mpesa/initiate', async (req, res) => {
     try {
         const { phone, amount, courseId, userId, email, courseName, accountReference, transactionDesc } = req.body;
         
+        // NORMALIZE PHONE NUMBER
+        const normalizedPhone = normalizePhone(phone);
+        
         console.log('========================================');
         console.log('📱 STK PUSH INITIATION');
         console.log('========================================');
         console.log(`🌍 Environment: ${MPESA_ENVIRONMENT}`);
         console.log(`🏦 API URL: ${MPESA_API_URL}`);
-        console.log('📞 Phone:', phone);
+        console.log('📞 Raw Phone:', phone);
+        console.log('📞 Normalized Phone:', normalizedPhone);
         console.log('💰 Amount:', amount);
         console.log('📚 Course ID:', courseId);
         console.log('👤 User ID:', userId);
@@ -136,6 +191,14 @@ router.post('/mpesa/initiate', async (req, res) => {
         // Validate required fields
         if (!phone) {
             return res.status(400).json({ success: false, error: 'Phone number is required' });
+        }
+        
+        // Validate normalized phone
+        if (!normalizedPhone || !normalizedPhone.startsWith('254') || normalizedPhone.length !== 12) {
+            return res.status(400).json({ 
+                success: false, 
+                error: `Invalid phone number format. Expected 2547XXXXXXXX, got: ${normalizedPhone}`
+            });
         }
         
         if (!amount || amount < MINIMUM_PAYMENT_AMOUNT) {
@@ -177,26 +240,36 @@ router.post('/mpesa/initiate', async (req, res) => {
         const timestamp = getTimestamp();
         const password = Buffer.from(`${MPESA_SHORTCODE}${MPESA_PASSKEY}${timestamp}`).toString('base64');
         
+        // SANITIZE text fields
+        const sanitizedAccountRef = sanitize(accountReference || `C${courseId}`);
+        const sanitizedTransactionDesc = sanitize(transactionDesc || 'Payment');
+        
         const stkRequest = {
             BusinessShortCode: MPESA_SHORTCODE,
             Password: password,
             Timestamp: timestamp,
             TransactionType: 'CustomerPayBillOnline',
             Amount: Math.round(amount),
-            PartyA: phone,
+            PartyA: normalizedPhone,
             PartyB: MPESA_SHORTCODE,
-            PhoneNumber: phone,
+            PhoneNumber: normalizedPhone,
             CallBackURL: MPESA_CALLBACK_URL,
-            AccountReference: accountReference || `C${courseId}`,
-            TransactionDesc: transactionDesc || 'MEI DRIVE COURSE'
+            AccountReference: sanitizedAccountRef,
+            TransactionDesc: sanitizedTransactionDesc
         };
         
+        // LOG THE FULL REQUEST BEING SENT
+        console.log('========== STK REQUEST ==========');
+        console.log(JSON.stringify(stkRequest, null, 2));
+        console.log('=================================');
         console.log('📤 Sending STK Push to Safaricom...');
         console.log(`   URL: ${MPESA_API_URL}/mpesa/stkpush/v1/processrequest`);
         console.log('   Paybill:', MPESA_SHORTCODE);
         console.log('   Amount:', Math.round(amount));
-        console.log('   Phone:', phone);
+        console.log('   Phone:', normalizedPhone);
         console.log('   Callback:', MPESA_CALLBACK_URL);
+        console.log('   AccountReference:', sanitizedAccountRef);
+        console.log('   TransactionDesc:', sanitizedTransactionDesc);
         
         const stkResponse = await axios.post(
             `${MPESA_API_URL}/mpesa/stkpush/v1/processrequest`,
@@ -230,20 +303,30 @@ router.post('/mpesa/initiate', async (req, res) => {
     } catch (error) {
         console.error('❌ Payment error:', error.message);
         
-        // Parse SOAP fault if present
-        let errorMessage = error.message;
-        if (error.response?.data?.Envelope?.Body?.Fault) {
-            const fault = error.response.data.Envelope.Body.Fault;
-            errorMessage = fault.faultstring || fault.detail || error.message;
-            console.error('   SOAP Fault:', fault);
-            console.error('   Fault Detail:', fault.detail || 'No details');
+        // Enhanced error logging with util.inspect
+        if (error.response) {
+            console.error('   Status:', error.response.status);
+            console.error('   Headers:', JSON.stringify(error.response.headers, null, 2));
+            console.error('   Data (JSON):', JSON.stringify(error.response.data, null, 2));
+            console.error('   Data (inspect):', util.inspect(error.response.data, { depth: null, colors: false }));
+            
+            // Parse SOAP fault if present
+            if (error.response.data?.Envelope?.Body?.Fault) {
+                const fault = error.response.data.Envelope.Body.Fault;
+                console.error('   SOAP Fault:', util.inspect(fault, { depth: null, colors: false }));
+                const faultString = fault.faultstring || fault.detail || 'SOAP Error';
+                return res.status(500).json({
+                    success: false,
+                    error: faultString,
+                    environment: MPESA_ENVIRONMENT,
+                    responseTime: `${Date.now() - startTime}ms`
+                });
+            }
         }
-        
-        console.error('   Full error:', error.response?.data || error);
         
         res.status(500).json({
             success: false,
-            error: errorMessage || 'Payment initiation failed',
+            error: error.message || 'Payment initiation failed',
             environment: MPESA_ENVIRONMENT,
             responseTime: `${Date.now() - startTime}ms`
         });
@@ -347,13 +430,13 @@ router.post('/mpesa/callback', (req, res) => {
 });
 
 // -----------------------------------------------------
-// Test endpoint - with detailed diagnostics
+// Test endpoint
 // -----------------------------------------------------
 router.get('/mpesa/test', async (req, res) => {
     const startTime = Date.now();
     try {
-        // Check credentials first
         const hasCredentials = !!(MPESA_CONSUMER_KEY && MPESA_CONSUMER_SECRET && MPESA_PASSKEY);
+        
         if (!hasCredentials) {
             return res.status(500).json({
                 success: false,
