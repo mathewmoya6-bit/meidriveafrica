@@ -6,7 +6,7 @@ const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
 
 // ✅ CORRECT BACKEND URL - Your Render deployment
-const API_BASE_URL = 'https://meidriveafrica-backend.onrender.com';
+const API_BASE_URL = 'https://meidriveafrica-e0po.onrender.com';
 
 // Create Supabase client
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
