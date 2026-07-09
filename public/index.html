@@ -7,27 +7,24 @@
   <meta name="description" content="Professional driver training courses and exam preparation - 1000+ NTSA-style questions">
   <meta name="theme-color" content="#0a192f">
 
-  <!-- ===== FAVICON - Inline to avoid 404 ===== -->
+  <!-- ===== FAVICON ===== -->
   <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGrSURBVHgB7VdLjsIwDDWNQOyKD5WwQd2wZ8EOsStnUWBYMEhQqX8lKvXpJGrlpZN2Ho6dxBOw2Ww2my/AJNurZdl/jmFd1zZ5yI+ygk+UD8d2yfL5gB8gWdd1+jAMoP0fSpIkhCFx1es5v/+yEOi67hCGIYwgiqKk67oX+AjGcRwf8CfwwjRNs5hhaZpmL8gFEo7j+C+P44CZ/6wsy08ulzAMQwjDMN+CIHhGm9frBZqm2R3H8ZeWZT0mSfJGlmUx+GEYhjeoG0IhHMcJqqpKMQxjuJPlF7Isy5FyHMffwzCMw3EcYBjG/zHGkGVZMAxD0DRtMQzDv+M4fgUhboL2lUIIMRLFccxtNpsN6SNZliVMCBGGIee2YZp1BBsFQRAy9nK5RM/nU3H7y+VyS9M0h8MhYYJhGMLv9wu2+QUi0ul0QlnTNB+M8ZcofRiGlIqi4LIsUz4ej5zf7/cTTiRJQtfrlc+Y+Q+hmWlZlhTOsvnFGIu+70PEfTweVItzHMdxFEUR3e93evr7/ULZ7/dLqZqm4XQ6hWma0vF4/DcAEdlRg+2X/IIAAAAASUVORK5CYII=">
   
-  <!-- Also add a second favicon format for better compatibility -->
   <link rel="shortcut icon" href="#">
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
-  <!-- Single Source of Truth -->
   <script src="supabase.js"></script>
+  
   <style>
-    /* Prevent bfcache issues */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body { 
       font-family: 'Inter', sans-serif; 
       background: linear-gradient(135deg, #0a192f 0%, #0d2137 50%, #0a192f 100%); 
       color: #ffffff; 
       line-height: 1.5; 
       min-height: 100vh;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
     }
     :root { --primary: #00ff88; --primary-dark: #00cc66; --border: rgba(0,255,136,0.25); --text-muted: #a0b3d9; }
     .navbar { position: fixed; top: 0; left: 0; right: 0; background: rgba(10,25,47,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 1000; padding: 0.8rem 1rem; }
@@ -65,9 +62,8 @@
     .user-badge { background: rgba(0,255,136,0.15); border-radius: 40px; padding: 4px 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
     .mobile-menu { display: none; font-size: 1.4rem; cursor: pointer; color: var(--primary); }
     .badge { display: inline-block; background: rgba(0,255,136,0.2); color: var(--primary); font-size: 0.6rem; padding: 2px 8px; border-radius: 50px; margin-left: 6px; }
-    .category-tag { display: inline-block; background: rgba(0,255,136,0.1); padding: 3px 10px; border-radius: 20px; font-size: 11px; margin: 4px 4px 0 0; }
     .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
-    .bg-animation .circle { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(0,255,136,0.08) 0%, rgba(0,255,136,0) 70%); animation: float 20s infinite ease-in-out; }
+    .bg-animation .circle { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(0,255,136,0.06) 0%, rgba(0,255,136,0) 70%); animation: float 20s infinite ease-in-out; }
     @keyframes float { 0%, 100% { transform: translateY(0) translateX(0); } 25% { transform: translateY(-20px) translateX(10px); } 50% { transform: translateY(-40px) translateX(-10px); } 75% { transform: translateY(-20px) translateX(20px); } }
     .payment-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; }
     .payment-card { background: #0d2137; border-radius: 28px; padding: 1.5rem; max-width: 420px; width: 100%; border: 1px solid var(--primary); text-align: center; }
@@ -89,6 +85,7 @@
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .quiz-image { max-width: 100%; border-radius: 12px; margin-bottom: 14px; border: 1px solid rgba(0,255,136,0.15); object-fit: cover; max-height: 200px; width: auto; background: #1a2f44; }
     .quiz-image-placeholder { background: #1a2f44; display: flex; align-items: center; justify-content: center; padding: 16px; border-radius: 12px; border: 1px solid rgba(0,255,136,0.15); color: #8899aa; font-size: 13px; min-height: 70px; margin-bottom: 14px; }
+    #page-content { padding-top: 70px; }
 
     @media (max-width: 640px) {
       .navbar { padding: 0.5rem 0.8rem; }
@@ -114,9 +111,8 @@
       .toast-container { bottom: 12px; right: 12px; }
       .toast { font-size: 0.8rem; padding: 8px 14px; }
       .quiz-nav-buttons .btn { flex: 1; justify-content: center; }
+      #page-content { padding-top: 80px; }
     }
-    #page-content { padding-top: 70px; }
-    @media (max-width: 640px) { #page-content { padding-top: 80px; } }
   </style>
 </head>
 <body>
@@ -129,16 +125,16 @@
 <div id="app">
   <nav class="navbar">
     <div class="nav-container">
-      <div class="logo" onclick="navigateTo('home')">
+      <div class="logo" onclick="window.navigateTo('home')">
         <div class="logo-icon">M</div>
         MEI DRIVE <span>AFRICA</span>
       </div>
-      <div class="mobile-menu" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+      <div class="mobile-menu" onclick="window.toggleMobileMenu()"><i class="fas fa-bars"></i></div>
       <div class="nav-links" id="navLinks">
-        <button id="navHome" onclick="navigateTo('home')"><i class="fas fa-home"></i> Home</button>
-        <button id="navCourses" onclick="navigateTo('courses')"><i class="fas fa-book"></i> Courses</button>
-        <button id="navQuiz" onclick="navigateTo('quiz')"><i class="fas fa-question-circle"></i> Quiz Bank</button>
-        <button id="navDashboard" onclick="navigateTo('dashboard')" style="display:none;"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
+        <button id="navHome" onclick="window.navigateTo('home')"><i class="fas fa-home"></i> Home</button>
+        <button id="navCourses" onclick="window.navigateTo('courses')"><i class="fas fa-book"></i> Courses</button>
+        <button id="navQuiz" onclick="window.navigateTo('quiz')"><i class="fas fa-question-circle"></i> Quiz Bank</button>
+        <button id="navDashboard" onclick="window.navigateTo('dashboard')" style="display:none;"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
         <div id="authButtons"></div>
       </div>
     </div>
@@ -152,462 +148,436 @@
 <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
 
 <script>
-    // ============================================
-    // PREVENT BFCACHE ISSUES
-    // ============================================
-    window.addEventListener('beforeunload', function(e) {
-        if (window._realtimeChannels) {
-            window._realtimeChannels.forEach(function(channel) {
-                try { 
-                    if (typeof supabase !== 'undefined' && supabase.removeChannel) {
-                        supabase.removeChannel(channel); 
-                    }
-                } catch(e) {}
-            });
-        }
+// ============================================
+// MEI DRIVE AFRICA - MAIN APPLICATION
+// ============================================
+
+// Get MEI from supabase.js
+var MEI = window.MEIDrive;
+
+// ============================================
+// GLOBAL STATE
+// ============================================
+var currentUser = null;
+var currentPage = 'home';
+var courses = [];
+var quizQuestions = [];
+var userEnrollments = {};
+var pendingCourse = null;
+var pendingCheckoutInterval = null;
+var quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
+
+// ============================================
+// HELPER FUNCTIONS
+// ============================================
+function showToast(msg, type) {
+    type = type || 'info';
+    var container = document.getElementById('toast-container');
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    var icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+    toast.innerHTML = icon + ' ' + msg;
+    container.appendChild(toast);
+    setTimeout(function() { if (toast.parentNode) toast.remove(); }, 5000);
+}
+
+function toggleMobileMenu() {
+    var links = document.getElementById('navLinks');
+    if (links) links.classList.toggle('show');
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>]/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m];
     });
+}
 
-    document.addEventListener('visibilitychange', function() {
-        if (document.visibilityState === 'visible') {
-            if (window._needsRefresh) {
-                loadData().then(function() { renderPage(currentPage); });
-                window._needsRefresh = false;
-            }
-        } else {
-            window._needsRefresh = true;
-        }
-    });
+function isEnrolled(courseId) {
+    return userEnrollments[courseId] === true;
+}
 
-    // ============================================
-    // USE SINGLE SOURCE OF TRUTH (MEIDrive)
-    // ============================================
-    var MEI = window.MEIDrive;
-
-    // ============================================
-    // GLOBAL STATE
-    // ============================================
-    var currentUser = null;
-    var currentPage = 'home';
-    var courses = [];
-    var quizQuestions = [];
-    var userEnrollments = {};
-    var pendingCourse = null;
-    var pendingCheckoutInterval = null;
-    var quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
-
-    // ============================================
-    // HELPER FUNCTIONS
-    // ============================================
-    function showToast(msg, type) {
-        type = type || 'info';
-        var container = document.getElementById('toast-container');
-        var toast = document.createElement('div');
-        toast.className = 'toast';
-        var icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
-        toast.innerHTML = icon + ' ' + msg;
-        container.appendChild(toast);
-        setTimeout(function() { toast.remove(); }, 5000);
-    }
-
-    function toggleMobileMenu() { 
-        var links = document.getElementById('navLinks');
-        if (links) links.classList.toggle('show'); 
-    }
-    
-    function escapeHtml(str) { 
-        if (!str) return ''; 
-        return String(str).replace(/[&<>]/g, function(m) { 
-            return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]; 
-        }); 
-    }
-
-    // ============================================
-    // DATA FETCHING
-    // ============================================
-    async function fetchUserEnrollments() {
-        if (!currentUser) { userEnrollments = {}; return; }
+// ============================================
+// DATA FETCHING
+// ============================================
+async function fetchUserEnrollments() {
+    if (!currentUser) { userEnrollments = {}; return; }
+    try {
         var enrollments = await MEI.getUserEnrollments(currentUser.id);
         userEnrollments = {};
         enrollments.forEach(function(e) { userEnrollments[e.course_id] = true; });
+    } catch (e) {
+        console.warn('Error fetching enrollments:', e);
     }
+}
 
-    async function loadData() {
-        try {
-            var results = await Promise.all([MEI.getAllCourses(), MEI.getAllQuizQuestions()]);
-            courses = results[0] || [];
-            quizQuestions = results[1] || [];
-            currentUser = await MEI.getCurrentUser();
-            if (currentUser) await fetchUserEnrollments();
-            updateAuthUI();
-            return true;
-        } catch (error) {
-            console.error('Load data error:', error);
-            return false;
-        }
-    }
-
-    // ============================================
-    // AUTHENTICATION
-    // ============================================
-    function updateAuthUI() {
-        var container = document.getElementById('authButtons');
-        if (!container) return;
-        if (currentUser) {
-            container.innerHTML = '<div class="user-badge"><i class="fas fa-user-check"></i> ' + escapeHtml(currentUser.full_name || currentUser.email?.split('@')[0] || 'User') + '</div><button onclick="logout()" class="btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</button>';
-            document.getElementById('navDashboard').style.display = 'inline-block';
-        } else {
-            container.innerHTML = '<button onclick="showAuthModal(\'login\')" class="btn-outline btn-sm"><i class="fas fa-key"></i> Login</button><button onclick="showAuthModal(\'signup\')" class="btn-primary btn-sm"><i class="fas fa-user-plus"></i> Sign Up</button>';
-            document.getElementById('navDashboard').style.display = 'none';
-        }
-    }
-
-    async function logout() {
-        await MEI.signOut();
-        currentUser = null;
-        userEnrollments = {};
+async function loadData() {
+    try {
+        var results = await Promise.all([MEI.getAllCourses(), MEI.getAllQuizQuestions()]);
+        courses = results[0] || [];
+        quizQuestions = results[1] || [];
+        currentUser = await MEI.getCurrentUser();
+        if (currentUser) await fetchUserEnrollments();
         updateAuthUI();
-        navigateTo('home');
-        showToast('Logged out successfully', 'info');
+        return true;
+    } catch (error) {
+        console.error('Load data error:', error);
+        return false;
     }
+}
 
-    function showAuthModal(mode) {
-        document.getElementById('modal-root').innerHTML = '<div class="modal" style="display:flex;"><div class="modal-content"><h2 style="text-align:center;">' + (mode === 'login' ? '🔐 Welcome Back' : '📝 Create Account') + '</h2>' + (mode === 'signup' ? '<input type="text" id="signupName" placeholder="Full Name">' : '') + '<input type="email" id="authEmail" placeholder="Email"><input type="password" id="authPassword" placeholder="Password (min 6)"><button class="btn btn-primary" style="width:100%" onclick="handleAuth(\'' + mode + '\')">' + (mode === 'login' ? 'Login' : 'Sign Up') + '</button><p style="margin-top:1rem;text-align:center;">' + (mode === 'login' ? 'No account? ' : 'Have account? ') + '<span style="color:var(--primary);cursor:pointer;" onclick="showAuthModal(\'' + (mode === 'login' ? 'signup' : 'login') + '\')">' + (mode === 'login' ? 'Sign Up' : 'Login') + '</span></p><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="closeAuthModal()">Cancel</button></div></div>';
-    }
-
-    function closeAuthModal() {
-        document.getElementById('modal-root').innerHTML = '';
-    }
-
-    async function handleAuth(mode) {
-        var email = document.getElementById('authEmail')?.value.trim();
-        var password = document.getElementById('authPassword')?.value;
-        var fullName = document.getElementById('signupName')?.value;
-
-        if (!email || !password) { showToast('Enter email and password', 'error'); return; }
-        if (password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
-
-        if (mode === 'signup') {
-            var result = await MEI.signUp(email, password, fullName);
-            if (result.success) {
-                showToast('Account created! Please check your email to verify.', 'success');
-                showAuthModal('login');
-            } else {
-                showToast(result.error, 'error');
-            }
-        } else {
-            var result = await MEI.signIn(email, password);
-            if (result.success) {
-                await loadData();
-                closeAuthModal();
-                showToast('Welcome back, ' + email.split('@')[0] + '!', 'success');
-                renderPage(currentPage);
-            } else {
-                showToast(result.error, 'error');
-            }
-        }
-    }
-
-    // ============================================
-    // COURSE ENROLLMENT
-    // ============================================
-    function isEnrolled(courseId) { return userEnrollments[courseId] === true; }
-
-    async function enrollCourse(courseId) {
-        if (!currentUser) { showAuthModal('login'); return; }
-        var course = courses.find(function(c) { return c.id === courseId; });
-        if (!course) return;
-
-        if (course.price > 0) {
-            pendingCourse = course;
-            showPaymentModal(course);
-        } else {
-            var result = await MEI.createEnrollment(currentUser.id, courseId, 0);
-            if (result.success) {
-                userEnrollments[courseId] = true;
-                showToast('✅ Successfully enrolled in ' + course.name + '!', 'success');
-                if (currentPage === 'courses') renderCourses();
-                else if (currentPage === 'home') renderHome();
-            } else {
-                showToast('Enrollment failed. Please try again.', 'error');
-            }
-        }
-    }
-
-    function showPaymentModal(course) {
-        document.getElementById('modal-root').innerHTML = '<div class="payment-modal" id="paymentModal"><div class="payment-card"><div class="mpesa-logo"><i class="fas fa-money-bill-wave"></i></div><h2>M-Pesa Payment</h2><p style="margin:0.8rem 0;">Course: <strong>' + escapeHtml(course.name) + '</strong></p><p style="font-size:1.6rem;color:var(--primary);">KES ' + course.price.toLocaleString() + '</p><p style="font-size:12px;color:var(--text-muted);">Paybill: <strong>4095377</strong> | Account: <strong>' + course.id + '</strong></p><div class="phone-input"><span>+254</span><input type="tel" id="mpesaPhone" placeholder="712345678" autocomplete="off"></div><p style="font-size:12px;opacity:0.7;">Enter your M-Pesa number to receive payment prompt</p><button class="btn btn-primary" id="payNowBtn" style="width:100%;margin-top:0.8rem;" onclick="processPayment()"><i class="fas fa-arrow-right"></i> Pay Now</button><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="closePaymentModal()">Cancel</button></div></div>';
-    }
-
-    function closePaymentModal() {
-        if (pendingCheckoutInterval) clearInterval(pendingCheckoutInterval);
-        document.getElementById('modal-root').innerHTML = '';
-        pendingCourse = null;
-    }
-
-    async function processPayment() {
-        var phone = document.getElementById('mpesaPhone')?.value.trim();
-        if (!phone) { showToast('Please enter your M-Pesa phone number', 'error'); return; }
-        if (!pendingCourse || !currentUser) return;
-
-        var payBtn = document.getElementById('payNowBtn');
-        if (payBtn) { payBtn.disabled = true; payBtn.innerHTML = 'Sending request...'; }
-
-        showToast('Initiating payment... Please wait.', 'info');
-
-        var result = await MEI.initiateMpesaPayment(
-            phone,
-            pendingCourse.price,
-            pendingCourse.id,
-            currentUser.id,
-            currentUser.email,
-            pendingCourse.name
-        );
-
-        if (!result.success) {
-            showToast(result.error || 'Payment initiation failed', 'error');
-            if (payBtn) { payBtn.disabled = false; payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
-            return;
-        }
-
-        showToast('Payment request sent! Check your phone for the M-Pesa prompt.', 'success');
-        if (payBtn) payBtn.innerHTML = 'Waiting for confirmation...';
-
-        var attempts = 0;
-        var paidCourse = pendingCourse;
-        pendingCheckoutInterval = setInterval(async function() {
-            attempts++;
-            var status = await MEI.checkPaymentStatus(result.checkoutRequestID);
-
-            if (status.success && status.status === 'completed') {
-                clearInterval(pendingCheckoutInterval);
-                var enrollResult = await MEI.createEnrollment(currentUser.id, paidCourse.id, paidCourse.price, status.transaction_id);
-                if (enrollResult.success) {
-                    userEnrollments[paidCourse.id] = true;
-                    showToast('✅ Payment successful! Course unlocked.', 'success');
-                    closePaymentModal();
-                    navigateTo('courses');
-                }
-            } else if (status.status === 'failed' || attempts > 20) {
-                clearInterval(pendingCheckoutInterval);
-                showToast(
-                    attempts > 20
-                        ? 'Payment confirmation timed out. Check your M-Pesa messages — if you were charged, contact support.'
-                        : 'Payment was not completed. Please try again.',
-                    'warning'
-                );
-                if (payBtn) { payBtn.disabled = false; payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
-            }
-        }, 3000);
-    }
-
-    // ============================================
-    // QUIZ FUNCTIONS
-    // ============================================
-    function renderQuiz() {
-        if (quizState.questions.length === 0 && quizQuestions.length) {
-            quizState.questions = quizQuestions.map(function(q) {
-                return {
-                    id: q.id,
-                    category: q.category,
-                    question: q.question,
-                    options: [q.option_a, q.option_b, q.option_c, q.option_d],
-                    correct: q.correct_option,
-                    explanation: q.explanation,
-                    image_url: q.image_url
-                };
-            });
-        }
-
-        if (quizState.questions.length === 0) {
-            document.getElementById('page-content').innerHTML =
-                '<div class="container" style="padding-top:100px;"><div class="card"><h2>No quiz questions available</h2></div></div>';
-            return;
-        }
-
-        if (quizState.currentIndex >= quizState.questions.length) {
-            var percent = Math.round((quizState.score / quizState.questions.length) * 100);
-            document.getElementById('page-content').innerHTML =
-                '<div class="container" style="padding-top:100px;max-width:800px;"><div class="card" style="text-align:center;"><h2>🎉 Quiz Complete!</h2><p>Score: <strong>' + quizState.score + '</strong> / ' + quizState.questions.length + ' (' + percent + '%)</p><div class="progress-bar"><div class="progress-fill" style="width:' + percent + '%;"></div></div><button class="btn btn-primary" onclick="resetQuiz()">Restart Quiz</button><button class="btn btn-outline" onclick="navigateTo(\'home\')">Back Home</button></div></div>';
-            return;
-        }
-
-        var q = quizState.questions[quizState.currentIndex];
-        var hasAnswered = quizState.userAnswers[quizState.currentIndex] !== undefined;
-
-        var imageHtml = '';
-        if (q.image_url) {
-            imageHtml = '<img class="quiz-image" src="' + q.image_url + '" alt="Quiz illustration" loading="lazy">';
-        } else {
-            imageHtml = '<div class="quiz-image-placeholder">📷 No image available</div>';
-        }
-
-        var optionsHtml = q.options.map(function(opt, idx) {
-            var classes = 'quiz-option';
-            if (hasAnswered && idx === q.correct) classes += ' correct';
-            if (hasAnswered && idx === quizState.userAnswers[quizState.currentIndex] && idx !== q.correct) classes += ' wrong';
-            var onclick = !hasAnswered ? 'selectAnswer(' + idx + ')' : '';
-            return '<div class="' + classes + '" onclick="' + onclick + '"><span style="font-weight:600;">' + String.fromCharCode(65+idx) + '.</span> ' + escapeHtml(opt) + '</div>';
-        }).join('');
-
-        var answeredHtml = '';
-        if (hasAnswered) {
-            var isCorrect = quizState.userAnswers[quizState.currentIndex] === q.correct;
-            answeredHtml = '<div style="margin-top:0.8rem;padding:0.8rem;background:rgba(0,255,136,0.1);border-radius:12px;"><i class="fas ' + (isCorrect ? 'fa-check-circle' : 'fa-times-circle') + '"></i><strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><p style="margin-top:4px;font-size:0.9rem;">' + escapeHtml(q.explanation) + '</p><div class="quiz-nav-buttons"><button class="btn btn-outline btn-sm" onclick="previousQuestion()">Previous</button><button class="btn btn-primary btn-sm" onclick="nextQuestion()">Next</button></div></div>';
-        } else {
-            answeredHtml = '<p style="margin-top:0.8rem;text-align:center;font-size:0.9rem;"><i class="fas fa-hand-pointer"></i> Click on an option to answer</p>';
-        }
-
-        document.getElementById('page-content').innerHTML =
-            '<div class="container" style="padding-top:90px;max-width:800px;"><div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.3rem;"><span class="category-tag">' + escapeHtml(q.category || '') + '</span><span style="font-size:0.9rem;">' + (quizState.currentIndex+1) + '/' + quizState.questions.length + '</span></div>' + imageHtml + '<h3 style="margin:0.8rem 0;font-size:1.1rem;">' + escapeHtml(q.question) + '</h3><div>' + optionsHtml + '</div>' + answeredHtml + '</div></div>';
-    }
-
-    function selectAnswer(idx) {
-        if (quizState.userAnswers[quizState.currentIndex] !== undefined) return;
-        var q = quizState.questions[quizState.currentIndex];
-        quizState.userAnswers[quizState.currentIndex] = idx;
-        if (idx === q.correct) quizState.score++;
-        renderQuiz();
-    }
-
-    function previousQuestion() { if (quizState.currentIndex > 0) { quizState.currentIndex--; renderQuiz(); } }
-    function nextQuestion() {
-        if (quizState.userAnswers[quizState.currentIndex] === undefined) { showToast('Please answer the current question first', 'warning'); return; }
-        quizState.currentIndex++;
-        renderQuiz();
-    }
-    function resetQuiz() { quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] }; renderQuiz(); }
-
-    // ============================================
-    // PAGE RENDERING
-    // ============================================
-    async function renderDashboard() {
-        if (!currentUser) { navigateTo('home'); return; }
-        var myCourses = courses.filter(function(c) { return isEnrolled(c.id); });
-        var totalSpent = myCourses.reduce(function(sum, c) { return sum + (c.price || 0); }, 0);
-        var coursesHtml = myCourses.map(function(c) {
-            return '<div class="card" onclick="viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + ' <span class="badge">Enrolled</span></h3><p>' + escapeHtml((c.description || '').substring(0, 100)) + '...</p><button class="btn btn-primary" style="margin-top:0.8rem;">Continue →</button></div>';
-        }).join('');
-        
-        if (myCourses.length === 0) {
-            coursesHtml = '<div class="card" style="text-align:center;"><i class="fas fa-shopping-cart" style="font-size:2.5rem;color:var(--primary);"></i><h3>No Courses Yet</h3><button class="btn btn-primary" onclick="navigateTo(\'courses\')">Browse Courses</button></div>';
-        }
-        
-        document.getElementById('page-content').innerHTML = '<div style="padding-top:80px;"><div class="container"><h1 class="section-title">My <span>Dashboard</span></h1><div class="stats-bar"><div class="stat-item"><h3>' + myCourses.length + '</h3><p>Enrolled Courses</p></div><div class="stat-item"><h3>' + quizQuestions.length + '</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>KES ' + totalSpent.toLocaleString() + '</h3><p>Invested</p></div></div><h2 style="font-size:1.2rem;margin:1rem 0;"><i class="fas fa-book-open"></i> My Courses</h2><div class="grid">' + coursesHtml + '</div></div></div>';
-    }
-
-    function renderHome() {
-        var totalModules = courses.reduce(function(sum, c) { return sum + (c.lessons_count || 0); }, 0);
-        var freeCount = courses.filter(function(c) { return c.price === 0; }).length;
-        var coursesHtml = courses.slice(0, 4).map(function(c) {
-            return '<div class="card" onclick="viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') + '</h3><p>' + escapeHtml((c.description || '').substring(0, 120)) + '...</p><div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue' : 'Enroll Now') + '</button></div>';
-        }).join('');
-        
-        document.getElementById('page-content').innerHTML = '<div class="hero"><h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1><p>Professional driver training with ' + courses.length + ' comprehensive courses and 1000+ exam questions.</p><button class="btn btn-primary" onclick="navigateTo(\'courses\')">🚀 Explore Courses</button></div><div class="container"><div class="stats-bar"><div class="stat-item"><h3>' + courses.length + '</h3><p>Professional Courses</p></div><div class="stat-item"><h3>' + freeCount + '</h3><p>Free Courses</p></div><div class="stat-item"><h3>' + quizQuestions.length + '+</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>' + totalModules + '</h3><p>Training Modules</p></div></div><h2 class="section-title">Our <span>Courses</span></h2><div class="grid">' + coursesHtml + '</div></div>';
-    }
-
-    function renderCourses() {
-        var coursesHtml = courses.map(function(c) {
-            return '<div class="card" onclick="viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') + '</h3><p>' + escapeHtml(c.description || '') + '</p><div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div><button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now') + '</button></div>';
-        }).join('');
-        
-        document.getElementById('page-content').innerHTML = '<div class="container" style="padding-top:90px;"><h1 class="section-title">All <span>Professional Courses</span></h1><div class="grid">' + coursesHtml + '</div></div>';
-    }
-
-    // ============================================
-    // VIEW COURSE - FIXED: No more "course?id=2" 404 errors
-    // ============================================
-    function viewCourse(courseId) {
-        console.log('Viewing course:', courseId);
-        
-        // Course ID 8 is the quiz course
-        if (courseId === 8) {
-            navigateTo('quiz');
-            return;
-        }
-        
-        // Check if user is enrolled
-        if (isEnrolled(courseId)) {
-            console.log('User is enrolled, redirecting to course-detail.html?id=' + courseId);
-            // FIXED: Use course-detail.html not course?id=2
-            window.location.href = 'course-detail.html?id=' + courseId;
-        } else {
-            console.log('User not enrolled, starting enrollment process');
-            enrollCourse(courseId);
-        }
-    }
-
-    async function renderPage(page) {
-        currentPage = page;
-        if (page === 'home') renderHome();
-        else if (page === 'courses') renderCourses();
-        else if (page === 'quiz') { resetQuiz(); renderQuiz(); }
-        else if (page === 'dashboard') await renderDashboard();
-        else renderHome();
-
-        document.querySelectorAll('.nav-links button').forEach(function(btn) { btn.classList.remove('active'); });
-        if (page === 'home') document.getElementById('navHome')?.classList.add('active');
-        if (page === 'courses') document.getElementById('navCourses')?.classList.add('active');
-        if (page === 'quiz') document.getElementById('navQuiz')?.classList.add('active');
-        if (page === 'dashboard') document.getElementById('navDashboard')?.classList.add('active');
-        if (window.innerWidth <= 640) document.getElementById('navLinks')?.classList.remove('show');
-        window.scrollTo({ top: 0 });
-    }
-
-    function navigateTo(page) {
-        var currentHashPage = location.hash.slice(1) || 'home';
-        if (currentHashPage === page) {
-            renderPage(page);
-        } else {
-            location.hash = page === 'home' ? '' : page;
-        }
-    }
-
-    window.addEventListener('hashchange', function() {
-        renderPage(location.hash.slice(1) || 'home');
-    });
-
-    // ============================================
-    // INITIALIZATION
-    // ============================================
-    async function init() {
-        // Check if MEIDrive is loaded
-        if (!MEI) {
-            document.getElementById('page-content').innerHTML = '
-                <div class="container" style="padding-top:120px;">
-                    <div class="card" style="text-align:center;">
-                        <i class="fas fa-exclamation-triangle" style="font-size:3rem;color:var(--warning);"></i>
-                        <h2>Configuration Error</h2>
-                        <p>MEIDrive API not loaded. Please ensure supabase.js is loaded correctly.</p>
-                        <button class="btn btn-primary" onclick="location.reload()">Retry</button>
-                    </div>
-                </div>';
-            return;
-        }
-        await loadData();
-        renderPage(location.hash.slice(1) || 'home');
-    }
-
-    // Expose functions to global scope
-    window.navigateTo = navigateTo;
-    window.enrollCourse = enrollCourse;
-    window.viewCourse = viewCourse;
-    window.showAuthModal = showAuthModal;
-    window.closeAuthModal = closeAuthModal;
-    window.handleAuth = handleAuth;
-    window.closePaymentModal = closePaymentModal;
-    window.logout = logout;
-    window.selectAnswer = selectAnswer;
-    window.previousQuestion = previousQuestion;
-    window.nextQuestion = nextQuestion;
-    window.resetQuiz = resetQuiz;
-    window.processPayment = processPayment;
-    window.toggleMobileMenu = toggleMobileMenu;
-
-    // Wait for DOM and MEIDrive to be ready
-    if (document.readyState === 'complete') {
-        init();
+// ============================================
+// AUTHENTICATION
+// ============================================
+function updateAuthUI() {
+    var container = document.getElementById('authButtons');
+    if (!container) return;
+    if (currentUser) {
+        container.innerHTML = '<div class="user-badge"><i class="fas fa-user-check"></i> ' + escapeHtml(currentUser.full_name || currentUser.email.split('@')[0] || 'User') + '</div><button onclick="window.logout()" class="btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</button>';
+        document.getElementById('navDashboard').style.display = 'inline-block';
     } else {
-        document.addEventListener('DOMContentLoaded', init);
+        container.innerHTML = '<button onclick="window.showAuthModal(\'login\')" class="btn-outline btn-sm"><i class="fas fa-key"></i> Login</button><button onclick="window.showAuthModal(\'signup\')" class="btn-primary btn-sm"><i class="fas fa-user-plus"></i> Sign Up</button>';
+        document.getElementById('navDashboard').style.display = 'none';
     }
+}
+
+async function logout() {
+    await MEI.signOut();
+    currentUser = null;
+    userEnrollments = {};
+    updateAuthUI();
+    navigateTo('home');
+    showToast('Logged out successfully', 'info');
+}
+
+function showAuthModal(mode) {
+    document.getElementById('modal-root').innerHTML = '<div class="modal" style="display:flex;"><div class="modal-content"><h2 style="text-align:center;">' + (mode === 'login' ? '🔐 Welcome Back' : '📝 Create Account') + '</h2>' + (mode === 'signup' ? '<input type="text" id="signupName" placeholder="Full Name">' : '') + '<input type="email" id="authEmail" placeholder="Email"><input type="password" id="authPassword" placeholder="Password (min 6)"><button class="btn btn-primary" style="width:100%" onclick="window.handleAuth(\'' + mode + '\')">' + (mode === 'login' ? 'Login' : 'Sign Up') + '</button><p style="margin-top:1rem;text-align:center;">' + (mode === 'login' ? 'No account? ' : 'Have account? ') + '<span style="color:var(--primary);cursor:pointer;" onclick="window.showAuthModal(\'' + (mode === 'login' ? 'signup' : 'login') + '\')">' + (mode === 'login' ? 'Sign Up' : 'Login') + '</span></p><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="window.closeAuthModal()">Cancel</button></div></div>';
+}
+
+function closeAuthModal() {
+    document.getElementById('modal-root').innerHTML = '';
+}
+
+async function handleAuth(mode) {
+    var email = document.getElementById('authEmail').value.trim();
+    var password = document.getElementById('authPassword').value;
+    var fullName = document.getElementById('signupName') ? document.getElementById('signupName').value.trim() : '';
+
+    if (!email || !password) { showToast('Enter email and password', 'error'); return; }
+    if (password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
+
+    if (mode === 'signup') {
+        var result = await MEI.signUp(email, password, fullName);
+        if (result.success) {
+            showToast('Account created! Please check your email to verify.', 'success');
+            showAuthModal('login');
+        } else {
+            showToast(result.error, 'error');
+        }
+    } else {
+        var result = await MEI.signIn(email, password);
+        if (result.success) {
+            await loadData();
+            closeAuthModal();
+            showToast('Welcome back!', 'success');
+            renderPage(currentPage);
+        } else {
+            showToast(result.error, 'error');
+        }
+    }
+}
+
+// ============================================
+// COURSE ENROLLMENT
+// ============================================
+async function enrollCourse(courseId) {
+    if (!currentUser) { showAuthModal('login'); return; }
+    var course = courses.find(function(c) { return c.id === courseId; });
+    if (!course) return;
+
+    if (course.price > 0) {
+        pendingCourse = course;
+        showPaymentModal(course);
+    } else {
+        var result = await MEI.createEnrollment(currentUser.id, courseId, 0);
+        if (result.success) {
+            userEnrollments[courseId] = true;
+            showToast('✅ Successfully enrolled in ' + course.name + '!', 'success');
+            if (currentPage === 'courses') renderCourses();
+            else if (currentPage === 'home') renderHome();
+        } else {
+            showToast('Enrollment failed. Please try again.', 'error');
+        }
+    }
+}
+
+function showPaymentModal(course) {
+    document.getElementById('modal-root').innerHTML = '<div class="payment-modal" id="paymentModal"><div class="payment-card"><div class="mpesa-logo"><i class="fas fa-money-bill-wave"></i></div><h2>M-Pesa Payment</h2><p style="margin:0.8rem 0;">Course: <strong>' + escapeHtml(course.name) + '</strong></p><p style="font-size:1.6rem;color:var(--primary);">KES ' + course.price.toLocaleString() + '</p><p style="font-size:12px;color:var(--text-muted);">Paybill: <strong>4095377</strong> | Account: <strong>' + course.id + '</strong></p><div class="phone-input"><span>+254</span><input type="tel" id="mpesaPhone" placeholder="712345678" autocomplete="off"></div><p style="font-size:12px;opacity:0.7;">Enter your M-Pesa number to receive payment prompt</p><button class="btn btn-primary" id="payNowBtn" style="width:100%;margin-top:0.8rem;" onclick="window.processPayment()"><i class="fas fa-arrow-right"></i> Pay Now</button><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="window.closePaymentModal()">Cancel</button></div></div>';
+}
+
+function closePaymentModal() {
+    if (pendingCheckoutInterval) clearInterval(pendingCheckoutInterval);
+    document.getElementById('modal-root').innerHTML = '';
+    pendingCourse = null;
+}
+
+async function processPayment() {
+    var phone = document.getElementById('mpesaPhone').value.trim();
+    if (!phone) { showToast('Please enter your M-Pesa phone number', 'error'); return; }
+    if (!pendingCourse || !currentUser) return;
+
+    var payBtn = document.getElementById('payNowBtn');
+    if (payBtn) { payBtn.disabled = true; payBtn.innerHTML = 'Sending request...'; }
+
+    showToast('Initiating payment... Please wait.', 'info');
+
+    var result = await MEI.initiateMpesaPayment(
+        phone,
+        pendingCourse.price,
+        pendingCourse.id,
+        currentUser.id,
+        currentUser.email,
+        pendingCourse.name
+    );
+
+    if (!result.success) {
+        showToast(result.error || 'Payment initiation failed', 'error');
+        if (payBtn) { payBtn.disabled = false; payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
+        return;
+    }
+
+    showToast('Payment request sent! Check your phone for the M-Pesa prompt.', 'success');
+    if (payBtn) payBtn.innerHTML = 'Waiting for confirmation...';
+
+    var attempts = 0;
+    var paidCourse = pendingCourse;
+    pendingCheckoutInterval = setInterval(async function() {
+        attempts++;
+        var status = await MEI.checkPaymentStatus(result.checkoutRequestID);
+
+        if (status.success && status.status === 'completed') {
+            clearInterval(pendingCheckoutInterval);
+            var enrollResult = await MEI.createEnrollment(currentUser.id, paidCourse.id, paidCourse.price, status.transaction_id);
+            if (enrollResult.success) {
+                userEnrollments[paidCourse.id] = true;
+                showToast('✅ Payment successful! Course unlocked.', 'success');
+                closePaymentModal();
+                navigateTo('courses');
+            }
+        } else if (status.status === 'failed' || attempts > 20) {
+            clearInterval(pendingCheckoutInterval);
+            showToast(
+                attempts > 20
+                    ? 'Payment confirmation timed out. Check your M-Pesa messages.'
+                    : 'Payment was not completed. Please try again.',
+                'warning'
+            );
+            if (payBtn) { payBtn.disabled = false; payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
+        }
+    }, 3000);
+}
+
+// ============================================
+// QUIZ FUNCTIONS
+// ============================================
+function renderQuiz() {
+    if (quizState.questions.length === 0 && quizQuestions.length) {
+        quizState.questions = quizQuestions.map(function(q) {
+            return {
+                id: q.id,
+                category: q.category,
+                question: q.question,
+                options: [q.option_a, q.option_b, q.option_c, q.option_d],
+                correct: q.correct_option,
+                explanation: q.explanation,
+                image_url: q.image_url
+            };
+        });
+    }
+
+    if (quizState.questions.length === 0) {
+        document.getElementById('page-content').innerHTML =
+            '<div class="container" style="padding-top:100px;"><div class="card"><h2>No quiz questions available</h2></div></div>';
+        return;
+    }
+
+    if (quizState.currentIndex >= quizState.questions.length) {
+        var percent = Math.round((quizState.score / quizState.questions.length) * 100);
+        document.getElementById('page-content').innerHTML =
+            '<div class="container" style="padding-top:100px;max-width:800px;"><div class="card" style="text-align:center;"><h2>🎉 Quiz Complete!</h2><p>Score: <strong>' + quizState.score + '</strong> / ' + quizState.questions.length + ' (' + percent + '%)</p><div class="progress-bar"><div class="progress-fill" style="width:' + percent + '%;"></div></div><button class="btn btn-primary" onclick="window.resetQuiz()">Restart Quiz</button><button class="btn btn-outline" onclick="window.navigateTo(\'home\')">Back Home</button></div></div>';
+        return;
+    }
+
+    var q = quizState.questions[quizState.currentIndex];
+    var hasAnswered = quizState.userAnswers[quizState.currentIndex] !== undefined;
+
+    var imageHtml = '';
+    if (q.image_url) {
+        imageHtml = '<img class="quiz-image" src="' + q.image_url + '" alt="Quiz illustration" loading="lazy">';
+    } else {
+        imageHtml = '<div class="quiz-image-placeholder">📷 No image available</div>';
+    }
+
+    var optionsHtml = q.options.map(function(opt, idx) {
+        var classes = 'quiz-option';
+        if (hasAnswered && idx === q.correct) classes += ' correct';
+        if (hasAnswered && idx === quizState.userAnswers[quizState.currentIndex] && idx !== q.correct) classes += ' wrong';
+        var onclick = !hasAnswered ? 'window.selectAnswer(' + idx + ')' : '';
+        return '<div class="' + classes + '" onclick="' + onclick + '"><span style="font-weight:600;">' + String.fromCharCode(65+idx) + '.</span> ' + escapeHtml(opt) + '</div>';
+    }).join('');
+
+    var answeredHtml = '';
+    if (hasAnswered) {
+        var isCorrect = quizState.userAnswers[quizState.currentIndex] === q.correct;
+        answeredHtml = '<div style="margin-top:0.8rem;padding:0.8rem;background:rgba(0,255,136,0.1);border-radius:12px;"><i class="fas ' + (isCorrect ? 'fa-check-circle' : 'fa-times-circle') + '"></i><strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong><p style="margin-top:4px;font-size:0.9rem;">' + escapeHtml(q.explanation) + '</p><div class="quiz-nav-buttons"><button class="btn btn-outline btn-sm" onclick="window.previousQuestion()">Previous</button><button class="btn btn-primary btn-sm" onclick="window.nextQuestion()">Next</button></div></div>';
+    } else {
+        answeredHtml = '<p style="margin-top:0.8rem;text-align:center;font-size:0.9rem;"><i class="fas fa-hand-pointer"></i> Click on an option to answer</p>';
+    }
+
+    document.getElementById('page-content').innerHTML =
+        '<div class="container" style="padding-top:90px;max-width:800px;"><div class="card"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.3rem;"><span class="category-tag">' + escapeHtml(q.category || '') + '</span><span style="font-size:0.9rem;">' + (quizState.currentIndex+1) + '/' + quizState.questions.length + '</span></div>' + imageHtml + '<h3 style="margin:0.8rem 0;font-size:1.1rem;">' + escapeHtml(q.question) + '</h3><div>' + optionsHtml + '</div>' + answeredHtml + '</div></div>';
+}
+
+function selectAnswer(idx) {
+    if (quizState.userAnswers[quizState.currentIndex] !== undefined) return;
+    var q = quizState.questions[quizState.currentIndex];
+    quizState.userAnswers[quizState.currentIndex] = idx;
+    if (idx === q.correct) quizState.score++;
+    renderQuiz();
+}
+
+function previousQuestion() { if (quizState.currentIndex > 0) { quizState.currentIndex--; renderQuiz(); } }
+function nextQuestion() {
+    if (quizState.userAnswers[quizState.currentIndex] === undefined) { showToast('Please answer the current question first', 'warning'); return; }
+    quizState.currentIndex++;
+    renderQuiz();
+}
+function resetQuiz() { quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] }; renderQuiz(); }
+
+// ============================================
+// VIEW COURSE - Navigates to course-detail.html
+// ============================================
+function viewCourse(courseId) {
+    if (courseId === 8) {
+        navigateTo('quiz');
+        return;
+    }
+    if (isEnrolled(courseId)) {
+        window.location.href = 'course-detail.html?id=' + courseId;
+    } else {
+        enrollCourse(courseId);
+    }
+}
+
+// ============================================
+// PAGE RENDERING
+// ============================================
+async function renderDashboard() {
+    if (!currentUser) { navigateTo('home'); return; }
+    var myCourses = courses.filter(function(c) { return isEnrolled(c.id); });
+    var totalSpent = myCourses.reduce(function(sum, c) { return sum + (c.price || 0); }, 0);
+    var coursesHtml = myCourses.map(function(c) {
+        return '<div class="card" onclick="window.viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + ' <span class="badge">Enrolled</span></h3><p>' + escapeHtml((c.description || '').substring(0, 100)) + '...</p><button class="btn btn-primary" style="margin-top:0.8rem;">Continue →</button></div>';
+    }).join('');
+    
+    if (myCourses.length === 0) {
+        coursesHtml = '<div class="card" style="text-align:center;"><i class="fas fa-shopping-cart" style="font-size:2.5rem;color:var(--primary);"></i><h3>No Courses Yet</h3><button class="btn btn-primary" onclick="window.navigateTo(\'courses\')">Browse Courses</button></div>';
+    }
+    
+    document.getElementById('page-content').innerHTML = '<div style="padding-top:80px;"><div class="container"><h1 class="section-title">My <span>Dashboard</span></h1><div class="stats-bar"><div class="stat-item"><h3>' + myCourses.length + '</h3><p>Enrolled Courses</p></div><div class="stat-item"><h3>' + quizQuestions.length + '</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>KES ' + totalSpent.toLocaleString() + '</h3><p>Invested</p></div></div><h2 style="font-size:1.2rem;margin:1rem 0;"><i class="fas fa-book-open"></i> My Courses</h2><div class="grid">' + coursesHtml + '</div></div></div>';
+}
+
+function renderHome() {
+    var totalModules = courses.reduce(function(sum, c) { return sum + (c.lessons_count || 0); }, 0);
+    var freeCount = courses.filter(function(c) { return c.price === 0; }).length;
+    var coursesHtml = courses.slice(0, 4).map(function(c) {
+        return '<div class="card" onclick="window.viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') + '</h3><p>' + escapeHtml((c.description || '').substring(0, 120)) + '...</p><div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div><button class="btn btn-primary" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue' : 'Enroll Now') + '</button></div>';
+    }).join('');
+    
+    document.getElementById('page-content').innerHTML = '<div class="hero"><h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1><p>Professional driver training with ' + courses.length + ' comprehensive courses and 1000+ exam questions.</p><button class="btn btn-primary" onclick="window.navigateTo(\'courses\')">🚀 Explore Courses</button></div><div class="container"><div class="stats-bar"><div class="stat-item"><h3>' + courses.length + '</h3><p>Professional Courses</p></div><div class="stat-item"><h3>' + freeCount + '</h3><p>Free Courses</p></div><div class="stat-item"><h3>' + quizQuestions.length + '+</h3><p>Quiz Questions</p></div><div class="stat-item"><h3>' + totalModules + '</h3><p>Training Modules</p></div></div><h2 class="section-title">Our <span>Courses</span></h2><div class="grid">' + coursesHtml + '</div></div>';
+}
+
+function renderCourses() {
+    var coursesHtml = courses.map(function(c) {
+        return '<div class="card" onclick="window.viewCourse(' + c.id + ')"><i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i><h3>' + escapeHtml(c.short_name) + (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') + '</h3><p>' + escapeHtml(c.description || '') + '</p><div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div><button class="btn btn-primary" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now') + '</button></div>';
+    }).join('');
+    
+    document.getElementById('page-content').innerHTML = '<div class="container" style="padding-top:90px;"><h1 class="section-title">All <span>Professional Courses</span></h1><div class="grid">' + coursesHtml + '</div></div>';
+}
+
+async function renderPage(page) {
+    currentPage = page;
+    if (page === 'home') renderHome();
+    else if (page === 'courses') renderCourses();
+    else if (page === 'quiz') { resetQuiz(); renderQuiz(); }
+    else if (page === 'dashboard') await renderDashboard();
+    else renderHome();
+
+    document.querySelectorAll('.nav-links button').forEach(function(btn) { btn.classList.remove('active'); });
+    var homeBtn = document.getElementById('navHome');
+    var coursesBtn = document.getElementById('navCourses');
+    var quizBtn = document.getElementById('navQuiz');
+    var dashBtn = document.getElementById('navDashboard');
+    if (page === 'home' && homeBtn) homeBtn.classList.add('active');
+    if (page === 'courses' && coursesBtn) coursesBtn.classList.add('active');
+    if (page === 'quiz' && quizBtn) quizBtn.classList.add('active');
+    if (page === 'dashboard' && dashBtn) dashBtn.classList.add('active');
+    if (window.innerWidth <= 640) {
+        var links = document.getElementById('navLinks');
+        if (links) links.classList.remove('show');
+    }
+    window.scrollTo({ top: 0 });
+}
+
+function navigateTo(page) {
+    var currentHashPage = location.hash.slice(1) || 'home';
+    if (currentHashPage === page) {
+        renderPage(page);
+    } else {
+        location.hash = page === 'home' ? '' : page;
+    }
+}
+
+window.addEventListener('hashchange', function() {
+    renderPage(location.hash.slice(1) || 'home');
+});
+
+// ============================================
+// INITIALIZATION
+// ============================================
+async function init() {
+    if (!MEI) {
+        document.getElementById('page-content').innerHTML = 
+            '<div class="container" style="padding-top:120px;"><div class="card" style="text-align:center;"><i class="fas fa-exclamation-triangle" style="font-size:3rem;color:#ffa502;"></i><h2>Configuration Error</h2><p>MEIDrive API not loaded. Please ensure supabase.js is loaded correctly.</p><button class="btn btn-primary" onclick="location.reload()">Retry</button></div></div>';
+        return;
+    }
+    await loadData();
+    renderPage(location.hash.slice(1) || 'home');
+}
+
+// Expose functions to global scope
+window.navigateTo = navigateTo;
+window.enrollCourse = enrollCourse;
+window.viewCourse = viewCourse;
+window.showAuthModal = showAuthModal;
+window.closeAuthModal = closeAuthModal;
+window.handleAuth = handleAuth;
+window.closePaymentModal = closePaymentModal;
+window.logout = logout;
+window.selectAnswer = selectAnswer;
+window.previousQuestion = previousQuestion;
+window.nextQuestion = nextQuestion;
+window.resetQuiz = resetQuiz;
+window.processPayment = processPayment;
+window.toggleMobileMenu = toggleMobileMenu;
+window.showToast = showToast;
+
+// Wait for DOM and MEIDrive to be ready
+if (document.readyState === 'complete') {
+    init();
+} else {
+    document.addEventListener('DOMContentLoaded', init);
+}
 </script>
 </body>
 </html>
