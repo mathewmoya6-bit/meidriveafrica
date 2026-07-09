@@ -276,13 +276,6 @@ function saveQuizSession(data) {
     localStorage.setItem('mei_quiz_session', JSON.stringify(data));
 }
 
-function updateQuizSession(correct, attempted) {
-    var session = getQuizSession();
-    if (correct !== undefined) session.correctAnswers = correct;
-    if (attempted !== undefined) session.attemptedQuestions = attempted;
-    saveQuizSession(session);
-}
-
 function getQuizScore() {
     var session = getQuizSession();
     return session.correctAnswers || 0;
@@ -455,60 +448,146 @@ function closePaymentModal() {
     pendingCourse = null;
 }
 
+// ============================================
+// PROCESS PAYMENT - FIXED
+// ============================================
 async function processPayment() {
     var phone = document.getElementById('mpesaPhone').value.trim();
-    if (!phone) { showToast('Please enter your M-Pesa phone number', 'error'); return; }
-    if (!pendingCourse || !currentUser) return;
-
-    var payBtn = document.getElementById('payNowBtn');
-    if (payBtn) { payBtn.disabled = true; payBtn.innerHTML = 'Sending request...'; }
-
-    showToast('Initiating payment... Please wait.', 'info');
-
-    var result = await MEI.initiateMpesaPayment(
-        phone,
-        pendingCourse.price,
-        pendingCourse.id,
-        currentUser.id,
-        currentUser.email,
-        pendingCourse.name
-    );
-
-    if (!result.success) {
-        showToast(result.error || 'Payment initiation failed', 'error');
-        if (payBtn) { payBtn.disabled = false; payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
+    if (!phone) { 
+        showToast('Please enter your M-Pesa phone number', 'error'); 
+        return; 
+    }
+    if (!pendingCourse || !currentUser) {
+        showToast('Payment information missing. Please try again.', 'error');
         return;
     }
 
-    showToast('Payment request sent! Check your phone for the M-Pesa prompt.', 'success');
-    if (payBtn) payBtn.innerHTML = 'Waiting for confirmation...';
+    var payBtn = document.getElementById('payNowBtn');
+    if (payBtn) { 
+        payBtn.disabled = true; 
+        payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...'; 
+    }
 
-    var attempts = 0;
-    var paidCourse = pendingCourse;
-    pendingCheckoutInterval = setInterval(async function() {
-        attempts++;
-        var status = await MEI.checkPaymentStatus(result.checkoutRequestID);
+    showToast('Initiating payment... Please wait.', 'info');
 
-        if (status.success && status.status === 'completed') {
-            clearInterval(pendingCheckoutInterval);
-            var enrollResult = await MEI.createEnrollment(currentUser.id, paidCourse.id, paidCourse.price, status.transaction_id);
-            if (enrollResult.success) {
-                userEnrollments[paidCourse.id] = true;
-                showToast('✅ Payment successful! Course unlocked.', 'success');
-                closePaymentModal();
-                navigateTo('courses');
+    console.log('📤 Sending payment request:');
+    console.log('Phone:', phone);
+    console.log('Amount:', pendingCourse.price);
+    console.log('Course ID:', pendingCourse.id);
+    console.log('User ID:', currentUser.id);
+    console.log('Email:', currentUser.email);
+    console.log('Course Name:', pendingCourse.name);
+
+    try {
+        // Check if MEI and initiateMpesaPayment exist
+        if (!MEI || typeof MEI.initiateMpesaPayment !== 'function') {
+            showToast('Payment service not available. Please refresh.', 'error');
+            if (payBtn) { 
+                payBtn.disabled = false; 
+                payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; 
             }
-        } else if (status.status === 'failed' || attempts > 20) {
-            clearInterval(pendingCheckoutInterval);
-            showToast(
-                attempts > 20
-                    ? 'Payment confirmation timed out. Check your M-Pesa messages.'
-                    : 'Payment was not completed. Please try again.',
-                'warning'
-            );
-            if (payBtn) { payBtn.disabled = false; payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
+            return;
         }
-    }, 3000);
+
+        var result = await MEI.initiateMpesaPayment(
+            phone,
+            pendingCourse.price,
+            pendingCourse.id,
+            currentUser.id,
+            currentUser.email,
+            pendingCourse.name
+        );
+
+        console.log('📥 Payment result:', result);
+
+        if (!result || !result.success) {
+            showToast(result?.error || 'Payment initiation failed', 'error');
+            if (payBtn) { 
+                payBtn.disabled = false; 
+                payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; 
+            }
+            return;
+        }
+
+        showToast('✅ Payment request sent! Check your phone for M-Pesa prompt.', 'success');
+        if (payBtn) payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Waiting for confirmation...';
+
+        var attempts = 0;
+        var maxAttempts = 30;
+        var paidCourse = pendingCourse;
+        
+        // Clear any existing interval
+        if (pendingCheckoutInterval) {
+            clearInterval(pendingCheckoutInterval);
+            pendingCheckoutInterval = null;
+        }
+        
+        pendingCheckoutInterval = setInterval(async function() {
+            attempts++;
+            console.log('🔍 Checking status attempt ' + attempts + '...');
+            
+            try {
+                var status = await MEI.checkPaymentStatus(result.checkoutRequestID);
+                console.log('📊 Status response:', status);
+
+                if (status && status.success && status.status === 'completed') {
+                    clearInterval(pendingCheckoutInterval);
+                    pendingCheckoutInterval = null;
+                    
+                    // Create enrollment
+                    var enrollResult = await MEI.createEnrollment(
+                        currentUser.id, 
+                        paidCourse.id, 
+                        paidCourse.price, 
+                        status.transaction_id || 'MPESA-' + Date.now()
+                    );
+                    
+                    if (enrollResult && enrollResult.success) {
+                        userEnrollments[paidCourse.id] = true;
+                        showToast('✅ Payment successful! Course unlocked.', 'success');
+                        closePaymentModal();
+                        navigateTo('courses');
+                    } else {
+                        showToast('Payment successful but enrollment failed. Contact support.', 'error');
+                        closePaymentModal();
+                    }
+                } else if ((status && status.status === 'failed') || attempts >= maxAttempts) {
+                    clearInterval(pendingCheckoutInterval);
+                    pendingCheckoutInterval = null;
+                    
+                    if (attempts >= maxAttempts) {
+                        showToast('⏰ Payment confirmation timed out. Check your M-Pesa messages.', 'warning');
+                    } else {
+                        showToast('❌ Payment failed: ' + (status?.error || 'Unknown error'), 'error');
+                    }
+                    
+                    if (payBtn) { 
+                        payBtn.disabled = false; 
+                        payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; 
+                    }
+                }
+            } catch (err) {
+                console.error('Status check error:', err);
+                if (attempts >= maxAttempts) {
+                    clearInterval(pendingCheckoutInterval);
+                    pendingCheckoutInterval = null;
+                    showToast('⏰ Payment status check timed out.', 'warning');
+                    if (payBtn) { 
+                        payBtn.disabled = false; 
+                        payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; 
+                    }
+                }
+            }
+        }, 3000);
+
+    } catch (error) {
+        console.error('Payment error:', error);
+        showToast(error.message || 'Payment failed', 'error');
+        if (payBtn) { 
+            payBtn.disabled = false; 
+            payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; 
+        }
+    }
 }
 
 // ============================================
