@@ -31,13 +31,13 @@ async function getAccessToken() {
   const auth = Buffer.from(`${CONSUMER_KEY}:${CONSUMER_SECRET}`).toString('base64');
 
   const response = await axios.get(`${BASE_URL}/oauth/v1/generate?grant_type=client_credentials`, {
-    headers: { Authorization: `Basic ${auth}` }
+    headers: { Authorization: `Basic ${auth}` },
+    timeout: 30000
   });
 
   cachedToken = response.data.access_token;
   // expires_in is seconds; refresh 60s before actual expiry
   cachedTokenExpiry = now + (parseInt(response.data.expires_in, 10) - 60) * 1000;
-
   return cachedToken;
 }
 
@@ -55,6 +55,9 @@ function generateTimestamp() {
 }
 
 function generatePassword(timestamp) {
+  if (!SHORTCODE || !PASSKEY) {
+    throw new Error('M-Pesa shortcode/passkey not configured');
+  }
   return Buffer.from(`${SHORTCODE}${PASSKEY}${timestamp}`).toString('base64');
 }
 
@@ -101,14 +104,16 @@ async function stkPush({ phone, amount, accountReference, transactionDesc }) {
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json'
-    }
+    },
+    timeout: 35000
   });
 
   return response.data; // { MerchantRequestID, CheckoutRequestID, ResponseCode, ResponseDescription, CustomerMessage }
 }
 
 /**
- * Query the status of an STK push directly from Safaricom (fallback if callback hasn't landed yet).
+ * Query the status of an STK push directly from Safaricom
+ * (fallback if the callback hasn't landed yet).
  */
 async function stkQuery(checkoutRequestId) {
   const token = await getAccessToken();
@@ -126,10 +131,11 @@ async function stkQuery(checkoutRequestId) {
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json'
-    }
+    },
+    timeout: 30000
   });
 
   return response.data;
 }
 
-module.exports = { stkPush, stkQuery, normalizePhone };
+module.exports = { stkPush, stkQuery, normalizePhone, getAccessToken };
