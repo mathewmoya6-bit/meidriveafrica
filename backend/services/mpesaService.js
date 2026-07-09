@@ -1,6 +1,6 @@
 const axios = require('axios');
 
-const ENV = (process.env.MPESA_ENVIRONMENT || 'sandbox').toLowerCase();
+const ENV = (process.env.MPESA_ENVIRONMENT || 'production').toLowerCase();
 const BASE_URL = ENV === 'production'
   ? 'https://api.safaricom.co.ke'
   : 'https://sandbox.safaricom.co.ke';
