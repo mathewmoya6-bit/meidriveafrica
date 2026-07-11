@@ -431,7 +431,7 @@
             border: 1px solid var(--primary);
             border-radius: 28px;
             width: 100%;
-            max-width: 640px;
+            max-width: 720px;
             padding: 28px 32px;
             max-height: 90vh;
             overflow-y: auto;
@@ -542,6 +542,53 @@
             border-radius: 6px;
             border: 1px solid var(--border);
         }
+
+        /* Chapter Item Styles */
+        .chapter-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .chapter-item .chapter-info {
+            flex: 1;
+            min-width: 150px;
+        }
+        .chapter-item .chapter-info strong {
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+        .chapter-item .chapter-info span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 2px;
+        }
+        .chapter-item .chapter-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .chapter-item .chapter-actions button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: var(--transition);
+        }
+        .chapter-item .chapter-actions button:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .chapter-item .chapter-actions button.edit:hover { color: var(--warning); }
+        .chapter-item .chapter-actions button.delete:hover { color: var(--danger); }
 
         /* ============================================================
            TOAST
@@ -674,6 +721,27 @@
             cursor: pointer;
             padding: 4px 8px;
         }
+        .image-preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .image-preview-container img {
+            max-height: 80px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            object-fit: cover;
+        }
+        .image-preview-container .remove-image {
+            background: rgba(255, 71, 87, 0.2);
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
 
         /* ============================================================
            BG ANIMATION
@@ -727,6 +795,13 @@
             }
             .topbar-right {
                 justify-content: space-between;
+            }
+            .chapter-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .chapter-item .chapter-actions {
+                justify-content: flex-end;
             }
         }
     </style>
@@ -965,6 +1040,9 @@
         let editingUnitId = null;
         let editingQuizId = null;
 
+        // Chapter management for units
+        let unitChapters = [];
+
         const ENCYCLOPEDIA_COURSE_ID = 9;
 
         // ============================================================
@@ -1044,7 +1122,6 @@
                     MEI.getAllUsers()
                 ]);
 
-                // Ensure Encyclopedia is in courses
                 let hasEncyclopedia = courses.some(c => c.id === ENCYCLOPEDIA_COURSE_ID);
                 if (!hasEncyclopedia) {
                     courses.push({
@@ -1241,7 +1318,6 @@
 
             if (!name) { showToast('Course name is required', 'error'); return; }
 
-            // Update encyclopedia data
             encyclopediaData.name = name;
             encyclopediaData.short_name = short_name;
             encyclopediaData.description = description;
@@ -1258,7 +1334,6 @@
                 }));
             }
 
-            // Update or create the course in Supabase
             let existing = allCourses.find(c => c.id === ENCYCLOPEDIA_COURSE_ID);
             const data = {
                 name,
@@ -1309,8 +1384,6 @@
                                     const iconColor = isEncyclopedia ? 'var(--gold)' : 'var(--primary)';
                                     const badgeHtml = isEncyclopedia ? '<span class="badge-gold">⭐ Premium</span>' : '';
                                     const priceClass = isEncyclopedia ? 'text-gold fw-600' : 'text-primary fw-600';
-                                    const priceDisplay = isEncyclopedia ? 'KES ' + (c.price || 0).toLocaleString() : 'KES ' + (c
-                                        .price || 0).toLocaleString();
 
                                     return `
                                         <tr>
@@ -1320,7 +1393,7 @@
                                                 `<div class="img-placeholder"><i class="fas ${isEncyclopedia ? 'fa-graduation-cap' : 'fa-car'}" style="color:${iconColor};"></i></div>`}
                                             </td>
                                             <td><strong>${escapeHtml(c.short_name || c.name)}</strong> ${badgeHtml}</td>
-                                            <td class="${priceClass}">${priceDisplay}</td>
+                                            <td class="${priceClass}">KES ${(c.price || 0).toLocaleString()}</td>
                                             <td>${c.duration || '—'}</td>
                                             <td>${c.lessons_count || 0}</td>
                                             <td>
@@ -1508,7 +1581,7 @@
         }
 
         // ============================================================
-        // UNITS TAB
+        // UNITS TAB — ENHANCED WITH CHAPTERS & IMAGES
         // ============================================================
         function renderUnits(container) {
             container.innerHTML = `
@@ -1520,13 +1593,23 @@
                     <div class="table-wrap">
                         <table>
                             <thead>
-                                <tr><th>ID</th><th>Image</th><th>Course</th><th>Unit #</th><th>Title</th><th>Content</th><th>Actions</th></tr>
+                                <tr><th>ID</th><th>Image</th><th>Course</th><th>Unit #</th><th>Title</th><th>Chapters</th><th>Actions</th></tr>
                             </thead>
                             <tbody>
                                 ${allUnits.length === 0 ? `<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i> No units yet</td></tr>` :
                                 allUnits.map(u => {
                                     const course = allCourses.find(c => c.id === u.course_id);
                                     const isEncyclopedia = u.course_id === ENCYCLOPEDIA_COURSE_ID;
+                                    // Parse chapters from content
+                                    let chapters = [];
+                                    try {
+                                        const parsed = JSON.parse(u.content || '[]');
+                                        if (Array.isArray(parsed)) chapters = parsed;
+                                    } catch (e) {
+                                        // If not JSON, treat as plain text
+                                        chapters = [];
+                                    }
+                                    const chapterCount = chapters.length || 0;
                                     return `
                                         <tr>
                                             <td>${u.id}</td>
@@ -1537,7 +1620,7 @@
                                             <td>${course ? escapeHtml(course.short_name || course.name) : '—'} ${isEncyclopedia ? '<span class="badge-gold">⭐</span>' : ''}</td>
                                             <td>${u.unit_number || '—'}</td>
                                             <td><strong>${escapeHtml(u.title)}</strong></td>
-                                            <td><span class="truncate" title="${escapeHtml(u.content || '')}">${escapeHtml((u.content || '').substring(0, 60))}${(u.content || '').length > 60 ? '…' : ''}</span></td>
+                                            <td>${chapterCount > 0 ? `<span class="badge-status badge-active">${chapterCount} chapters</span>` : '—'}</td>
                                             <td>
                                                 <button class="btn btn-warning btn-xs" onclick="showUnitModal(${u.id})"><i class="fas fa-edit"></i></button>
                                                 <button class="btn btn-danger btn-xs" onclick="deleteUnit(${u.id})"><i class="fas fa-trash"></i></button>
@@ -1554,16 +1637,36 @@
         }
 
         // ============================================================
-        // UNIT MODAL
+        // UNIT MODAL — ENHANCED WITH CHAPTERS & IMAGES
         // ============================================================
         function showUnitModal(unitId = null) {
             editingUnitId = unitId;
             const isEdit = !!unitId;
             const unit = isEdit ? allUnits.find(u => u.id === unitId) : null;
 
+            // Parse existing chapters
+            let chapters = [];
+            let unitContent = '';
+            if (unit) {
+                try {
+                    const parsed = JSON.parse(unit.content || '[]');
+                    if (Array.isArray(parsed)) {
+                        chapters = parsed;
+                    } else {
+                        unitContent = unit.content || '';
+                    }
+                } catch (e) {
+                    unitContent = unit.content || '';
+                }
+            }
+            unitChapters = chapters.length > 0 ? chapters : [];
+
             const courseOptions = allCourses.map(c =>
                 `<option value="${c.id}" ${unit?.course_id === c.id ? 'selected' : ''}>${escapeHtml(c.short_name || c.name)} (ID ${c.id})${c.id === ENCYCLOPEDIA_COURSE_ID ? ' ⭐' : ''}</option>`
             ).join('');
+
+            // Render chapters HTML
+            const chaptersHtml = renderChaptersList();
 
             const modal = document.createElement('div');
             modal.className = 'modal active';
@@ -1582,18 +1685,34 @@
                         <label class="required">Title</label>
                         <input type="text" id="uf_title" value="${escapeHtml(unit?.title || '')}" required />
 
-                        <label>Content (HTML / Markdown supported)</label>
-                        <textarea id="uf_content" rows="6">${escapeHtml(unit?.content || '')}</textarea>
-
-                        <label>Video URL (optional)</label>
-                        <input type="text" id="uf_video" value="${escapeHtml(unit?.video_url || '')}" placeholder="https://www.youtube.com/embed/..." />
-
-                        <label>Unit Image</label>
-                        <div class="file-input-wrapper">
-                            <input type="file" id="uf_image" accept="image/jpeg,image/png,image/webp,image/gif" />
-                            ${unit?.image_url ? `<span class="current-image-label">Current: <img src="${unit.image_url}" alt="current" /></span>` : ''}
+                        <!-- CHAPTERS SECTION -->
+                        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                                <label style="margin:0;font-weight:600;color:var(--primary);">
+                                    <i class="fas fa-list"></i> Chapters
+                                </label>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="addChapter()">
+                                    <i class="fas fa-plus"></i> Add Chapter
+                                </button>
+                            </div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">
+                                Add chapters to organize your unit content. Each chapter can have a title and description.
+                            </div>
+                            <div id="chaptersContainer">
+                                ${chaptersHtml}
+                            </div>
                         </div>
-                        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Max 5MB, JPEG/PNG/WEBP/GIF</div>
+
+                        <!-- UNIT IMAGE -->
+                        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+                            <label>Unit Image</label>
+                            <div class="file-input-wrapper">
+                                <input type="file" id="uf_image" accept="image/jpeg,image/png,image/webp,image/gif" />
+                                ${unit?.image_url ? `<span class="current-image-label">Current: <img src="${unit.image_url}" alt="current" /></span>` : ''}
+                            </div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Max 5MB, JPEG/PNG/WEBP/GIF</div>
+                            ${unit?.image_url ? `<div id="imagePreviewContainer"><img src="${unit.image_url}" style="max-height:80px;border-radius:8px;border:1px solid var(--border);margin-top:8px;" /></div>` : '<div id="imagePreviewContainer"></div>'}
+                        </div>
 
                         <div class="modal-actions">
                             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ${isEdit ? 'Update' : 'Create'}</button>
@@ -1603,23 +1722,109 @@
                 </div>
             `;
             document.getElementById('modalRoot').appendChild(modal);
+
+            // Image preview
+            const fileInput = document.getElementById('uf_image');
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                const previewContainer = document.getElementById('imagePreviewContainer');
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        previewContainer.innerHTML = `<img src="${ev.target.result}" style="max-height:80px;border-radius:8px;border:1px solid var(--border);margin-top:8px;" />`;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    previewContainer.innerHTML = '';
+                }
+            });
         }
 
+        // ============================================================
+        // RENDER CHAPTERS LIST
+        // ============================================================
+        function renderChaptersList() {
+            if (unitChapters.length === 0) {
+                return '<div style="color:var(--text-muted);font-size:0.85rem;padding:12px;text-align:center;border:1px dashed var(--border);border-radius:var(--radius-sm);">No chapters added yet. Click "Add Chapter" to get started.</div>';
+            }
+
+            return unitChapters.map((ch, index) => `
+                <div class="chapter-item">
+                    <div class="chapter-info">
+                        <strong>${escapeHtml(ch.title || 'Untitled Chapter')}</strong>
+                        <span>${escapeHtml((ch.description || '').substring(0, 100))}${(ch.description || '').length > 100 ? '…' : ''}</span>
+                    </div>
+                    <div class="chapter-actions">
+                        <button class="edit" onclick="editChapter(${index})" title="Edit Chapter"><i class="fas fa-edit"></i></button>
+                        <button class="delete" onclick="removeChapter(${index})" title="Remove Chapter"><i class="fas fa-trash"></i></button>
+                        <button class="move" onclick="moveChapter(${index}, -1)" title="Move Up"><i class="fas fa-chevron-up"></i></button>
+                        <button class="move" onclick="moveChapter(${index}, 1)" title="Move Down"><i class="fas fa-chevron-down"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================================
+        // CHAPTER MANAGEMENT FUNCTIONS
+        // ============================================================
+        function addChapter() {
+            const title = prompt('Enter chapter title:');
+            if (title === null) return;
+            const description = prompt('Enter chapter description (optional):') || '';
+            unitChapters.push({ title: title.trim(), description: description.trim() });
+            refreshChaptersUI();
+        }
+
+        function editChapter(index) {
+            const ch = unitChapters[index];
+            if (!ch) return;
+            const title = prompt('Edit chapter title:', ch.title);
+            if (title === null) return;
+            const description = prompt('Edit chapter description:', ch.description) || '';
+            unitChapters[index] = { title: title.trim(), description: description.trim() };
+            refreshChaptersUI();
+        }
+
+        function removeChapter(index) {
+            if (!confirm('Remove this chapter?')) return;
+            unitChapters.splice(index, 1);
+            refreshChaptersUI();
+        }
+
+        function moveChapter(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= unitChapters.length) return;
+            const [item] = unitChapters.splice(index, 1);
+            unitChapters.splice(newIndex, 0, item);
+            refreshChaptersUI();
+        }
+
+        function refreshChaptersUI() {
+            const container = document.getElementById('chaptersContainer');
+            if (container) {
+                container.innerHTML = renderChaptersList();
+            }
+        }
+
+        // ============================================================
+        // SAVE UNIT — ENHANCED WITH CHAPTERS & IMAGES
+        // ============================================================
         async function saveUnit(e) {
             e.preventDefault();
             const id = editingUnitId;
             const course_id = parseInt(document.getElementById('uf_course').value);
             const unit_number = parseInt(document.getElementById('uf_number').value);
             const title = document.getElementById('uf_title').value.trim();
-            const content = document.getElementById('uf_content').value.trim();
-            const video_url = document.getElementById('uf_video').value.trim();
             const fileInput = document.getElementById('uf_image');
             const imageFile = fileInput?.files?.[0] || null;
+
+            // Save chapters as JSON in content field
+            const content = JSON.stringify(unitChapters);
 
             if (!title) { showToast('Title is required', 'error'); return; }
             if (!course_id) { showToast('Please select a course', 'error'); return; }
 
-            const data = { course_id, unit_number, title, content, video_url };
+            const data = { course_id, unit_number, title, content };
 
             let imagePath = null;
             if (imageFile) {
@@ -1657,6 +1862,7 @@
 
                 showToast(id ? '✅ Unit updated!' : '✅ Unit created!');
                 closeModal('unitModal');
+                unitChapters = [];
                 await loadAllData();
                 renderTab(currentTab);
             } catch (dbError) {
@@ -1667,6 +1873,9 @@
             }
         }
 
+        // ============================================================
+        // DELETE UNIT
+        // ============================================================
         async function deleteUnit(id) {
             if (!confirm('Delete this unit?')) return;
             const unit = allUnits.find(u => u.id === id);
@@ -2138,6 +2347,14 @@
         window.renderResourcesPanel = renderResourcesPanel;
         window.ENCYCLOPEDIA_COURSE_ID = ENCYCLOPEDIA_COURSE_ID;
         window.encyclopediaData = encyclopediaData;
+        // Chapter functions
+        window.addChapter = addChapter;
+        window.editChapter = editChapter;
+        window.removeChapter = removeChapter;
+        window.moveChapter = moveChapter;
+        window.unitChapters = unitChapters;
+        window.renderChaptersList = renderChaptersList;
+        window.refreshChaptersUI = refreshChaptersUI;
     </script>
 
 </body>
