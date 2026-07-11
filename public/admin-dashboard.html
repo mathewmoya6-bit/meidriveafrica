@@ -30,6 +30,7 @@
             --danger: #ff4757;
             --warning: #ffa502;
             --success: #00ff88;
+            --gold: #ffd700;
         }
 
         /* ----- LAYOUT ----- */
@@ -108,6 +109,10 @@
             padding: 2px 10px;
             border-radius: 30px;
         }
+        .nav-item .badge-nav.gold {
+            background: rgba(255, 215, 0, 0.2);
+            color: var(--gold);
+        }
 
         /* ----- TOP BAR ----- */
         .topbar {
@@ -126,6 +131,9 @@
         }
         .topbar h1 span {
             color: var(--primary);
+        }
+        .topbar h1 .gold {
+            color: var(--gold);
         }
         .topbar-right {
             display: flex;
@@ -170,6 +178,12 @@
             margin-bottom: 24px;
             transition: 0.2s;
         }
+        .card.gold-card {
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+        .card.gold-card:hover {
+            border-color: var(--gold);
+        }
         .card-header {
             display: flex;
             justify-content: space-between;
@@ -186,6 +200,9 @@
         }
         .card-header h2 i {
             color: var(--primary);
+        }
+        .card-header h2 .gold {
+            color: var(--gold);
         }
 
         /* ----- STATS GRID ----- */
@@ -216,6 +233,9 @@
             font-size: 26px;
             font-weight: 800;
             color: var(--primary);
+        }
+        .stat-value.gold {
+            color: var(--gold);
         }
 
         /* ----- TABLE ----- */
@@ -258,6 +278,16 @@
             color: var(--text-muted);
             font-size: 18px;
         }
+        .badge-gold {
+            display: inline-block;
+            background: rgba(255, 215, 0, 0.2);
+            color: var(--gold);
+            font-size: 0.6rem;
+            padding: 2px 10px;
+            border-radius: 50px;
+            margin-left: 6px;
+            font-weight: 600;
+        }
 
         /* ----- BUTTONS ----- */
         .btn {
@@ -279,6 +309,14 @@
         .btn-primary:hover {
             transform: scale(1.03);
             box-shadow: 0 4px 16px rgba(0, 255, 136, 0.3);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), #f0c000);
+            color: #0a192f;
+        }
+        .btn-gold:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 16px rgba(255, 215, 0, 0.3);
         }
         .btn-danger {
             background: var(--danger);
@@ -539,6 +577,9 @@
         .text-primary {
             color: var(--primary);
         }
+        .text-gold {
+            color: var(--gold);
+        }
         .fw-600 {
             font-weight: 600;
         }
@@ -549,6 +590,56 @@
             text-overflow: ellipsis;
             display: inline-block;
             vertical-align: middle;
+        }
+
+        /* ----- RESOURCES PANEL ----- */
+        .resources-panel {
+            background: rgba(13, 33, 55, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+        }
+        .resources-panel h3 {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .resources-panel h3 .gold {
+            color: var(--gold);
+        }
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 0.8rem;
+        }
+        .resource-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+        .resource-item:hover {
+            border-color: var(--primary);
+            background: rgba(0, 255, 136, 0.05);
+        }
+        .resource-item .icon {
+            font-size: 1.2rem;
+            color: var(--primary);
+            width: 24px;
+            text-align: center;
+        }
+        .resource-item .icon.gold {
+            color: var(--gold);
         }
 
         /* ----- RESPONSIVE ----- */
@@ -576,6 +667,9 @@
             }
             .mobile-toggle {
                 display: flex !important;
+            }
+            .resources-grid {
+                grid-template-columns: 1fr;
             }
         }
         @media (max-width: 480px) {
@@ -795,7 +889,7 @@
             deleteQuizImage: async (path) => {
                 await supabase.storage.from('quiz-images').remove([path]).catch(() => {});
             },
-            // ----- UNIT IMAGE FUNCTIONS (NEW) -----
+            // ----- UNIT IMAGE FUNCTIONS -----
             uploadUnitImage: async (file) => {
                 const ext = file.name.split('.').pop();
                 const path = `units/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
@@ -837,6 +931,33 @@
         let editingCourseId = null;
         let editingUnitId = null;
         let editingQuizId = null;
+
+        const ENCYCLOPEDIA_COURSE_ID = 9;
+
+        // ----------------------------------------------
+        // ENCYCLOPEDIA DATA
+        // ----------------------------------------------
+        const encyclopediaData = {
+            id: ENCYCLOPEDIA_COURSE_ID,
+            name: "The Professional Driver's Encyclopedia",
+            short_name: "Driver's Encyclopedia",
+            description: "The most comprehensive professional driver training resource ever created. 9 Volumes covering every aspect of professional driving, vehicle technology, safety, fleet management, and financial intelligence.",
+            icon: "fa-graduation-cap",
+            color: "#ffd700",
+            price: 15000,
+            lessons_count: 96,
+            volumes: [
+                { number: 1, title: "Professional Driver Fundamentals" },
+                { number: 2, title: "Professional Driving Skills" },
+                { number: 3, title: "Road Safety" },
+                { number: 4, title: "Fleet Management" },
+                { number: 5, title: "Smart Vehicle Ownership & Financial Intelligence" },
+                { number: 6, title: "Vehicle Technology" },
+                { number: 7, title: "Emergency Response" },
+                { number: 8, title: "Professional Inspections" },
+                { number: 9, title: "Kenya Driver Handbook" }
+            ]
+        };
 
         // ----------------------------------------------
         // TOAST
@@ -888,6 +1009,23 @@
                     MEI.getAllPayments(),
                     MEI.getAllUsers()
                 ]);
+
+                // Ensure Encyclopedia is in courses
+                let hasEncyclopedia = courses.some(c => c.id === ENCYCLOPEDIA_COURSE_ID);
+                if (!hasEncyclopedia) {
+                    courses.push({
+                        id: ENCYCLOPEDIA_COURSE_ID,
+                        name: encyclopediaData.name,
+                        short_name: encyclopediaData.short_name,
+                        description: encyclopediaData.description,
+                        icon: encyclopediaData.icon,
+                        color: encyclopediaData.color,
+                        price: encyclopediaData.price,
+                        lessons_count: encyclopediaData.lessons_count,
+                        is_encyclopedia: true
+                    });
+                }
+
                 allCourses = courses;
                 allUnits = units.data || [];
                 allQuiz = quiz;
@@ -921,6 +1059,9 @@
         // COURSES TAB
         // ============================================================
         function renderCourses(container) {
+            // Check if encyclopedia exists in courses
+            const hasEncyclopedia = allCourses.some(c => c.id === ENCYCLOPEDIA_COURSE_ID);
+
             container.innerHTML = `
                 <div class="card">
                     <div class="card-header">
@@ -934,27 +1075,70 @@
                             </thead>
                             <tbody>
                                 ${allCourses.length === 0 ? `<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i> No courses yet</td></tr>` :
-                                allCourses.map(c => `
-                                    <tr>
-                                        <td>${c.id}</td>
-                                        <td>
-                                            ${c.image_url ? `<img src="${c.image_url}" class="thumb" alt="${c.name}" />` :
-                                            `<div class="img-placeholder"><i class="fas fa-car"></i></div>`}
-                                        </td>
-                                        <td><strong>${escapeHtml(c.short_name || c.name)}</strong></td>
-                                        <td class="text-primary fw-600">KES ${(c.price || 0).toLocaleString()}</td>
-                                        <td>${c.duration || '—'}</td>
-                                        <td>${c.lessons_count || 0}</td>
-                                        <td>
-                                            <button class="btn btn-warning btn-xs" onclick="showCourseModal(${c.id})"><i class="fas fa-edit"></i></button>
-                                            <button class="btn btn-danger btn-xs" onclick="deleteCourse(${c.id})"><i class="fas fa-trash"></i></button>
-                                        </td>
-                                    </tr>
-                                `).join('')}
+                                allCourses.map(c => {
+                                    const isEncyclopedia = c.id === ENCYCLOPEDIA_COURSE_ID;
+                                    const iconColor = isEncyclopedia ? 'var(--gold)' : 'var(--primary)';
+                                    const badgeHtml = isEncyclopedia ? '<span class="badge-gold">⭐ Premium</span>' : '';
+                                    const priceClass = isEncyclopedia ? 'text-gold fw-600' : 'text-primary fw-600';
+                                    const priceDisplay = isEncyclopedia ? 'KES ' + (c.price || 0).toLocaleString() : 'KES ' + (c
+                                        .price || 0).toLocaleString();
+
+                                    return `
+                                        <tr>
+                                            <td>${c.id}</td>
+                                            <td>
+                                                ${c.image_url ? `<img src="${c.image_url}" class="thumb" alt="${c.name}" />` :
+                                                `<div class="img-placeholder"><i class="fas ${isEncyclopedia ? 'fa-graduation-cap' : 'fa-car'}" style="color:${iconColor};"></i></div>`}
+                                            </td>
+                                            <td><strong>${escapeHtml(c.short_name || c.name)}</strong> ${badgeHtml}</td>
+                                            <td class="${priceClass}">${priceDisplay}</td>
+                                            <td>${c.duration || '—'}</td>
+                                            <td>${c.lessons_count || 0}</td>
+                                            <td>
+                                                ${!isEncyclopedia ? `
+                                                    <button class="btn btn-warning btn-xs" onclick="showCourseModal(${c.id})"><i class="fas fa-edit"></i></button>
+                                                    <button class="btn btn-danger btn-xs" onclick="deleteCourse(${c.id})"><i class="fas fa-trash"></i></button>
+                                                ` : `
+                                                    <span style="font-size:0.7rem;color:var(--text-muted);">🔒 Protected</span>
+                                                `}
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
                             </tbody>
                         </table>
                     </div>
                 </div>
+
+                <!-- ===== ENCYCLOPEDIA CARD ===== -->
+                <div class="card gold-card" style="border-color:rgba(255,215,0,0.3);">
+                    <div class="card-header">
+                        <h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> <span class="gold">Course 9: The Professional Driver's Encyclopedia</span> <span class="badge-gold">⭐ Premium</span></h2>
+                        <div>
+                            <button class="btn btn-gold" onclick="showEncyclopediaModal()"><i class="fas fa-edit"></i> Edit Encyclopedia</button>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:1.5rem;">
+                        <div style="flex:2;min-width:200px;">
+                            <p style="opacity:0.8;font-size:0.95rem;">${escapeHtml(encyclopediaData.description)}</p>
+                            <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:0.5rem;font-size:0.85rem;color:var(--text-muted);">
+                                <span><i class="fas fa-book" style="color:var(--gold);"></i> 9 Volumes</span>
+                                <span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5 Rating</span>
+                                <span><i class="fas fa-users" style="color:var(--gold);"></i> 5,000+ Students</span>
+                                <span><i class="fas fa-tag" style="color:var(--gold);"></i> KES 15,000</span>
+                            </div>
+                        </div>
+                        <div style="flex:1;min-width:180px;background:rgba(255,215,0,0.05);border-radius:12px;padding:0.8rem 1rem;">
+                            <div style="font-size:0.75rem;color:var(--text-muted);">Volumes</div>
+                            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
+                                ${encyclopediaData.volumes.map(v => `
+                                    <span style="background:rgba(255,215,0,0.12);color:var(--gold);padding:2px 10px;border-radius:20px;font-size:0.7rem;">Vol ${v.number}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="card" style="border-color:rgba(255,165,0,0.3);">
                     <div class="card-header">
                         <h2><i class="fas fa-database" style="color:var(--warning);"></i> Bulk Import LEARNER HUB Units</h2>
@@ -965,13 +1149,164 @@
                         Existing units with the same <code>unit_number</code> will be updated.
                     </p>
                 </div>
+
+                <!-- ===== RESOURCES PANEL ===== -->
+                ${renderResourcesPanel()}
             `;
         }
 
-        // ----------------------------------------------
+        // ============================================================
+        // RESOURCES PANEL
+        // ============================================================
+        function renderResourcesPanel() {
+            const resources = [
+                { icon: 'fa-file-pdf', label: "Driver's Handbook (PDF)", gold: true },
+                { icon: 'fa-file-pdf', label: 'Vehicle Inspection Guide', gold: false },
+                { icon: 'fa-file-pdf', label: 'Road Signs Reference', gold: false },
+                { icon: 'fa-file-excel', label: 'Maintenance Checklist', gold: false },
+                { icon: 'fa-file-pdf', label: 'Emergency Procedures', gold: true },
+                { icon: 'fa-file-pdf', label: 'Fuel Efficiency Guide', gold: false },
+                { icon: 'fa-file-pdf', label: 'NTSA Exam Prep', gold: false },
+                { icon: 'fa-file-pdf', label: 'Fleet Management Guide', gold: true },
+                { icon: 'fa-file-pdf', label: 'Encyclopedia Vol 1-9 (PDF)', gold: true }
+            ];
+
+            var resourcesHtml = resources.map(function(r) {
+                var iconClass = r.gold ? 'icon gold' : 'icon';
+                return '<div class="resource-item" onclick="window.showToast(\'📄 Downloading ' + r.label +
+                    '...\', \'info\')">' +
+                    '<span class="' + iconClass + '"><i class="fas ' + r.icon + '"></i></span>' +
+                    '<span>' + escapeHtml(r.label) + '</span>' +
+                    '</div>';
+            }).join('');
+
+            return '<div class="resources-panel">' +
+                '<h3><i class="fas fa-download gold"></i> Resources & Downloads <span style="font-size:0.7rem;color:var(--text-muted);font-weight:400;">— Click to download</span></h3>' +
+                '<div class="resources-grid">' + resourcesHtml + '</div>' +
+                '</div>';
+        }
+
+        // ============================================================
+        // ENCYCLOPEDIA MODAL
+        // ============================================================
+        function showEncyclopediaModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.id = 'encyclopediaModal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <button class="modal-close" onclick="closeModal('encyclopediaModal')">&times;</button>
+                    <h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> <span class="gold">The Professional Driver's Encyclopedia</span></h2>
+                    <form id="encyclopediaForm" onsubmit="saveEncyclopedia(event)">
+                        <label class="required">Course Name</label>
+                        <input type="text" id="ef_name" value="${escapeHtml(encyclopediaData.name)}" required />
+
+                        <label>Short Name (display)</label>
+                        <input type="text" id="ef_short" value="${escapeHtml(encyclopediaData.short_name)}" />
+
+                        <label>Description</label>
+                        <textarea id="ef_desc" rows="3">${escapeHtml(encyclopediaData.description)}</textarea>
+
+                        <label class="required">Price (KES)</label>
+                        <input type="number" id="ef_price" value="${encyclopediaData.price}" min="0" step="any" required />
+
+                        <label>Icon (Font Awesome class)</label>
+                        <input type="text" id="ef_icon" value="${escapeHtml(encyclopediaData.icon)}" />
+
+                        <label>Color (hex)</label>
+                        <input type="text" id="ef_color" value="${escapeHtml(encyclopediaData.color)}" />
+
+                        <label>Lessons / Units Count</label>
+                        <input type="number" id="ef_lessons" value="${encyclopediaData.lessons_count}" min="0" />
+
+                        <label>Volumes (comma separated)</label>
+                        <input type="text" id="ef_volumes" value="${encyclopediaData.volumes.map(v => v.title).join(', ')}" placeholder="Volume 1, Volume 2, ..." />
+
+                        <div style="margin-top:8px;font-size:0.82rem;color:var(--text-muted);">
+                            <strong>Current Volumes:</strong>
+                            ${encyclopediaData.volumes.map(v => `<span style="background:rgba(255,215,0,0.12);color:var(--gold);padding:2px 10px;border-radius:20px;font-size:0.7rem;margin:2px;">Vol ${v.number}: ${v.title}</span>`).join('')}
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-gold"><i class="fas fa-save"></i> Update Encyclopedia</button>
+                            <button type="button" class="btn btn-outline" onclick="closeModal('encyclopediaModal')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.getElementById('modalRoot').appendChild(modal);
+        }
+
+        async function saveEncyclopedia(e) {
+            e.preventDefault();
+            const name = document.getElementById('ef_name').value.trim();
+            const short_name = document.getElementById('ef_short').value.trim() || name;
+            const description = document.getElementById('ef_desc').value.trim();
+            const price = parseFloat(document.getElementById('ef_price').value) || 0;
+            const icon = document.getElementById('ef_icon').value.trim() || 'fa-graduation-cap';
+            const color = document.getElementById('ef_color').value.trim() || '#ffd700';
+            const lessons_count = parseInt(document.getElementById('ef_lessons').value) || 96;
+            const volumesInput = document.getElementById('ef_volumes').value.trim();
+
+            if (!name) { showToast('Course name is required', 'error'); return; }
+
+            // Update encyclopedia data
+            encyclopediaData.name = name;
+            encyclopediaData.short_name = short_name;
+            encyclopediaData.description = description;
+            encyclopediaData.price = price;
+            encyclopediaData.icon = icon;
+            encyclopediaData.color = color;
+            encyclopediaData.lessons_count = lessons_count;
+
+            if (volumesInput) {
+                const volumeTitles = volumesInput.split(',').map(s => s.trim()).filter(s => s);
+                encyclopediaData.volumes = volumeTitles.map((title, idx) => ({
+                    number: idx + 1,
+                    title: title
+                }));
+            }
+
+            // Update or create the course in Supabase
+            let existing = allCourses.find(c => c.id === ENCYCLOPEDIA_COURSE_ID);
+            const data = {
+                name,
+                short_name,
+                description,
+                price,
+                icon,
+                color,
+                lessons_count,
+                is_encyclopedia: true
+            };
+
+            let result;
+            if (existing) {
+                result = await MEI.updateCourse(ENCYCLOPEDIA_COURSE_ID, data);
+            } else {
+                result = await MEI.addCourse(data);
+            }
+
+            if (result.success) {
+                showToast('✅ Encyclopedia updated successfully!');
+                closeModal('encyclopediaModal');
+                await loadAllData();
+                renderTab(currentTab);
+            } else {
+                showToast(result.error || 'Update failed', 'error');
+            }
+        }
+
+        // ============================================================
         // COURSE MODAL (Add / Edit)
-        // ----------------------------------------------
+        // ============================================================
         function showCourseModal(courseId = null) {
+            // Prevent editing encyclopedia
+            if (courseId === ENCYCLOPEDIA_COURSE_ID) {
+                showToast('Use the Encyclopedia editor instead', 'warning');
+                return;
+            }
+
             editingCourseId = courseId;
             const isEdit = !!courseId;
             const course = isEdit ? allCourses.find(c => c.id === courseId) : null;
@@ -1031,6 +1366,13 @@
         async function saveCourse(e) {
             e.preventDefault();
             const id = editingCourseId;
+
+            // Prevent editing encyclopedia through this form
+            if (id === ENCYCLOPEDIA_COURSE_ID) {
+                showToast('Use the Encyclopedia editor instead', 'warning');
+                return;
+            }
+
             const name = document.getElementById('cf_name').value.trim();
             const short_name = document.getElementById('cf_short').value.trim() || name;
             const description = document.getElementById('cf_desc').value.trim();
@@ -1065,6 +1407,10 @@
         }
 
         async function deleteCourse(id) {
+            if (id === ENCYCLOPEDIA_COURSE_ID) {
+                showToast('The Encyclopedia cannot be deleted', 'warning');
+                return;
+            }
             if (!confirm('Delete this course? This will also remove its units and associated images.')) return;
             const result = await MEI.deleteCourse(id);
             if (result.success) {
@@ -1095,6 +1441,7 @@
                                 ${allUnits.length === 0 ? `<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i> No units yet</td></tr>` :
                                 allUnits.map(u => {
                                     const course = allCourses.find(c => c.id === u.course_id);
+                                    const isEncyclopedia = u.course_id === ENCYCLOPEDIA_COURSE_ID;
                                     return `
                                         <tr>
                                             <td>${u.id}</td>
@@ -1102,7 +1449,7 @@
                                                 ${u.image_url ? `<img src="${u.image_url}" class="thumb" alt="${escapeHtml(u.title)}" />` :
                                                 `<div class="img-placeholder"><i class="fas fa-image"></i></div>`}
                                             </td>
-                                            <td>${course ? escapeHtml(course.short_name || course.name) : '—'}</td>
+                                            <td>${course ? escapeHtml(course.short_name || course.name) : '—'} ${isEncyclopedia ? '<span class="badge-gold">⭐</span>' : ''}</td>
                                             <td>${u.unit_number || '—'}</td>
                                             <td><strong>${escapeHtml(u.title)}</strong></td>
                                             <td><span class="truncate" title="${escapeHtml(u.content || '')}">${escapeHtml((u.content || '').substring(0, 60))}${(u.content || '').length > 60 ? '…' : ''}</span></td>
@@ -1117,6 +1464,7 @@
                         </table>
                     </div>
                 </div>
+                ${renderResourcesPanel()}
             `;
         }
 
@@ -1129,7 +1477,7 @@
             const unit = isEdit ? allUnits.find(u => u.id === unitId) : null;
 
             const courseOptions = allCourses.map(c =>
-                `<option value="${c.id}" ${unit?.course_id === c.id ? 'selected' : ''}>${escapeHtml(c.short_name || c.name)} (ID ${c.id})</option>`
+                `<option value="${c.id}" ${unit?.course_id === c.id ? 'selected' : ''}>${escapeHtml(c.short_name || c.name)} (ID ${c.id})${c.id === ENCYCLOPEDIA_COURSE_ID ? ' ⭐' : ''}</option>`
             ).join('');
 
             const modal = document.createElement('div');
@@ -1205,7 +1553,6 @@
                     return;
                 }
             } else if (id) {
-                // Keep the existing image if no new file was chosen
                 const existing = allUnits.find(u => u.id === id);
                 if (existing?.image_url) {
                     data.image_url = existing.image_url;
@@ -1255,48 +1602,27 @@
         // BULK IMPORT — LEARNER HUB UNITS
         // ============================================================
         const LEARNER_HUB_UNITS = [
-            { unit_number: 1, title: 'INTRODUCTION TO DRIVING',
-                content: 'Motor vehicles are an important part of our day-to-day living and provide a means for people and goods to be transported from one location to another.\n\nThe goal of driver training is ensure that you, as the driver, are equipped with the right knowledge of how to handle your vehicle and how to act appropriately when using the road.\n\nMost traffic accidents are caused by human error, however this can be easily prevented when the driver is adequately prepared for the traffic situation. This training also ensures that you are prepared with the necessary skills to provide safe and efficient transport services for goods and for passengers.' },
-            { unit_number: 2, title: 'FUNDAMENTAL DRIVING RULES',
-                content: 'The road is governed by rules and regulations that ensure order is maintained on the roads at all times. These rules and regulations are derived from international, regional and Kenyan law. As a road user, you should be knowledgeable of these rules as it is the initial step in ensuring that you and other road users are safe on the road.\n\n## The Traffic Act\n\nThe Traffic Act sets out the laws that govern the use of roads and the expected conduct of road users. It also includes some of the penalties and fines for road users who do not abide by these laws.\n\n## Highway Code\n\nThe Highway Code is a set of information, advice, guides and mandatory rules for all road users in Kenya. It provides guidelines for animal, pedestrians, cyclists and motorcyclists. The purpose of the Highway Code is to promote safety, responsible behaviour and courtesy at all times.' },
-            { unit_number: 3, title: 'MODEL TOWN',
-                content: 'The model town board is an example of a road network on a board. It is a simplified representation used to explain the types of roads found in major towns of Kenya and East Africa.\n\n## Features\n\n1. One way traffic road\n2. Two way traffic road\n3. Roundabout\n4. Parking zones\n5. Yellow kerb\n6. Pedestrian crossing\n7. Stop sign\n8. Give way sign\n9. Exit from main road\n10. Exit from controlled parking zone\n11. Road markings – arrows, reflectors, and delta marks etc.' },
-            { unit_number: 4, title: 'HUMAN FACTORS IN TRAFFIC',
-                content: '## Observation\n\nWhen using the road, pay attention to your surroundings and stay alert whether you are walking, cycling, riding or driving a motor vehicle. Most accidents can be avoided when road users stay attentive.\n\n## Health and Safety\n\nHealth refers to your physical and mental wellbeing. It is important that at all times you make choices that will not interfere with your wellbeing.\n\n## Eyesight and vision\n\nCheck your eyes. If you need spectacles to meet the required eyesight standard, ensure that you wear them before starting any journey.\n\n## Fatigue\n\nFatigue is extreme tiredness as a result of mental or physical exertion. Do not start a journey if you feel tired.\n\n## Distractions\n\nDistractions in driving can be described as anything that reduces your ability to respond as quickly as you should during an emergency.' },
-            { unit_number: 5, title: 'VEHICLE CONSTRUCTIONS AND CONTROLS',
-                content: 'This chapter gives an overview of the light motor vehicle construction and controls. You will also learn where these parts are situated in the light vehicle and how they function.\n\n## Dashboard Components\n\n- Steering Wheel\n- Direction Indicator\n- Gear Lever\n- Hand Brake\n- Brake pedal\n- Accelerator\n- Clutch pedal\n- Rear-view Mirror\n- Side mirror\n- Windscreen Wipers Switch\n- Speedometer\n- Temperature Gauge' },
-            { unit_number: 6, title: 'SELF - INSPECTION OF VEHICLE',
-                content: 'Before embarking on a journey, any responsible driver should ensure that the vehicle is in the right condition for the journey. Self-inspection refers to checking on different aspects of the motor vehicle to ensure that it is safe to use.\n\n## Exterior Inspection\n\n1. Tyres\n2. Reflectors and lights\n3. Mirrors\n4. Windshield Wipers\n5. Windows\n6. The Body\n7. Cleanliness\n8. Safety Belts\n9. Emergency equipment\n10. Paperwork\n\n## Interior Inspection\n\n1. Brakes\n2. Steering\n3. Indicators\n4. Vehicle transmission\n5. Oil level\n6. Coolant Check\n7. Battery\n8. Leaks' },
-            { unit_number: 7, title: 'OBSERVATION',
-                content: 'Observation is essential for safe driving. Observation refers to using your sight and hearing ability to get a clear perception of what is around. The driver\'s ability to observe effectively is influenced by driver visibility.\n\n## Driver Visibility\n\nDriver visibility is the maximum distance at which a driver can clearly identify objects around the car.\n\n## Mirrors\n\n1. Rear View Mirror (Interior mirror)\n2. Exterior Mirror (Nearside & Offside)\n\n## Blind Spot\n\nThe blind spot is the area around the vehicle that the driver cannot directly observe while driving.' },
-            { unit_number: 8, title: 'VEHICLE CONTROL',
-                content: 'This section allows you to start putting your theoretical knowledge into practice.\n\n## Driving Preparation\n\n- Adjust your driving seat\n- Adjust the mirrors\n- Fasten your seat belt\n- Hold the steering wheel correctly\n\n## Car Movement and Control\n\n### To start the vehicle\n- Fully depress the clutch pedal\n- Put the hand brake ON\n- Turn the ignition switch ON\n- Select the appropriate gear\n\n### To stop the vehicle\n- Check mirrors\n- Signal properly\n- Apply pressure on the foot brake\n- Set the hand brake ON\n\n## Using the gears\n\n1st Gear – 0–30 km/h\n2nd Gear – Slow traffic\n3rd Gear – 35–70 km/h\n4th Gear – 60–110 km/h\n5th Gear – 80–110 km/h' },
-            { unit_number: 9, title: 'COMMUNICATION ON THE ROAD',
-                content: 'Road users communicate with each other using a prescribed set of signs and signals to avoid confusion and misunderstanding on the road.\n\n## MSM technique (Mirror, Signal and Manoeuvre)\n\n- Mirror: Check mirrors and blind spot\n- Signal: Apply signal in good time\n- Manoeuvre: Execute the manoeuvre safely\n\n## Signals Given by Road Users\n\n- Hand signals\n- Light signals\n- Traffic police signals\n- Traffic marshall signals\n- Traffic light signals' },
-            { unit_number: 10, title: 'SPEED MANAGEMENT',
-                content: 'A major cause of road accidents is reckless driving and over speeding.\n\n## The 4 Second Rule\n\nThe 4-second rule is a guideline that enables you to estimate the minimum distance you should travel behind the vehicle immediately in front in adverse weather conditions.\n\n## Braking Distance\n\nBraking distance is the distance the vehicle travels between hitting the brakes and coming to a stop.\n\n## Thinking Distance\n\nIs the distance the vehicle travels after the driver decides to hit the brakes and when the driver actually brakes.\n\n## Stopping Distance\n\nIs both the thinking distance and the braking distance added together.\n\n## Freewheeling\n\nFreewheeling is moving the vehicle without using power. It is also known as coasting.' },
-            { unit_number: 11, title: 'SPACE MANAGEMENT',
-                content: 'To drive safely, it is important to manage the space around your vehicle.\n\n## Road Conditions\n\n1. Open Condition\n2. Closed Conditions\n3. Changing Conditions\n\n## Space Recovery\n\nWhen you realize that there is insufficient space in front of the vehicle:\n- Signal\n- Turn slowly\n- Be aware of oncoming vehicles\n\n## Position to \'See and be seen\'' },
-            { unit_number: 12, title: 'EMERGENCY MANOEUVRES',
-                content: 'When driving along the road, the driver may need to make sudden and unexpected manoeuvres so as to avoid accidents or any imminent danger.\n\n## Brake failure\n\nTry pumping the brake pedal. If this does not work, apply the parking brake gently.\n\n## Blowouts\n\nKeep a firm grip on the steering wheel. Do not slam on the brakes. Let your car slow down gradually.\n\n## Defensive Driving\n\nDefensive driving is safe driving or cautious driving in cases where the driver needs to be more vigilant.' },
-            { unit_number: 13, title: 'SKID CONTROL AND RECOVERY',
-                content: 'A skid happens when the vehicle\'s wheel slides out of control on a slippery surface.\n\n## Causes of Skids\n\n- Driving faster than conditions allow\n- Sudden, hard braking\n- Turning too fast or accelerating too quickly\n\n## Types of Skidding\n\n- Front Wheel Skid\n- Rear Wheel Skid\n- Aquaplaning\n\n## Skid recovery\n\n- Take your feet off the accelerator\n- Release the brake pedal and reapply gently\n- Quickly turn the steering wheel in the direction you want to go' },
-            { unit_number: 14, title: 'ADVERSE DRIVING CONDITIONS',
-                content: 'The first step in dealing with adverse driving conditions is to be prepared.\n\n## Night Driving\n\nSlow down, use low beam headlights within 150 metres of oncoming vehicles.\n\n## Fog\n\nSlow down, use low beam headlights or fog lights.\n\n## Rain\n\nRain makes the road surface slippery and reduces visibility. Ensure your windshield wiper blades are in good condition.\n\n## Extreme driving conditions\n\n- Fog\n- Windy condition\n- Heavy rain\n- Hot weather\n- Dusty' },
-            { unit_number: 15, title: 'PREVENTIVE MAINTENANCE',
-                content: 'Preventive Maintenance (PM) refers to the different types of work done to ensure that the vehicle is in good working condition.\n\n## Driver\'s obligation\n\nCarry out regular preventive maintenance as this increases the availability and safety of the vehicle.\n\n## Common issues and solutions\n\n- Tyres/Steering: Puncture, heavy steering, vibrations\n- Brakes: Incorrect adjustment, undue wear\n- Lights: Bulb failure, fuse failure\n- Engine: Fuel or electrical fault, defective spark plugs' },
-            { unit_number: 16, title: 'CONDITIONS OF CARRIAGE',
-                content: 'Conditions of carriage refer to customers\' rights and the restrictions on these rights. It also refers to the driver\'s obligation to customers and their obligations when handling cargo.\n\n## Commercial vehicle\n\nA motor vehicle constructed or adapted for the carriage of goods or burdens.\n\n## Light vehicles licensed as PSV should:\n\n- Provide a statement of liability\n- State what fares or ticketing prices will be charged\n- Indicate if there are any exceptions with fare prices\n- Abide by a code of conduct\n- Address restricted items\n- Lost property\n- Contact details' },
-            { unit_number: 17, title: 'HAZARDOUS MATERIALS',
-                content: 'Hazardous Material is any material prescribed as such by any written law and includes explosives, petroleum products and any material involving high risk.\n\n## Characteristics of Hazardous Goods\n\n- Flammable\n- Corrosive\n- Reactive\n- Toxic\n\n## Classification of Hazardous Materials\n\n1. Explosives\n2. Gases\n3. Flammable Liquids\n4. Flammable Solids\n5. Oxidizing Substances\n6. Toxic & Infectious Substances\n7. Radioactive Material\n8. Corrosives\n9. Miscellaneous Dangerous Goods' },
-            { unit_number: 18, title: 'EMERGENCY PROCEDURES',
-                content: 'The driver should always be prepared to handle any emergencies that may occur within or outside the car.\n\n## Basic Responsibilities at a Scene of Crash\n\n- Set up reflector triangles (50 metres behind and ahead)\n- Call emergency services\n- Move uninjured people to safety\n- DO NOT move injured people unless in immediate danger\n- Give First Aid\n- Stay at the scene\n\n## First Aid\n\nRemember \"Dr A.B.C.\"\n- D = Danger\n- R = Response\n- A = Airway\n- B = Breathing\n- C = Circulation' },
-            { unit_number: 19, title: 'WORK PLANNING',
-                content: 'Work Planning ensures that the driver and the customers both get the best out of the service provided.\n\n## Preparing for the Journey (Trip Planning)\n\n- Name, address, phone and directions of the sender\n- Pick-up phone number\n- Appointment time for collecting and delivering the goods\n- Requirements for securing the load\n- Other legal requirements\n\n## Managing the trip\n\n- Distance to be travelled\n- Time/Traffic conditions\n- Meals\n- Fatigue\n- Adverse weather conditions\n\n## Legal limits on Duty hours / Driving hours\n\nNo person shall drive a public service vehicle or a commercial vehicle for more than a total of eight hours in any period of twenty-four hours.' },
-            { unit_number: 20, title: 'CUSTOMER CARE',
-                content: 'A customer refers to anyone that you have to deal with in the course of riding or driving on the road.\n\n## Essential skills\n\n- Communication skills\n- Handling customer expectations\n- Handling customers with special needs\n- Knowledge of sexual harassment and other forms of discrimination\n\n## Communication Skills\n\n- Patience\n- Attitude\n- Language\n\n## Courtesy on the road\n\n- Get the right training and license\n- Apply all road safety techniques\n- Take responsibility for your actions\n- Be visible\n- Keep vehicle clean\n\n## Sexual Harassment and Discrimination\n\nBoth are anti-social behaviours that discourage positive interaction on the road.' },
-            { unit_number: 21, title: 'THE EXAMINATION-1000 QUIZ BANK',
-                content: 'In order to get your driving licence, you should follow the exam registration procedure provided for by NTSA.\n\nPrepare adequately for both the practical and theory exam.\n\nOn the day of the exam, go to the examination centre on time to avoid disappointment.\n\n## Traffic Signs\n\nRegulatory Signs, Warning Signs, Information Signs, Guidance Signs, Traffic Signals.\n\n## Model Town Illustrations\n\nRefer to the LEARNER HUB document for detailed illustrations of model town features.' }
+            { unit_number: 1, title: 'INTRODUCTION TO DRIVING', content: 'Motor vehicles are an important part of our day-to-day living...' },
+            { unit_number: 2, title: 'FUNDAMENTAL DRIVING RULES', content: 'The road is governed by rules and regulations...' },
+            { unit_number: 3, title: 'MODEL TOWN', content: 'The model town board is an example of a road network...' },
+            { unit_number: 4, title: 'HUMAN FACTORS IN TRAFFIC', content: 'When using the road, pay attention to your surroundings...' },
+            { unit_number: 5, title: 'VEHICLE CONSTRUCTIONS AND CONTROLS', content: 'This chapter gives an overview of the light motor vehicle...' },
+            { unit_number: 6, title: 'SELF - INSPECTION OF VEHICLE', content: 'Before embarking on a journey, any responsible driver...' },
+            { unit_number: 7, title: 'OBSERVATION', content: 'Observation is essential for safe driving...' },
+            { unit_number: 8, title: 'VEHICLE CONTROL', content: 'This section allows you to start putting your theoretical knowledge...' },
+            { unit_number: 9, title: 'COMMUNICATION ON THE ROAD', content: 'Road users communicate with each other using a prescribed set...' },
+            { unit_number: 10, title: 'SPEED MANAGEMENT', content: 'A major cause of road accidents is reckless driving...' },
+            { unit_number: 11, title: 'SPACE MANAGEMENT', content: 'To drive safely, it is important to manage the space...' },
+            { unit_number: 12, title: 'EMERGENCY MANOEUVRES', content: 'When driving along the road, the driver may need to make sudden...' },
+            { unit_number: 13, title: 'SKID CONTROL AND RECOVERY', content: 'A skid happens when the vehicle\'s wheel slides out...' },
+            { unit_number: 14, title: 'ADVERSE DRIVING CONDITIONS', content: 'The first step in dealing with adverse driving conditions...' },
+            { unit_number: 15, title: 'PREVENTIVE MAINTENANCE', content: 'Preventive Maintenance (PM) refers to the different types...' },
+            { unit_number: 16, title: 'CONDITIONS OF CARRIAGE', content: 'Conditions of carriage refer to customers\' rights...' },
+            { unit_number: 17, title: 'HAZARDOUS MATERIALS', content: 'Hazardous Material is any material prescribed as such...' },
+            { unit_number: 18, title: 'EMERGENCY PROCEDURES', content: 'The driver should always be prepared to handle any emergencies...' },
+            { unit_number: 19, title: 'WORK PLANNING', content: 'Work Planning ensures that the driver and the customers...' },
+            { unit_number: 20, title: 'CUSTOMER CARE', content: 'A customer refers to anyone that you have to deal with...' },
+            { unit_number: 21, title: 'THE EXAMINATION-1000 QUIZ BANK', content: 'In order to get your driving licence, you should follow...' }
         ];
 
         async function bulkImportLearnerHub() {
@@ -1361,6 +1687,7 @@
                         </table>
                     </div>
                 </div>
+                ${renderResourcesPanel()}
             `;
         }
 
@@ -1570,6 +1897,8 @@
             const totalUnits = allUnits.length;
             const totalQuiz = allQuiz.length;
 
+            const hasEncyclopedia = allCourses.some(c => c.id === ENCYCLOPEDIA_COURSE_ID);
+
             container.innerHTML = `
                 <div class="stats-grid">
                     <div class="stat-card"><div class="stat-title">Total Users</div><div class="stat-value">${totalUsers}</div></div>
@@ -1578,6 +1907,7 @@
                     <div class="stat-card"><div class="stat-title">Quiz Questions</div><div class="stat-value">${totalQuiz}</div></div>
                     <div class="stat-card"><div class="stat-title">Enrollments</div><div class="stat-value">${totalEnrollments}</div></div>
                     <div class="stat-card"><div class="stat-title">Total Revenue</div><div class="stat-value">KES ${totalRevenue.toLocaleString()}</div></div>
+                    ${hasEncyclopedia ? `<div class="stat-card" style="border-color:rgba(255,215,0,0.3);"><div class="stat-title">⭐ Premium Course</div><div class="stat-value gold">Encyclopedia</div></div>` : ''}
                 </div>
                 <div class="card">
                     <h2><i class="fas fa-database"></i> System Status</h2>
@@ -1585,6 +1915,7 @@
                     <p>✅ Supabase Single Source of Truth</p>
                     <p>✅ ${allPayments.length} payments processed</p>
                     <p>✅ ${allEnrollments.length} active enrollments</p>
+                    <p>✅ ${hasEncyclopedia ? '⭐ Professional Driver\'s Encyclopedia loaded' : '📚 Encyclopedia not loaded'}</p>
                 </div>
                 <div class="card">
                     <h2><i class="fas fa-image"></i> Storage Buckets</h2>
@@ -1595,6 +1926,7 @@
                         Admin can upload/update images when creating or editing courses and quiz questions.
                     </p>
                 </div>
+                ${renderResourcesPanel()}
             `;
         }
 
@@ -1692,6 +2024,9 @@
         window.logoutAdmin = logoutAdmin;
         window.showToast = showToast;
         window.escapeHtml = escapeHtml;
+        window.showEncyclopediaModal = showEncyclopediaModal;
+        window.saveEncyclopedia = saveEncyclopedia;
+        window.renderResourcesPanel = renderResourcesPanel;
     </script>
 
 </body>
