@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=yes">
-  <title>MEI DRIVE AFRICA | Digital Learning Platform</title>
-  <meta name="description" content="Professional driver training courses and exam preparation - 1000+ NTSA-style questions">
+  <title>MEI DRIVE AFRICA | Professional Driver's Encyclopedia</title>
+  <meta name="description" content="The complete professional driver training encyclopedia - 1000+ NTSA-style questions, 9 comprehensive courses">
   <meta name="theme-color" content="#0a192f">
 
   <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGrSURBVHgB7VdLjsIwDDWNQOyKD5WwQd2wZ8EOsStnUWBYMEhQqX8lKvXpJGrlpZN2Ho6dxBOw2Ww2my/AJNurZdl/jmFd1zZ5yI+ygk+UD8d2yfL5gB8gWdd1+jAMoP0fSpIkhCFx1es5v/+yEOi67hCGIYwgiqKk67oX+AjGcRwf8CfwwjRNs5hhaZpmL8gFEo7j+C+P44CZ/6wsy08ulzAMQwjDMN+CIHhGm9frBZqm2R3H8ZeWZT0mSfJGlmUx+GEYhjeoG0IhHMcJqqpKMQxjuJPlF7Isy5FyHMffwzCMw3EcYBjG/zHGkGVZMAxD0DRtMQzDv+M4fgUhboL2lUIIMRLFccxtNpsN6SNZliVMCBGGIee2YZp1BBsFQRAy9nK5RM/nU3H7y+VyS9M0h8MhYYJhGMLv9wu2+QUi0ul0QlnTNB+M8ZcofRiGlIqi4LIsUz4ej5zf7/cTTiRJQtfrlc+Y+Q+hmWlZlhTOsvnFGIu+70PEfTweVItzHMdxFEUR3e93evr7/ULZ7/dLqZqm4XQ6hWma0vF4/DcAEdlRg+2X/IIAAAAASUVORK5CYII=">
@@ -37,6 +37,7 @@
       --danger: #ff4757;
       --warning: #ffa502;
       --success: #00ff88;
+      --gold: #ffd700;
       --radius: 18px;
       --radius-sm: 12px;
       --shadow: 0 8px 30px rgba(0,0,0,0.3);
@@ -115,6 +116,14 @@
       color: var(--primary); background: transparent; 
     }
     .btn-outline:hover { background: rgba(0,255,136,0.1); }
+    .btn-gold { 
+      background: linear-gradient(135deg, var(--gold), #f0c000); 
+      color: #0a192f; 
+    }
+    .btn-gold:hover { 
+      transform: translateY(-2px); 
+      box-shadow: 0 8px 30px rgba(255,215,0,0.3); 
+    }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,71,87,0.3); }
     .btn-sm { padding: 6px 14px; font-size: 11px; }
@@ -142,8 +151,8 @@
     }
     .hero-badge {
       display: inline-block;
-      background: rgba(0,255,136,0.15);
-      color: var(--primary);
+      background: rgba(255,215,0,0.15);
+      color: var(--gold);
       padding: 4px 16px;
       border-radius: 50px;
       font-size: 0.7rem;
@@ -157,6 +166,7 @@
       line-height: 1.15; font-weight: 800; 
     }
     .hero h1 span { color: var(--primary); }
+    .hero h1 .gold { color: var(--gold); }
     .hero p { 
       font-size: 1.1rem; opacity: 0.8; 
       max-width: 640px; margin: 0 auto 1.5rem; 
@@ -189,6 +199,14 @@
       transform: translateY(-4px); 
       box-shadow: 0 12px 40px rgba(0,255,136,0.08); 
     }
+    .card.encyclopedia {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(13,33,55,0.9), rgba(255,215,0,0.05));
+    }
+    .card.encyclopedia:hover {
+      border-color: var(--gold);
+      box-shadow: 0 12px 40px rgba(255,215,0,0.1);
+    }
     .card-icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
     .card h3 { font-size: 1.05rem; margin: 0.3rem 0; font-weight: 600; }
     .card p { font-size: 0.85rem; opacity: 0.7; margin: 0.3rem 0; }
@@ -196,12 +214,23 @@
       font-size: 1.2rem; font-weight: 800; 
       color: var(--primary); margin: 0.5rem 0; 
     }
+    .course-price.gold { color: var(--gold); }
     .card-meta {
       display: flex; gap: 1rem; flex-wrap: wrap;
       font-size: 0.75rem; color: var(--text-muted);
       margin: 0.3rem 0;
     }
     .card-meta span { display: flex; align-items: center; gap: 4px; }
+    .card-badge-gold {
+      display: inline-block;
+      background: rgba(255,215,0,0.2);
+      color: var(--gold);
+      font-size: 0.6rem;
+      padding: 2px 10px;
+      border-radius: 50px;
+      margin-left: 6px;
+      font-weight: 600;
+    }
 
     /* ============================================================
        BADGES
@@ -213,6 +242,10 @@
       font-size: 0.6rem; padding: 2px 10px; 
       border-radius: 50px; margin-left: 6px; 
       font-weight: 600;
+    }
+    .badge-gold {
+      background: rgba(255,215,0,0.2);
+      color: var(--gold);
     }
     .locked-badge { 
       background: rgba(255,71,87,0.2); 
@@ -235,6 +268,7 @@
       font-size: 0.7rem; 
       font-weight: 600;
     }
+    .category-tag.gold { background: rgba(255,215,0,0.15); color: var(--gold); }
 
     /* ============================================================
        PROGRESS BARS
@@ -254,6 +288,7 @@
       border-radius: 10px; width: 0%; 
       transition: width 0.8s ease; 
     }
+    .progress-fill.gold { background: var(--gold); }
     .progress-bar { 
       background: #1e2a3a; border-radius: 10px; 
       height: 8px; margin: 10px 0; overflow: hidden; 
@@ -276,6 +311,7 @@
       border: 1px solid rgba(255,255,255,0.05);
     }
     .stat-item h3 { font-size: 1.8rem; color: var(--primary); font-weight: 800; }
+    .stat-item h3.gold { color: var(--gold); }
     .stat-item p { font-size: 0.8rem; opacity: 0.6; margin-top: 2px; }
 
     /* ============================================================
@@ -463,6 +499,7 @@
     .info-box.warning { background: rgba(255,165,2,0.08); border-left: 3px solid var(--warning); }
     .info-box.danger { background: rgba(255,71,87,0.08); border-left: 3px solid var(--danger); }
     .info-box.success { background: rgba(0,255,136,0.08); border-left: 3px solid var(--success); }
+    .info-box.gold { background: rgba(255,215,0,0.08); border-left: 3px solid var(--gold); }
     .info-box .icon { font-size: 1.2rem; flex-shrink: 0; }
     .info-box .content { font-size: 0.9rem; }
     .info-box .content strong { color: #fff; }
@@ -505,6 +542,7 @@
     }
     .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
     .tab-btn.active { color: var(--primary); background: rgba(0,255,136,0.1); }
+    .tab-btn.active.gold { color: var(--gold); background: rgba(255,215,0,0.1); }
     .tab-content { display: none; animation: fadeIn 0.3s ease; }
     .tab-content.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
@@ -607,6 +645,12 @@
       border-color: var(--primary);
       transform: translateY(-3px);
     }
+    .recommended-card.gold-card {
+      border-color: rgba(255,215,0,0.3);
+    }
+    .recommended-card.gold-card:hover {
+      border-color: var(--gold);
+    }
     .recommended-card .card-icon { font-size: 1.5rem; }
     .recommended-card h4 { font-size: 0.9rem; margin: 0.3rem 0; }
     .recommended-card p { font-size: 0.75rem; opacity: 0.6; }
@@ -663,6 +707,39 @@
     .rating-stars .star { transition: var(--transition); }
     .rating-stars .star:hover { transform: scale(1.2); }
     .rating-stars .star.inactive { color: #3a4a6a; }
+
+    /* ============================================================
+       ENCYCLOPEDIA SPECIAL STYLES
+    ============================================================ */
+    .volume-badge {
+      display: inline-block;
+      background: rgba(255,215,0,0.15);
+      color: var(--gold);
+      padding: 2px 12px;
+      border-radius: 50px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .chapter-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin: 0.5rem 0;
+    }
+    .chapter-list .chapter-item {
+      padding: 6px 10px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 6px;
+      font-size: 0.8rem;
+      border-left: 2px solid var(--gold);
+    }
+    .chapter-list .chapter-item .sub {
+      font-size: 0.7rem;
+      opacity: 0.6;
+      display: block;
+      padding-left: 12px;
+    }
 
     /* ============================================================
        FOOTER
@@ -747,6 +824,7 @@
       .ai-floating .ai-text { font-size: 0.7rem; }
       .ai-floating .ai-icon { width: 28px; height: 28px; font-size: 11px; }
       .hero-actions .btn { flex: 1; justify-content: center; }
+      .chapter-list { grid-template-columns: 1fr; }
     }
     @media (max-width: 480px) {
       .hero h1 { font-size: 1.4rem; }
@@ -829,7 +907,7 @@
       <a href="#">Privacy</a>
       <a href="#">FAQ</a>
     </div>
-    <div>© 2026 MEI DRIVE AFRICA | Drive Safe, Arrive Alive</div>
+    <div>© 2026 MEI DRIVE AFRICA | The Professional Driver's Encyclopedia</div>
   </footer>
 </div>
 
@@ -873,8 +951,107 @@ var userProgress = {};
 var pendingCourse = null;
 var pendingCheckoutInterval = null;
 var quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
-var QUIZ_COURSE_ID = 8;
+var QUIZ_COURSE_ID = 9; // Quiz Bank is now course 9
+var ENCYCLOPEDIA_COURSE_ID = 10; // The Professional Driver's Encyclopedia
 var recentlyViewed = JSON.parse(localStorage.getItem('mei_recently_viewed') || '[]');
+
+// ================================================================
+// ENCYCLOPEDIA DATA
+// ================================================================
+var encyclopediaData = {
+  id: 10,
+  name: "The MEI DRIVE AFRICA Professional Driver's Encyclopedia",
+  short_name: "Professional Encyclopedia",
+  description: "The most comprehensive professional driver training resource ever created. 9 Volumes covering every aspect of professional driving, vehicle technology, safety, fleet management, and financial intelligence.",
+  icon: "fa-graduation-cap",
+  color: "#ffd700",
+  price: 15000,
+  lessons_count: 96,
+  volumes: [
+    {
+      number: 1,
+      title: "Professional Driver Fundamentals",
+      chapters: [
+        { name: "Driver Responsibilities", subs: ["Legal", "Moral", "Professional conduct", "Driver attitude", "Human factors", "Driver fitness", "Driver competency", "Driver licensing", "Driver records", "Professional ethics"] },
+        { name: "Understanding Vehicles", subs: ["Engine types", "Petrol engines", "Diesel engines", "Hybrid engines", "Electric motors", "Hydrogen technology", "Engine components", "Combustion cycle", "Compression ratio", "Turbochargers", "Superchargers", "ECU", "Fuel injection", "Engine diagnostics"] },
+        { name: "Lubrication System", subs: ["Oil purpose", "Oil grades", "Oil specifications", "API ratings", "ACEA ratings", "Oil viscosity", "Oil pressure", "Oil pump", "Oil filter", "Oil leaks", "Oil consumption", "Engine flushing", "Synthetic oils", "High-mileage oils", "Oil analysis"] },
+        { name: "Cooling System", subs: ["Radiator", "Water pump", "Thermostat", "Cooling fan", "Expansion tank", "Pressure cap", "Heater core", "Coolant chemistry", "Corrosion prevention", "Cavitation", "Overheating diagnostics", "Cooling system pressure testing"] },
+        { name: "Fuel System", subs: ["Fuel tank", "Fuel pump", "Fuel injectors", "Fuel pressure", "Fuel filters", "Fuel contamination", "Fuel economy", "Octane rating", "Cetane rating", "Alternative fuels"] },
+        { name: "Air Intake System", subs: ["Air filters", "Air flow sensors", "MAP sensors", "Turbo air systems", "Intercoolers", "Intake manifolds"] },
+        { name: "Exhaust System", subs: ["Exhaust manifold", "Catalytic converter", "Diesel particulate filter", "Oxygen sensors", "Mufflers", "Emissions", "Exhaust leaks"] }
+      ]
+    },
+    {
+      number: 2,
+      title: "Professional Driving Skills",
+      chapters: [
+        { name: "Defensive Driving", subs: ["Hazard perception", "Risk management", "Space management", "Following distance", "Escape routes", "Mirror routines", "Speed management", "Emergency maneuvers", "Collision avoidance", "Skid recovery", "Aquaplaning"] },
+        { name: "Advanced Driving", subs: ["Night driving", "Fog driving", "Mountain driving", "Desert driving", "Rural driving", "Urban driving", "Highway driving"] },
+        { name: "Driver Psychology", subs: ["Driver behaviour", "Human factors", "Aggression", "Road rage", "Decision making", "Risk perception", "Fatigue", "Sleep science", "Circadian rhythm", "Stress", "Alcohol", "Drug impairment", "Mobile phones", "Attention management"] }
+      ]
+    },
+    {
+      number: 3,
+      title: "Road Safety",
+      chapters: [
+        { name: "Vulnerable Users", subs: ["Pedestrian safety", "Cyclist safety", "Motorcycle safety", "School children", "School buses"] },
+        { name: "Hazardous Conditions", subs: ["Emergency vehicles", "Animals", "Wildlife", "Railway crossings", "Flood crossings", "Bridge safety", "Tunnel driving", "Construction zones"] },
+        { name: "Intersections & Roads", subs: ["Roundabouts", "Intersections", "Expressways", "Parking safety", "Backing safety", "Reversing cameras", "Blind spots"] },
+        { name: "Crash Safety", subs: ["Seatbelts", "Airbags", "Crash physics", "Crash survival"] }
+      ]
+    },
+    {
+      number: 4,
+      title: "Fleet Management",
+      chapters: [
+        { name: "Fleet Operations", subs: ["Vehicle utilization", "Fuel management", "GPS tracking", "Fleet telematics", "Fleet maintenance", "Fleet budgeting", "Fleet inspections"] },
+        { name: "Fleet Performance", subs: ["Driver scorecards", "Fuel fraud", "Fleet KPIs", "Route optimization", "Vehicle downtime", "Lifecycle management"] }
+      ]
+    },
+    {
+      number: 5,
+      title: "Smart Vehicle Ownership & Financial Intelligence",
+      chapters: [
+        { name: "Vehicle Acquisition", subs: ["Buying vs Leasing", "Insurance", "Vehicle depreciation", "Running cost", "Maintenance budgeting", "Fuel budgeting"] },
+        { name: "Financial Management", subs: ["Fleet budgeting", "Loan calculations", "Interest", "Credit score", "Resale value", "Investment decisions", "Emergency fund", "Taxes", "Business vehicle ownership", "Commercial insurance", "Cost-per-kilometre calculations", "Residual value", "Ownership lifecycle", "Total Cost of Ownership (TCO)"] }
+      ]
+    },
+    {
+      number: 6,
+      title: "Vehicle Technology",
+      chapters: [
+        { name: "Advanced Systems", subs: ["ADAS", "Radar", "Lidar", "AI", "Self-driving technology"] },
+        { name: "Electric & Hybrid", subs: ["Electric Vehicles", "Hybrid Systems", "Battery management", "Charging infrastructure", "Regenerative braking"] },
+        { name: "Connected Vehicles", subs: ["Autonomous driving levels", "Cybersecurity", "Connected vehicles", "Vehicle telematics", "OTA updates", "Vehicle software", "Digital dashboards", "Smart keys", "Biometric access", "Predictive maintenance"] }
+      ]
+    },
+    {
+      number: 7,
+      title: "Emergency Response",
+      chapters: [
+        { name: "Emergency Situations", subs: ["Vehicle fires", "Floods", "Earthquakes"] },
+        { name: "Medical Emergencies", subs: ["Heart attacks", "Stroke", "CPR", "Bleeding", "Fractures"] },
+        { name: "Vehicle Recovery", subs: ["Breakdowns", "Accident reporting", "Insurance claims", "Fire extinguishers", "Emergency kits", "Rescue procedures"] }
+      ]
+    },
+    {
+      number: 8,
+      title: "Professional Inspections",
+      chapters: [
+        { name: "Inspection Types", subs: ["Daily pre-trip inspections", "Post-trip inspections", "Weekly inspections", "Monthly inspections", "Annual inspections"] },
+        { name: "Specialized Inspections", subs: ["Commercial vehicle inspections", "School bus inspections", "Taxi inspections", "PSV inspections", "Fleet inspections"] },
+        { name: "Valuation Inspections", subs: ["Vehicle valuation inspections", "Insurance inspections", "Auction inspections", "Mechanical inspections"] }
+      ]
+    },
+    {
+      number: 9,
+      title: "Kenya Driver Handbook",
+      chapters: [
+        { name: "Regulations", subs: ["NTSA regulations", "Traffic Act (Cap. 403)", "Highway Code", "Police procedures", "PSV regulations", "Commercial transport", "Insurance requirements", "Driving licence classes", "Vehicle inspection standards", "SACCO operations", "Road signs", "Penalties and offences"] }
+      ]
+    }
+  ]
+};
 
 // ================================================================
 // HELPER FUNCTIONS
@@ -959,6 +1136,10 @@ async function fetchUserEnrollments() {
         var enrollments = await MEI.getUserEnrollments(currentUser.id);
         userEnrollments = {};
         enrollments.forEach(function(e) { userEnrollments[e.course_id] = true; });
+        // Also mark encyclopedia as enrolled if user has it
+        if (userEnrollments[ENCYCLOPEDIA_COURSE_ID]) {
+            userEnrollments[ENCYCLOPEDIA_COURSE_ID] = true;
+        }
     } catch (e) {
         console.warn('Error fetching enrollments:', e);
     }
@@ -984,6 +1165,23 @@ async function loadData() {
         var results = await Promise.all([MEI.getAllCourses(), MEI.getAllQuizQuestions()]);
         courses = results[0] || [];
         quizQuestions = results[1] || [];
+        
+        // Add Encyclopedia as a course if not already present
+        var existing = courses.find(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
+        if (!existing) {
+            courses.push({
+                id: ENCYCLOPEDIA_COURSE_ID,
+                name: encyclopediaData.name,
+                short_name: encyclopediaData.short_name,
+                description: encyclopediaData.description,
+                icon: encyclopediaData.icon,
+                color: encyclopediaData.color,
+                price: encyclopediaData.price,
+                lessons_count: encyclopediaData.lessons_count,
+                is_encyclopedia: true
+            });
+        }
+        
         currentUser = await MEI.getCurrentUser();
         if (currentUser) {
             await fetchUserEnrollments();
@@ -1094,6 +1292,8 @@ async function enrollCourse(courseId) {
     if (isEnrolled(courseId)) {
         if (courseId === QUIZ_COURSE_ID) {
             navigateTo('quiz');
+        } else if (courseId === ENCYCLOPEDIA_COURSE_ID) {
+            viewEncyclopedia();
         } else {
             showToast('You are already enrolled in this course!', 'info');
             viewCourseDetail(courseId);
@@ -1412,9 +1612,126 @@ function resetQuiz() {
 }
 
 // ================================================================
+// ENCYCLOPEDIA VIEW
+// ================================================================
+function viewEncyclopedia() {
+    addRecentlyViewed(ENCYCLOPEDIA_COURSE_ID, encyclopediaData.short_name);
+    
+    if (!isEnrolled(ENCYCLOPEDIA_COURSE_ID)) {
+        enrollCourse(ENCYCLOPEDIA_COURSE_ID);
+        return;
+    }
+    
+    renderEncyclopedia();
+}
+
+function renderEncyclopedia() {
+    var progress = userProgress[ENCYCLOPEDIA_COURSE_ID] || 0;
+    
+    var volumesHtml = encyclopediaData.volumes.map(function(vol) {
+        var chaptersHtml = vol.chapters.map(function(ch) {
+            var subsHtml = ch.subs.map(function(sub) {
+                return '<span class="sub">• ' + escapeHtml(sub) + '</span>';
+            }).join('');
+            return '<div class="chapter-item">' + escapeHtml(ch.name) + subsHtml + '</div>';
+        }).join('');
+        return '<div class="card" style="margin-bottom:1rem;border-color:rgba(255,215,0,0.2);">' +
+            '<h3 style="color:var(--gold);">Volume ' + vol.number + ': ' + escapeHtml(vol.title) + '</h3>' +
+            '<div class="chapter-list">' + chaptersHtml + '</div>' +
+        '</div>';
+    }).join('');
+    
+    document.getElementById('page-content').innerHTML =
+        '<div class="container" style="padding-top:90px;max-width:1100px;">' +
+            '<div class="card encyclopedia" style="border-color:var(--gold);">' +
+                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">' +
+                    '<h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> ' + escapeHtml(encyclopediaData.name) + ' <span class="badge badge-gold">⭐ Premium</span></h2>' +
+                    '<button class="btn btn-outline btn-sm" onclick="window.navigateTo(\'courses\')"><i class="fas fa-arrow-left"></i> Back</button>' +
+                '</div>' +
+                '<p style="margin:0.5rem 0;opacity:0.8;">' + escapeHtml(encyclopediaData.description) + '</p>' +
+                '<div class="lesson-meta">' +
+                    '<span><i class="fas fa-book"></i> ' + encyclopediaData.volumes.length + ' Volumes</span>' +
+                    '<span><i class="fas fa-book-open"></i> ' + encyclopediaData.lessons_count + ' Chapters</span>' +
+                    '<span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' +
+                    '<span><i class="fas fa-users"></i> 5,000+ students</span>' +
+                '</div>' +
+                '<div class="progress-section">' +
+                    '<div class="progress-label"><span>Encyclopedia Progress</span><span>' + progress + '%</span></div>' +
+                    '<div class="progress-bar-small"><div class="progress-fill gold" style="width:' + progress + '%;"></div></div>' +
+                '</div>' +
+                '<div class="info-box gold" style="margin:0.8rem 0;">' +
+                    '<span class="icon">📚</span>' +
+                    '<div class="content"><strong>The Complete Professional Driver\'s Encyclopedia</strong> — 9 volumes covering everything from driver fundamentals to advanced fleet management and financial intelligence.</div>' +
+                '</div>' +
+                '<div style="margin:1rem 0;">' +
+                    '<div class="tabs">' +
+                        '<button class="tab-btn active gold" data-tab="volumes" onclick="window.switchLessonTab(this, \'volumes\', true)">📚 Volumes</button>' +
+                        '<button class="tab-btn" data-tab="about" onclick="window.switchLessonTab(this, \'about\', true)">ℹ️ About</button>' +
+                        '<button class="tab-btn" data-tab="certificate" onclick="window.switchLessonTab(this, \'certificate\', true)">🏆 Certificate</button>' +
+                    '</div>' +
+                    '<div id="tab-volumes" class="tab-content active">' +
+                        volumesHtml +
+                    '</div>' +
+                    '<div id="tab-about" class="tab-content">' +
+                        '<h3>📖 About This Encyclopedia</h3>' +
+                        '<p>The MEI DRIVE AFRICA Professional Driver\'s Encyclopedia is the most comprehensive driver training resource ever created. It covers:</p>' +
+                        '<ul style="margin:0.5rem 0;padding-left:1.5rem;color:var(--text-muted);">' +
+                            '<li><strong style="color:#fff;">Volume 1:</strong> Professional Driver Fundamentals — Driver responsibilities, vehicle systems, lubrication, cooling, fuel, air intake, exhaust</li>' +
+                            '<li><strong style="color:#fff;">Volume 2:</strong> Professional Driving Skills — Defensive driving, advanced techniques, driver psychology</li>' +
+                            '<li><strong style="color:#fff;">Volume 3:</strong> Road Safety — Vulnerable users, hazardous conditions, intersections, crash safety</li>' +
+                            '<li><strong style="color:#fff;">Volume 4:</strong> Fleet Management — Operations, performance, telematics, driver scorecards</li>' +
+                            '<li><strong style="color:#fff;">Volume 5:</strong> Smart Vehicle Ownership — Buying vs leasing, insurance, depreciation, TCO, financial intelligence</li>' +
+                            '<li><strong style="color:#fff;">Volume 6:</strong> Vehicle Technology — ADAS, EVs, autonomous driving, cybersecurity, connected vehicles</li>' +
+                            '<li><strong style="color:#fff;">Volume 7:</strong> Emergency Response — Fires, floods, medical emergencies, vehicle recovery</li>' +
+                            '<li><strong style="color:#fff;">Volume 8:</strong> Professional Inspections — Daily, weekly, monthly, annual, commercial, valuation inspections</li>' +
+                            '<li><strong style="color:#fff;">Volume 9:</strong> Kenya Driver Handbook — NTSA, Traffic Act, Highway Code, PSV regulations, road signs</li>' +
+                        '</ul>' +
+                        '<div class="info-box gold">' +
+                            '<span class="icon">🎯</span>' +
+                            '<div class="content"><strong>Why this encyclopedia is unique:</strong> It goes beyond basic driving to cover every aspect of professional driving, fleet management, vehicle technology, and financial intelligence — topics rarely covered in ordinary driver training materials.</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div id="tab-certificate" class="tab-content">' +
+                        '<h3>🏆 Professional Certification</h3>' +
+                        '<div class="info-box success">' +
+                            '<span class="icon">🎓</span>' +
+                            '<div class="content"><strong>Upon completion of all 9 volumes, you will receive:</strong></div>' +
+                        '</div>' +
+                        '<ul style="margin:0.5rem 0;padding-left:1.5rem;color:var(--text-muted);">' +
+                            '<li>✅ MEI DRIVE AFRICA Professional Driver Certification</li>' +
+                            '<li>✅ Fleet Management Specialist Certificate</li>' +
+                            '<li>✅ Vehicle Technology Expert Certificate</li>' +
+                            '<li>✅ Road Safety Ambassador Badge</li>' +
+                            '<li>✅ Smart Vehicle Ownership Certificate</li>' +
+                        '</ul>' +
+                        '<button class="btn btn-gold btn-block" style="margin-top:1rem;" onclick="window.showToast(\'🎓 Certificate generation coming soon!\', \'success\')">' +
+                            '<i class="fas fa-certificate"></i> Generate Certificate' +
+                        '</button>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+        '</div>';
+    
+    // Initialize tabs
+    document.querySelectorAll('.tab-btn').forEach(function(btn) {
+        btn.classList.remove('active');
+        if (btn.dataset.tab === 'volumes') btn.classList.add('active');
+    });
+    document.querySelectorAll('.tab-content').forEach(function(tc) {
+        tc.classList.remove('active');
+        if (tc.id === 'tab-volumes') tc.classList.add('active');
+    });
+}
+
+// ================================================================
 // COURSE DETAIL VIEW
 // ================================================================
 function viewCourseDetail(courseId) {
+    if (courseId === ENCYCLOPEDIA_COURSE_ID) {
+        viewEncyclopedia();
+        return;
+    }
+    
     var course = courses.find(function(c) { return c.id === courseId; });
     if (!course) return;
 
@@ -1466,10 +1783,10 @@ function renderCourseDetail(course) {
                 '</div>' +
                 '<div style="margin:1rem 0;">' +
                     '<div class="tabs">' +
-                        '<button class="tab-btn active" data-tab="overview" onclick="window.switchLessonTab(this, \'overview\')">📖 Overview</button>' +
-                        '<button class="tab-btn" data-tab="lessons" onclick="window.switchLessonTab(this, \'lessons\')">📚 Lessons</button>' +
-                        '<button class="tab-btn" data-tab="resources" onclick="window.switchLessonTab(this, \'resources\')">📥 Resources</button>' +
-                        '<button class="tab-btn" data-tab="discussion" onclick="window.switchLessonTab(this, \'discussion\')">💬 Discussion</button>' +
+                        '<button class="tab-btn active" data-tab="overview" onclick="window.switchLessonTab(this, \'overview\', false)">📖 Overview</button>' +
+                        '<button class="tab-btn" data-tab="lessons" onclick="window.switchLessonTab(this, \'lessons\', false)">📚 Lessons</button>' +
+                        '<button class="tab-btn" data-tab="resources" onclick="window.switchLessonTab(this, \'resources\', false)">📥 Resources</button>' +
+                        '<button class="tab-btn" data-tab="discussion" onclick="window.switchLessonTab(this, \'discussion\', false)">💬 Discussion</button>' +
                     '</div>' +
                     '<div id="tab-overview" class="tab-content active">' +
                         '<h3>📖 Course Overview</h3>' +
@@ -1531,9 +1848,12 @@ function renderCourseDetail(course) {
     });
 }
 
-function switchLessonTab(btn, tabId) {
+function switchLessonTab(btn, tabId, isEncyclopedia) {
     document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
     btn.classList.add('active');
+    if (isEncyclopedia) {
+        btn.classList.add('gold');
+    }
     document.querySelectorAll('.tab-content').forEach(function(tc) { tc.classList.remove('active'); });
     var target = document.getElementById('tab-' + tabId);
     if (target) target.classList.add('active');
@@ -1567,6 +1887,7 @@ async function renderDashboard() {
     var coursesHtml = myCourses.map(function(c) {
         var progress = userProgress[c.id] || 0;
         var isQuiz = c.id === QUIZ_COURSE_ID;
+        var isEncyclopedia = c.id === ENCYCLOPEDIA_COURSE_ID;
         var quizDisplay = '';
         if (isQuiz && hasQuizAccess()) {
             quizDisplay = '<div class="quiz-stats">' +
@@ -1574,17 +1895,21 @@ async function renderDashboard() {
                 '<span><i class="fas fa-clock" style="color:var(--text-muted);"></i> ' + quizAttempted + '/' + quizQuestions.length + ' attempted</span>' +
             '</div>';
         }
-        return '<div class="card" onclick="window.viewCourseDetail(' + c.id + ')">' +
-            '<i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i>' +
-            '<h3>' + escapeHtml(c.short_name) + ' <span class="badge">Enrolled</span></h3>' +
+        var cardClass = isEncyclopedia ? 'card encyclopedia' : 'card';
+        var badgeClass = isEncyclopedia ? 'badge badge-gold' : 'badge';
+        var badgeText = isEncyclopedia ? '⭐ Premium' : 'Enrolled';
+        var iconColor = isEncyclopedia ? 'var(--gold)' : (c.color || 'var(--primary)');
+        return '<div class="' + cardClass + '" onclick="window.viewCourseDetail(' + c.id + ')">' +
+            '<i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + iconColor + '"></i>' +
+            '<h3>' + escapeHtml(c.short_name) + ' <span class="' + badgeClass + '">' + badgeText + '</span></h3>' +
             '<p>' + escapeHtml((c.description || '').substring(0, 100)) + '...</p>' +
             quizDisplay +
             '<div class="progress-section">' +
                 '<div class="progress-label"><span>' + (isQuiz ? 'Quiz Progress' : 'Course Progress') + '</span><span>' + progress + '%</span></div>' +
-                '<div class="progress-bar-small"><div class="progress-fill" style="width:' + progress + '%;"></div></div>' +
+                '<div class="progress-bar-small"><div class="progress-fill' + (isEncyclopedia ? ' gold' : '') + '" style="width:' + progress + '%;"></div></div>' +
             '</div>' +
-            '<button class="btn btn-primary btn-block" style="margin-top:0.8rem;" onclick="event.stopPropagation(); window.viewCourseDetail(' + c.id + ')">' +
-                '<i class="fas fa-arrow-right"></i> ' + (isQuiz ? 'Continue Quiz' : 'Continue Learning') +
+            '<button class="btn ' + (isEncyclopedia ? 'btn-gold' : 'btn-primary') + ' btn-block" style="margin-top:0.8rem;" onclick="event.stopPropagation(); window.viewCourseDetail(' + c.id + ')">' +
+                '<i class="fas fa-arrow-right"></i> ' + (isQuiz ? 'Continue Quiz' : (isEncyclopedia ? 'Open Encyclopedia' : 'Continue Learning')) +
             '</button>' +
         '</div>';
     }).join('');
@@ -1610,7 +1935,7 @@ async function renderDashboard() {
                     '<div class="stat-item"><h3>' + myCourses.length + '</h3><p>Enrolled Courses</p></div>' +
                     '<div class="stat-item"><h3>' + totalProgress + '%</h3><p>Overall Progress</p></div>' +
                     '<div class="stat-item"><h3>' + quizQuestions.length + '</h3><p>Quiz Questions</p></div>' +
-                    '<div class="stat-item"><h3>' + (hasQuizAccess() ? quizScore + '/' + quizQuestions.length : '🔒') + '</h3><p>Quiz Score</p></div>' +
+                    '<div class="stat-item"><h3 class="gold">' + (hasQuizAccess() ? quizScore + '/' + quizQuestions.length : '🔒') + '</h3><p>Quiz Score</p></div>' +
                 '</div>' +
                 '<h2 style="font-size:1.2rem;margin:1rem 0;"><i class="fas fa-book-open"></i> My Courses</h2>' +
                 '<div class="grid">' + coursesHtml + '</div>' +
@@ -1633,7 +1958,8 @@ function renderHome() {
         { icon: '📊', label: 'Financial' },
         { icon: '🚚', label: 'Fleet' },
         { icon: '⚡', label: 'EV Tech' },
-        { icon: '🚨', label: 'Emergency' }
+        { icon: '🚨', label: 'Emergency' },
+        { icon: '📚', label: 'Encyclopedia' }
     ];
     var categoriesHtml = categories.map(function(cat) {
         return '<div class="category-item" onclick="window.navigateTo(\'courses\')">' +
@@ -1651,8 +1977,9 @@ function renderHome() {
         }).filter(function(c) { return c; });
         if (recentCourses.length > 0) {
             recentHtml = recentCourses.map(function(c) {
+                var isEncyclopedia = c.id === ENCYCLOPEDIA_COURSE_ID;
                 return '<div class="recent-item" onclick="window.viewCourseDetail(' + c.id + ')">' +
-                    '<span class="icon">📘</span> ' + escapeHtml(c.short_name) +
+                    '<span class="icon">' + (isEncyclopedia ? '📚' : '📘') + '</span> ' + escapeHtml(c.short_name) +
                 '</div>';
             }).join('');
             recentHtml = '<h3 style="font-size:1rem;margin:1rem 0 0.5rem;"><i class="fas fa-clock"></i> Recently Viewed</h3>' +
@@ -1662,12 +1989,19 @@ function renderHome() {
 
     // Recommended Courses (Horizontal Scroll)
     var recommended = courses.slice(0, 6);
-    var recommendedHtml = recommended.map(function(c) {
-        return '<div class="recommended-card" onclick="window.viewCourseDetail(' + c.id + ')">' +
-            '<span class="card-icon">' + (c.icon ? '<i class="fas ' + c.icon + '" style="color:' + c.color + '"></i>' : '📘') + '</span>' +
-            '<h4>' + escapeHtml(c.short_name) + '</h4>' +
+    // Make sure encyclopedia is in recommended
+    var hasEncyclopedia = recommended.some(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
+    if (!hasEncyclopedia) {
+        var enc = courses.find(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
+        if (enc) recommended.unshift(enc);
+    }
+    var recommendedHtml = recommended.slice(0, 6).map(function(c) {
+        var isEncyclopedia = c.id === ENCYCLOPEDIA_COURSE_ID;
+        return '<div class="recommended-card ' + (isEncyclopedia ? 'gold-card' : '') + '" onclick="window.viewCourseDetail(' + c.id + ')">' +
+            '<span class="card-icon">' + (c.icon ? '<i class="fas ' + c.icon + '" style="color:' + (isEncyclopedia ? 'var(--gold)' : c.color) + '"></i>' : '📘') + '</span>' +
+            '<h4>' + escapeHtml(c.short_name) + (isEncyclopedia ? ' ⭐' : '') + '</h4>' +
             '<p>' + escapeHtml((c.description || '').substring(0, 60)) + '...</p>' +
-            '<div style="font-size:0.8rem;color:var(--primary);font-weight:700;margin-top:0.3rem;">' +
+            '<div style="font-size:0.8rem;color:' + (isEncyclopedia ? 'var(--gold)' : 'var(--primary)') + ';font-weight:700;margin-top:0.3rem;">' +
                 (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) +
             '</div>' +
         '</div>';
@@ -1676,6 +2010,7 @@ function renderHome() {
     // Course Cards
     var coursesHtml = courses.slice(0, 4).map(function(c) {
         var isQuiz = c.id === QUIZ_COURSE_ID;
+        var isEncyclopedia = c.id === ENCYCLOPEDIA_COURSE_ID;
         var progress = userProgress[c.id] || 0;
         var quizDisplay = '';
         if (isQuiz && hasQuizAccess()) {
@@ -1684,21 +2019,35 @@ function renderHome() {
                 '<span><i class="fas fa-clock" style="color:var(--text-muted);"></i> ' + quizAttempted + '/' + quizQuestions.length + ' attempted</span>' +
             '</div>';
         }
-        return '<div class="card" onclick="window.viewCourseDetail(' + c.id + ')">' +
-            '<i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i>' +
-            '<h3>' + escapeHtml(c.short_name) +
-                (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') +
-                (isQuiz && !isEnrolled(c.id) ? ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '') +
-            '</h3>' +
-            '<p>' + escapeHtml((c.description || '').substring(0, 120)) + '...</p>' +
-            quizDisplay +
+        var cardClass = isEncyclopedia ? 'card encyclopedia' : 'card';
+        var badgeHtml = isEncyclopedia ? 
+            '<span class="badge badge-gold">⭐ Premium</span>' : 
+            (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '');
+        var lockHtml = isQuiz && !isEnrolled(c.id) ? ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '';
+        var iconColor = isEncyclopedia ? 'var(--gold)' : c.color;
+        var priceClass = isEncyclopedia ? 'course-price gold' : 'course-price';
+        var btnClass = isEncyclopedia ? 'btn btn-gold btn-block' : 'btn btn-primary btn-block';
+        var btnText = isEncyclopedia ? 'View Encyclopedia' : (isEnrolled(c.id) ? 'Continue' : 'Enroll Now');
+        var progressFill = isEncyclopedia ? 'progress-fill gold' : 'progress-fill';
+        var progressDisplay = isEncyclopedia ? 
+            '<div class="progress-section">' +
+                '<div class="progress-label"><span>Encyclopedia Progress</span><span>' + progress + '%</span></div>' +
+                '<div class="progress-bar-small"><div class="' + progressFill + '" style="width:' + progress + '%;"></div></div>' +
+            '</div>' :
             '<div class="progress-section">' +
                 '<div class="progress-label"><span>' + (isQuiz ? 'Quiz Progress' : 'Course Progress') + '</span><span>' + (isQuiz && hasQuizAccess() ? progress + '%' : '—') + '</span></div>' +
                 '<div class="progress-bar-small"><div class="progress-fill" style="width:' + (isQuiz && hasQuizAccess() ? progress + '%' : '0%') + ';"></div></div>' +
-            '</div>' +
-            '<div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div>' +
-            '<button class="btn btn-primary btn-block" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' +
-                (isEnrolled(c.id) ? 'Continue' : 'Enroll Now') +
+            '</div>';
+        
+        return '<div class="' + cardClass + '" onclick="window.viewCourseDetail(' + c.id + ')">' +
+            '<i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + iconColor + '"></i>' +
+            '<h3>' + escapeHtml(c.short_name) + badgeHtml + lockHtml + '</h3>' +
+            '<p>' + escapeHtml((c.description || '').substring(0, 120)) + '...</p>' +
+            quizDisplay +
+            progressDisplay +
+            '<div class="' + priceClass + '">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div>' +
+            '<button class="' + btnClass + '" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' +
+                btnText +
             '</button>' +
         '</div>';
     }).join('');
@@ -1706,10 +2055,11 @@ function renderHome() {
     document.getElementById('page-content').innerHTML =
         '<div class="hero">' +
             '<div class="hero-badge"><i class="fas fa-graduation-cap"></i> Kenya\'s #1 Driver Training Platform</div>' +
-            '<h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1>' +
-            '<p>Professional driver training with ' + courses.length + ' comprehensive courses and 1000+ exam questions.</p>' +
+            '<h1>Practice Daily.<br><span>Revise Smarter.</span> <span class="gold">Pass with Confidence.</span></h1>' +
+            '<p>Professional driver training with ' + courses.length + ' comprehensive courses, the complete Professional Driver\'s Encyclopedia, and 1000+ exam questions.</p>' +
             '<div class="hero-actions">' +
                 '<button class="btn btn-primary" onclick="window.navigateTo(\'courses\')">🚀 Explore Courses</button>' +
+                '<button class="btn btn-gold" onclick="window.viewCourseDetail(' + ENCYCLOPEDIA_COURSE_ID + ')"><i class="fas fa-book"></i> View Encyclopedia</button>' +
                 '<button class="btn btn-outline" onclick="window.navigateTo(\'quiz\')"><i class="fas fa-question-circle"></i> Free Practice Quiz</button>' +
             '</div>' +
             '<p class="hero-subtitle">' + (currentUser ? '👋 Welcome back, ' + (currentUser.full_name || currentUser.email) + '!' : 'Join 50,000+ learners today') + '</p>' +
@@ -1717,6 +2067,7 @@ function renderHome() {
         '<div class="container">' +
             '<div class="stats-bar">' +
                 '<div class="stat-item"><h3>' + courses.length + '</h3><p>Professional Courses</p></div>' +
+                '<div class="stat-item"><h3 class="gold">9</h3><p>Encyclopedia Volumes</p></div>' +
                 '<div class="stat-item"><h3>' + freeCount + '</h3><p>Free Courses</p></div>' +
                 '<div class="stat-item"><h3>' + quizQuestions.length + '+</h3><p>Quiz Questions</p></div>' +
                 '<div class="stat-item"><h3>' + totalModules + '</h3><p>Training Modules</p></div>' +
@@ -1729,6 +2080,25 @@ function renderHome() {
 
             '<h2 class="section-title" style="margin-top:2rem;">⭐ Recommended <span>Courses</span></h2>' +
             '<div class="recommended-scroll">' + recommendedHtml + '</div>' +
+
+            '<h2 class="section-title" style="margin-top:2rem;">📚 The Professional Driver\'s <span class="gold">Encyclopedia</span></h2>' +
+            '<div class="card encyclopedia" style="margin-bottom:1.5rem;border-color:var(--gold);" onclick="window.viewCourseDetail(' + ENCYCLOPEDIA_COURSE_ID + ')">' +
+                '<div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">' +
+                    '<i class="fas fa-graduation-cap" style="font-size:2.5rem;color:var(--gold);"></i>' +
+                    '<div style="flex:1;">' +
+                        '<h3 style="color:var(--gold);">' + escapeHtml(encyclopediaData.name) + ' <span class="badge badge-gold">⭐ Premium</span></h3>' +
+                        '<p style="opacity:0.7;">' + escapeHtml(encyclopediaData.description.substring(0, 200)) + '...</p>' +
+                        '<div class="card-meta">' +
+                            '<span><i class="fas fa-book"></i> 9 Volumes</span>' +
+                            '<span><i class="fas fa-book-open"></i> 96+ Chapters</span>' +
+                            '<span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<button class="btn btn-gold" onclick="event.stopPropagation(); window.viewCourseDetail(' + ENCYCLOPEDIA_COURSE_ID + ')">' +
+                        (isEnrolled(ENCYCLOPEDIA_COURSE_ID) ? 'Open Encyclopedia' : 'Enroll Now') +
+                    '</button>' +
+                '</div>' +
+            '</div>' +
 
             '<h2 class="section-title" style="margin-top:2rem;">Featured <span>Courses</span></h2>' +
             '<div class="grid">' + coursesHtml + '</div>' +
@@ -1745,6 +2115,7 @@ function renderCourses() {
 
     var coursesHtml = courses.map(function(c) {
         var isQuiz = c.id === QUIZ_COURSE_ID;
+        var isEncyclopedia = c.id === ENCYCLOPEDIA_COURSE_ID;
         var progress = userProgress[c.id] || 0;
         var quizDisplay = '';
         if (isQuiz && hasQuizAccess()) {
@@ -1753,26 +2124,39 @@ function renderCourses() {
                 '<span><i class="fas fa-clock" style="color:var(--text-muted);"></i> ' + quizAttempted + '/' + quizQuestions.length + ' attempted</span>' +
             '</div>';
         }
-        return '<div class="card" onclick="window.viewCourseDetail(' + c.id + ')">' +
-            '<i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + c.color + '"></i>' +
-            '<h3>' + escapeHtml(c.short_name) +
-                (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '') +
-                (isQuiz && !isEnrolled(c.id) ? ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '') +
-            '</h3>' +
-            '<p>' + escapeHtml(c.description || '') + '</p>' +
-            '<div class="card-meta">' +
-                '<span><i class="fas fa-book"></i> ' + (c.lessons_count || 10) + ' lessons</span>' +
-                '<span><i class="fas fa-clock"></i> ~' + Math.round((c.lessons_count || 10) * 0.3) + 'h</span>' +
-                '<span><i class="fas fa-star" style="color:#ffa502;"></i> 4.6</span>' +
-            '</div>' +
-            quizDisplay +
+        var cardClass = isEncyclopedia ? 'card encyclopedia' : 'card';
+        var badgeHtml = isEncyclopedia ? 
+            '<span class="badge badge-gold">⭐ Premium</span>' : 
+            (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '');
+        var lockHtml = isQuiz && !isEnrolled(c.id) ? ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '';
+        var iconColor = isEncyclopedia ? 'var(--gold)' : c.color;
+        var priceClass = isEncyclopedia ? 'course-price gold' : 'course-price';
+        var btnClass = isEncyclopedia ? 'btn btn-gold btn-block' : 'btn btn-primary btn-block';
+        var btnText = isEncyclopedia ? 'View Encyclopedia' : (isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now');
+        var progressFill = isEncyclopedia ? 'progress-fill gold' : 'progress-fill';
+        var progressDisplay = isEncyclopedia ? 
+            '<div class="progress-section">' +
+                '<div class="progress-label"><span>Encyclopedia Progress</span><span>' + progress + '%</span></div>' +
+                '<div class="progress-bar-small"><div class="' + progressFill + '" style="width:' + progress + '%;"></div></div>' +
+            '</div>' :
             '<div class="progress-section">' +
                 '<div class="progress-label"><span>' + (isQuiz ? 'Quiz Progress' : 'Course Progress') + '</span><span>' + (isQuiz && hasQuizAccess() ? progress + '%' : '—') + '</span></div>' +
                 '<div class="progress-bar-small"><div class="progress-fill" style="width:' + (isQuiz && hasQuizAccess() ? progress + '%' : '0%') + ';"></div></div>' +
-            '</div>' +
-            '<div class="course-price">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div>' +
-            '<button class="btn btn-primary btn-block" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' +
-                (isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now') +
+            '</div>';
+        var cardMeta = isEncyclopedia ? 
+            '<div class="card-meta"><span><i class="fas fa-book"></i> 9 Volumes</span><span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span></div>' :
+            '<div class="card-meta"><span><i class="fas fa-book"></i> ' + (c.lessons_count || 10) + ' lessons</span><span><i class="fas fa-clock"></i> ~' + Math.round((c.lessons_count || 10) * 0.3) + 'h</span><span><i class="fas fa-star" style="color:#ffa502;"></i> 4.6</span></div>';
+        
+        return '<div class="' + cardClass + '" onclick="window.viewCourseDetail(' + c.id + ')">' +
+            '<i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + iconColor + '"></i>' +
+            '<h3>' + escapeHtml(c.short_name) + badgeHtml + lockHtml + '</h3>' +
+            '<p>' + escapeHtml(c.description || '') + '</p>' +
+            cardMeta +
+            quizDisplay +
+            progressDisplay +
+            '<div class="' + priceClass + '">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div>' +
+            '<button class="' + btnClass + '" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' +
+                btnText +
             '</button>' +
         '</div>';
     }).join('');
@@ -1780,7 +2164,7 @@ function renderCourses() {
     document.getElementById('page-content').innerHTML =
         '<div class="container" style="padding-top:90px;">' +
             '<h1 class="section-title">All <span>Professional Courses</span></h1>' +
-            '<p class="section-subtitle">Choose from our comprehensive collection of driver training courses</p>' +
+            '<p class="section-subtitle">Choose from our comprehensive collection of driver training courses, including the complete Professional Driver\'s Encyclopedia</p>' +
             '<div class="grid">' + coursesHtml + '</div>' +
         '</div>';
 }
@@ -1826,8 +2210,7 @@ window.addEventListener('hashchange', function() {
 // AI CHAT
 // ================================================================
 function openAIChat() {
-    showToast('🤖 Auto-V AI: How can I help you with your vehicle today?', 'info');
-    // This can be extended with a full chat UI
+    showToast('🤖 Auto-V AI: How can I help you with your vehicle or driving today?', 'info');
 }
 
 // ================================================================
@@ -1863,6 +2246,7 @@ async function init() {
 window.navigateTo = navigateTo;
 window.enrollCourse = enrollCourse;
 window.viewCourseDetail = viewCourseDetail;
+window.viewEncyclopedia = viewEncyclopedia;
 window.showAuthModal = showAuthModal;
 window.closeAuthModal = closeAuthModal;
 window.handleAuth = handleAuth;
@@ -1881,10 +2265,8 @@ window.getQuizTimeElapsed = getQuizTimeElapsed;
 window.switchLessonTab = switchLessonTab;
 window.openAIChat = openAIChat;
 window.rateLesson = rateLesson;
+window.ENCYCLOPEDIA_COURSE_ID = ENCYCLOPEDIA_COURSE_ID;
 
-// ================================================================
-// BOOT
-// ================================================================
 if (document.readyState === 'complete') {
     init();
 } else {
