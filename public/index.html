@@ -196,99 +196,156 @@
     }
     .resource-item .icon.gold { color: var(--gold); }
 
-    /* ===== ENCYCLOPEDIA STYLES ===== */
-    .volume-list {
+    /* ===== ENCYCLOPEDIA VOLUME CARDS - MATCH ADMIN DASHBOARD ===== */
+    .volume-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.5rem;
-        margin: 0.5rem 0;
-    }
-    .volume-item {
-        padding: 6px 10px;
-        background: rgba(255,255,255,0.03);
-        border-radius: 6px;
-        font-size: 0.8rem;
-        border-left: 2px solid var(--gold);
-        transition: 0.2s;
-    }
-    .volume-item:hover {
-        background: rgba(255,215,0,0.08);
-        border-left-color: var(--gold);
-    }
-    .volume-item .vol-number {
-        color: var(--gold);
-        font-weight: 600;
-    }
-    .volume-item .vol-chapters {
-        color: var(--text-muted);
-        font-size: 0.7rem;
-        margin-left: 4px;
-    }
-
-    .uploaded-volumes {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1rem;
         margin: 1rem 0;
     }
-    .uploaded-volume {
-        background: rgba(255,215,0,0.05);
-        border: 1px solid rgba(255,215,0,0.2);
-        border-radius: 12px;
-        padding: 0.8rem 1rem;
-        margin-bottom: 0.6rem;
+    .volume-card {
+        background: rgba(13,33,55,0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.2rem;
+        text-align: center;
+        transition: 0.3s;
+        cursor: pointer;
+        position: relative;
+    }
+    .volume-card:hover {
+        border-color: var(--gold);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 30px rgba(255,215,0,0.08);
+    }
+    .volume-card .vol-number {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--gold);
+        letter-spacing: 1px;
+        line-height: 1.2;
+    }
+    .volume-card .vol-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin: 0.3rem 0 0.2rem;
+        color: #fff;
+    }
+    .volume-card .vol-meta {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+    }
+    .volume-card .vol-status {
+        display: inline-block;
+        margin-top: 0.5rem;
+        padding: 2px 14px;
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    .volume-card .vol-status.uploaded {
+        background: rgba(0,255,136,0.15);
+        color: var(--primary);
+    }
+    .volume-card .vol-status.pending {
+        background: rgba(255,165,2,0.15);
+        color: #ffa502;
+    }
+    .volume-card .vol-actions {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
         gap: 0.5rem;
+        justify-content: center;
+        margin-top: 0.8rem;
+        flex-wrap: wrap;
+    }
+    .volume-card .vol-actions .btn {
+        font-size: 0.7rem;
+        padding: 4px 14px;
+    }
+
+    .volume-detail-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.92);
+        backdrop-filter: blur(12px);
+        z-index: 3000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        animation: fadeIn 0.3s ease;
+    }
+    .volume-detail-modal .modal-body {
+        background: #0d2137;
+        border: 1px solid var(--gold);
+        border-radius: 24px;
+        max-width: 700px;
+        width: 100%;
+        max-height: 85vh;
+        overflow-y: auto;
+        padding: 2rem;
+        position: relative;
+    }
+    .volume-detail-modal .modal-body h2 {
+        color: var(--gold);
+        margin-bottom: 0.5rem;
+    }
+    .volume-detail-modal .modal-body .close-btn {
+        position: absolute;
+        top: 16px;
+        right: 20px;
+        background: none;
+        border: none;
+        color: var(--text-muted);
+        font-size: 1.5rem;
+        cursor: pointer;
         transition: 0.2s;
     }
-    .uploaded-volume:hover {
-        border-color: var(--gold);
-        background: rgba(255,215,0,0.08);
+    .volume-detail-modal .modal-body .close-btn:hover {
+        color: #fff;
+        transform: rotate(90deg);
     }
-    .uploaded-volume .vol-info {
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
-        flex-wrap: wrap;
-    }
-    .uploaded-volume .vol-number {
-        background: var(--gold);
-        color: #0a192f;
-        font-weight: 700;
-        padding: 2px 10px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-    }
-    .uploaded-volume .vol-title {
-        font-weight: 600;
+    .volume-detail-modal .modal-body .content {
+        color: var(--text-muted);
         font-size: 0.95rem;
+        line-height: 1.7;
+        white-space: pre-wrap;
+        margin-top: 0.5rem;
+        max-height: 50vh;
+        overflow-y: auto;
+        padding-right: 6px;
     }
-    .uploaded-volume .vol-meta {
+    .volume-detail-modal .modal-body .content::-webkit-scrollbar {
+        width: 4px;
+    }
+    .volume-detail-modal .modal-body .content::-webkit-scrollbar-thumb {
+        background: var(--gold);
+        border-radius: 10px;
+    }
+    .volume-detail-modal .modal-body .status-badge {
+        display: inline-block;
+        padding: 2px 14px;
+        border-radius: 50px;
         font-size: 0.7rem;
-        color: var(--text-muted);
+        font-weight: 600;
+        margin-left: 8px;
     }
-    .uploaded-volume .btn-gold {
-        font-size: 0.75rem;
-        padding: 5px 14px;
+    .volume-detail-modal .modal-body .status-badge.uploaded {
+        background: rgba(0,255,136,0.15);
+        color: var(--primary);
     }
-    .no-volumes {
-        color: var(--text-muted);
-        text-align: center;
-        padding: 1.5rem;
-        font-size: 0.9rem;
-        border: 1px dashed var(--border);
-        border-radius: 12px;
+    .volume-detail-modal .modal-body .status-badge.pending {
+        background: rgba(255,165,2,0.15);
+        color: #ffa502;
     }
-    .volumes-error-banner {
-        background: rgba(255,71,87,0.1);
-        border: 1px solid rgba(255,71,87,0.4);
-        color: #ff9b9b;
-        padding: 0.8rem 1rem;
-        border-radius: 12px;
-        font-size: 0.85rem;
-        margin-bottom: 0.8rem;
+    @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
     }
-    .volumes-error-banner strong { color: #ff4757; }
 
     @media (max-width: 640px) {
       .navbar { padding: 0.5rem 0.8rem; }
@@ -316,8 +373,11 @@
       .quiz-nav-buttons .btn { flex: 1; justify-content: center; }
       #page-content { padding-top: 80px; }
       .resources-grid { grid-template-columns: 1fr; }
-      .volume-list { grid-template-columns: 1fr; }
-      .uploaded-volume { flex-direction: column; align-items: stretch; text-align: center; }
+      .volume-grid { grid-template-columns: 1fr 1fr; }
+      .volume-detail-modal .modal-body { padding: 1.2rem; }
+    }
+    @media (max-width: 400px) {
+      .volume-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -362,22 +422,17 @@
 var MEI = window.MEIDrive;
 
 // ============================================
-// SUPABASE CLIENT - FIXED: use MEI's client or create a dedicated one
+// SUPABASE CLIENT
 // ============================================
 var supabaseClient = null;
 if (MEI && MEI._supabase) {
     supabaseClient = MEI._supabase;
-    console.log('Using MEI._supabase client');
 } else if (window.supabase) {
-    // Avoid redeclaring SUPABASE_URL if already defined
     var sbUrl = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
     var sbKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
     try {
         supabaseClient = window.supabase.createClient(sbUrl, sbKey);
-        console.log('Created new supabase client');
-    } catch (e) {
-        console.warn('Failed to create supabase client:', e);
-    }
+    } catch (e) {}
 }
 
 // ============================================
@@ -398,7 +453,6 @@ var ENCYCLOPEDIA_COURSE_ID = 9;
 
 var uploadedVolumes = [];
 var volumesLoaded = false;
-var volumesLoadError = null;
 
 // ============================================
 // ENCYCLOPEDIA DATA
@@ -461,73 +515,39 @@ function hasQuizAccess() {
 
 // ============================================
 // LOAD UPLOADED VOLUMES FROM SUPABASE
-// Hardened: captures and surfaces the exact reason volumes fail to load
-// (missing client, RLS block, wrong table, etc.) instead of silently
-// showing "No volumes uploaded yet" for every kind of failure.
 // ============================================
 async function loadUploadedVolumes() {
-    volumesLoadError = null;
-
     if (!supabaseClient) {
-        volumesLoadError = 'No Supabase client available (check that supabase.js loaded before index.html\'s inline script).';
-        console.warn('loadUploadedVolumes:', volumesLoadError);
+        console.warn('⚠️ No supabase client available');
         return [];
     }
-
     try {
-        console.log('Fetching volumes for course_id =', ENCYCLOPEDIA_COURSE_ID);
-        var response = await supabaseClient
+        const { data, error } = await supabaseClient
             .from('volumes')
             .select('*')
             .eq('course_id', ENCYCLOPEDIA_COURSE_ID)
             .order('volume_number');
-
-        var data = response.data;
-        var error = response.error;
-
+        
         if (error) {
-            // Most common real-world cause here: Row Level Security on the
-            // `volumes` table has no policy allowing anon/public SELECT, so
-            // PostgREST returns a permission error even though the row
-            // count in the admin dashboard (which likely uses a different,
-            // elevated-privilege client) shows them all as uploaded.
-            volumesLoadError = error.message || 'Unknown error querying volumes table';
-            console.error('loadUploadedVolumes error:', error);
-            uploadedVolumes = [];
-            volumesLoaded = false;
+            console.error('❌ Error loading volumes:', error);
             return [];
         }
-
-        console.log('Loaded volumes:', data);
         uploadedVolumes = data || [];
         volumesLoaded = true;
-
-        if (uploadedVolumes.length === 0) {
-            console.warn('Query succeeded but returned 0 rows for course_id =', ENCYCLOPEDIA_COURSE_ID, '- check that volumes.course_id actually equals 9 for uploaded rows.');
-        }
-
-        var volCount = document.getElementById('volumeCount');
-        if (volCount) volCount.textContent = uploadedVolumes.length;
         return uploadedVolumes;
-
     } catch (e) {
-        volumesLoadError = e.message || 'Unexpected exception loading volumes';
-        console.error('loadUploadedVolumes exception:', e);
-        uploadedVolumes = [];
-        volumesLoaded = false;
+        console.error('❌ Exception loading volumes:', e);
         return [];
     }
 }
 
 // ============================================
-// QUIZ SESSION TRACKING (localStorage)
+// QUIZ SESSION TRACKING
 // ============================================
 function getQuizSession() {
     var saved = localStorage.getItem('mei_quiz_session');
     if (saved) {
-        try {
-            return JSON.parse(saved);
-        } catch (e) {}
+        try { return JSON.parse(saved); } catch (e) {}
     }
     return { startTime: null, totalQuestions: 0, correctAnswers: 0, attemptedQuestions: 0 };
 }
@@ -537,13 +557,11 @@ function saveQuizSession(data) {
 }
 
 function getQuizScore() {
-    var session = getQuizSession();
-    return session.correctAnswers || 0;
+    return getQuizSession().correctAnswers || 0;
 }
 
 function getQuizAttempted() {
-    var session = getQuizSession();
-    return session.attemptedQuestions || 0;
+    return getQuizSession().attemptedQuestions || 0;
 }
 
 function getQuizTimeElapsed() {
@@ -594,7 +612,6 @@ async function loadData() {
         courses = results[0] || [];
         quizQuestions = results[1] || [];
         
-        // Add Encyclopedia as course 9 if not already present
         var existing = courses.find(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
         if (!existing) {
             courses.push({
@@ -1046,14 +1063,13 @@ function viewCourse(courseId) {
 }
 
 // ============================================
-// ENCYCLOPEDIA VIEW - loads volumes properly
+// ENCYCLOPEDIA VIEW - VOLUME CARDS MATCHING ADMIN DASHBOARD
 // ============================================
 function viewEncyclopedia() {
     if (!isEnrolled(ENCYCLOPEDIA_COURSE_ID)) {
         enrollCourse(ENCYCLOPEDIA_COURSE_ID);
         return;
     }
-    // Always reload volumes before rendering
     loadUploadedVolumes().then(function() {
         renderEncyclopedia();
     }).catch(function(err) {
@@ -1065,57 +1081,37 @@ function viewEncyclopedia() {
 function renderEncyclopedia() {
     var progress = userProgress[ENCYCLOPEDIA_COURSE_ID] || 0;
     
-    // Static volume list (all 9)
-    var volumesHtml = encyclopediaData.volumes.map(function(vol) {
-        var chapterText = vol.chapters + ' chapters';
-        return '<div class="volume-item">' +
-            '<span class="vol-number">Volume ' + vol.number + ':</span> ' + 
-            escapeHtml(vol.title) + 
-            ' <span class="vol-chapters">(' + chapterText + ')</span>' +
+    // Build volume cards - matching admin dashboard style
+    var volumeCardsHtml = encyclopediaData.volumes.map(function(vol) {
+        // Check if this volume has been uploaded
+        var uploaded = uploadedVolumes.find(function(v) { return v.volume_number === vol.number; });
+        var status = uploaded ? 'uploaded' : 'pending';
+        var statusText = uploaded ? '✅ Uploaded' : '⏳ Pending';
+        var content = uploaded ? escapeHtml(uploaded.content || 'No content available') : '';
+        var fileUrl = uploaded ? uploaded.file_url : null;
+        
+        return '<div class="volume-card" onclick="window.openVolumeDetail(' + vol.number + ')">' +
+            '<div class="vol-number">' + String(vol.number).padStart(2, '0') + '</div>' +
+            '<div class="vol-title">' + escapeHtml(vol.title) + '</div>' +
+            '<div class="vol-meta">' + vol.chapters + ' chapters</div>' +
+            '<span class="vol-status ' + status + '">' + statusText + '</span>' +
+            '<div class="vol-actions">' +
+                '<button class="btn btn-gold btn-sm" onclick="event.stopPropagation(); window.openVolumeDetail(' + vol.number + ')">' +
+                    '<i class="fas fa-book-open"></i> View' +
+                '</button>' +
+            '</div>' +
         '</div>';
     }).join('');
-    
-    // Uploaded volumes HTML — now distinguishes "failed to load" from
-    // "genuinely no volumes yet", so a real problem doesn't look like an
-    // empty state.
-    var uploadedVolumesHtml = '';
-    console.log('Rendering encyclopedia. uploadedVolumes:', uploadedVolumes, 'volumesLoaded:', volumesLoaded, 'volumesLoadError:', volumesLoadError);
-
-    var errorBannerHtml = '';
-    if (volumesLoadError) {
-        errorBannerHtml = '<div class="volumes-error-banner">' +
-            '<strong>Could not load volumes:</strong> ' + escapeHtml(volumesLoadError) +
-            '<br>If the admin dashboard shows these as uploaded, this is very likely a Row Level Security ' +
-            'policy on the <code>volumes</code> table blocking public/anon reads — ' +
-            'check that a public SELECT policy exists on that table.' +
-        '</div>';
-    }
-
-    if (uploadedVolumes && uploadedVolumes.length > 0) {
-        uploadedVolumesHtml = uploadedVolumes.map(function(v) {
-            var fileExt = v.file_url ? v.file_url.split('.').pop().toUpperCase() : 'PDF';
-            return '<div class="uploaded-volume">' +
-                '<div class="vol-info">' +
-                    '<span class="vol-number">Vol ' + v.volume_number + '</span>' +
-                    '<span class="vol-title">' + escapeHtml(v.title) + '</span>' +
-                    '<span class="vol-meta"><i class="fas fa-file"></i> ' + fileExt + ' \u00b7 ' + new Date(v.uploaded_at).toLocaleDateString() + '</span>' +
-                '</div>' +
-                '<a href="' + v.file_url + '" target="_blank" class="btn btn-gold btn-sm">' +
-                    '<i class="fas fa-download"></i> Download' +
-                '</a>' +
-            '</div>';
-        }).join('');
-    } else if (!volumesLoadError) {
-        uploadedVolumesHtml = '<div class="no-volumes">📚 No volumes have been uploaded yet. Check back soon!</div>';
-    }
     
     document.getElementById('page-content').innerHTML =
         '<div class="container" style="padding-top:90px;max-width:1000px;">' +
             '<div class="card gold-card" style="border-color:var(--gold);">' +
                 '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">' +
                     '<h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> ' + escapeHtml(encyclopediaData.name) + ' <span class="badge badge-gold">⭐ Premium</span></h2>' +
-                    '<button class="btn btn-outline btn-sm" onclick="window.refreshVolumes()"><i class="fas fa-sync-alt"></i> Refresh</button>' +
-                    '<button class="btn btn-outline btn-sm" onclick="window.navigateTo(\'courses\')"><i class="fas fa-arrow-left"></i> Back</button>' +
+                    '<div>' +
+                        '<button class="btn btn-outline btn-sm" onclick="window.refreshVolumes()"><i class="fas fa-sync-alt"></i> Refresh</button>' +
+                        '<button class="btn btn-outline btn-sm" onclick="window.navigateTo(\'courses\')"><i class="fas fa-arrow-left"></i> Back</button>' +
+                    '</div>' +
                 '</div>' +
                 '<p style="margin:0.5rem 0;opacity:0.8;">' + escapeHtml(encyclopediaData.description) + '</p>' +
                 '<div class="lesson-meta" style="display:flex;gap:1rem;flex-wrap:wrap;font-size:0.8rem;color:var(--text-muted);">' +
@@ -1130,20 +1126,13 @@ function renderEncyclopedia() {
                 '</div>' +
                 '<div class="info-box" style="background:rgba(255,215,0,0.08);border-left:3px solid var(--gold);padding:0.8rem 1rem;border-radius:8px;margin:0.5rem 0;">' +
                     '<span style="font-size:1.2rem;">📚</span>' +
-                    '<span style="font-size:0.9rem;margin-left:0.5rem;"><strong style="color:var(--gold);">The Complete Professional Driver\'s Encyclopedia</strong> — 9 volumes covering everything from driver fundamentals to advanced fleet management.</span>' +
+                    '<span style="font-size:0.9rem;margin-left:0.5rem;"><strong style="color:var(--gold);">The Complete Professional Driver\'s Encyclopedia</strong> — Click any volume to view its content.</span>' +
                 '</div>' +
                 
-                // Uploaded Volumes Section
-                '<div style="margin:1rem 0;">' +
-                    '<h3 style="color:var(--gold);">📥 Downloadable Volumes</h3>' +
-                    errorBannerHtml +
-                    '<div class="uploaded-volumes">' + uploadedVolumesHtml + '</div>' +
-                '</div>' +
-                
-                // All Volumes list
+                // Volume Cards Grid - matching admin dashboard
                 '<div style="margin:1rem 0;">' +
                     '<h3 style="color:var(--gold);">📚 All Volumes</h3>' +
-                    '<div class="volume-list">' + volumesHtml + '</div>' +
+                    '<div class="volume-grid">' + volumeCardsHtml + '</div>' +
                 '</div>' +
                 
                 '<button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="window.showToast(\'🎓 Certificate generation coming soon!\', \'success\')">' +
@@ -1151,6 +1140,75 @@ function renderEncyclopedia() {
                 '</button>' +
             '</div>' +
         '</div>';
+}
+
+// ============================================
+// OPEN VOLUME DETAIL MODAL
+// ============================================
+function openVolumeDetail(volumeNumber) {
+    var vol = encyclopediaData.volumes.find(function(v) { return v.number === volumeNumber; });
+    if (!vol) {
+        showToast('Volume not found', 'error');
+        return;
+    }
+    
+    // Find uploaded content
+    var uploaded = uploadedVolumes.find(function(v) { return v.volume_number === volumeNumber; });
+    var status = uploaded ? 'uploaded' : 'pending';
+    var statusText = uploaded ? '✅ Uploaded' : '⏳ Pending';
+    var content = uploaded ? (uploaded.content || 'No content uploaded yet.') : 'This volume has not been uploaded yet.';
+    var fileUrl = uploaded ? uploaded.file_url : null;
+    
+    // Build modal
+    var modal = document.createElement('div');
+    modal.className = 'volume-detail-modal';
+    modal.id = 'volumeDetailModal';
+    modal.innerHTML = 
+        '<div class="modal-body">' +
+            '<button class="close-btn" onclick="window.closeVolumeDetail()">&times;</button>' +
+            '<h2>Volume ' + vol.number + ': ' + escapeHtml(vol.title) + 
+                ' <span class="status-badge ' + status + '">' + statusText + '</span>' +
+            '</h2>' +
+            '<p style="color:var(--text-muted);font-size:0.85rem;">' + vol.chapters + ' chapters</p>' +
+            '<div class="content">' + escapeHtml(content) + '</div>' +
+            '<div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">' +
+                '<button class="btn btn-outline btn-sm" onclick="window.closeVolumeDetail()">Close</button>' +
+                (fileUrl ? '<a href="' + fileUrl + '" target="_blank" class="btn btn-gold btn-sm"><i class="fas fa-external-link-alt"></i> Open File</a>' : '') +
+            '</div>' +
+        '</div>';
+    
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+}
+
+function closeVolumeDetail() {
+    var modal = document.getElementById('volumeDetailModal');
+    if (modal) {
+        modal.remove();
+        document.body.style.overflow = '';
+    }
+}
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeVolumeDetail();
+    }
+});
+
+// ============================================
+// REFRESH VOLUMES
+// ============================================
+function refreshVolumes() {
+    showToast('🔄 Refreshing volumes...', 'info');
+    loadUploadedVolumes().then(function() {
+        if (currentPage === 'encyclopedia' || currentPage === 'encyclopedia') {
+            renderEncyclopedia();
+        } else {
+            viewEncyclopedia();
+        }
+        showToast('✅ Volumes refreshed', 'success');
+    });
 }
 
 // ============================================
@@ -1180,26 +1238,6 @@ function renderResourcesPanel() {
         '<h3><i class="fas fa-download" style="color:var(--gold);"></i> Resources & Downloads</h3>' +
         '<div class="resources-grid">' + resourcesHtml + '</div>' +
     '</div>';
-}
-
-// ============================================
-// REFRESH VOLUMES (manual)
-// ============================================
-function refreshVolumes() {
-    showToast('🔄 Refreshing volumes...', 'info');
-    loadUploadedVolumes().then(function() {
-        if (currentPage === 'encyclopedia') {
-            renderEncyclopedia();
-        } else {
-            // If we're not on the encyclopedia page, navigate there
-            viewEncyclopedia();
-        }
-        if (volumesLoadError) {
-            showToast('❌ ' + volumesLoadError, 'error');
-        } else {
-            showToast('✅ Volumes refreshed', 'success');
-        }
-    });
 }
 
 // ============================================
@@ -1428,7 +1466,6 @@ async function renderPage(page) {
     else if (page === 'quiz') { renderQuiz(); }
     else if (page === 'dashboard') await renderDashboard();
     else if (page === 'encyclopedia') {
-        // Ensure volumes are loaded before rendering
         await loadUploadedVolumes();
         renderEncyclopedia();
     }
@@ -1473,10 +1510,7 @@ async function init() {
         return;
     }
     await loadData();
-    // Pre-load volumes for encyclopedia
-    console.log('Loading volumes on init...');
     await loadUploadedVolumes();
-    console.log('Volumes loaded:', uploadedVolumes.length, 'error:', volumesLoadError);
     renderPage(location.hash.slice(1) || 'home');
 }
 
@@ -1502,6 +1536,8 @@ window.getQuizAttempted = getQuizAttempted;
 window.getQuizTimeElapsed = getQuizTimeElapsed;
 window.ENCYCLOPEDIA_COURSE_ID = ENCYCLOPEDIA_COURSE_ID;
 window.refreshVolumes = refreshVolumes;
+window.openVolumeDetail = openVolumeDetail;
+window.closeVolumeDetail = closeVolumeDetail;
 
 if (document.readyState === 'complete') {
     init();
