@@ -212,12 +212,20 @@
         border-radius: 6px;
         font-size: 0.8rem;
         border-left: 2px solid var(--gold);
+        transition: 0.2s;
     }
-    .volume-item .sub {
+    .volume-item:hover {
+        background: rgba(255,215,0,0.08);
+        border-left-color: var(--gold);
+    }
+    .volume-item .vol-number {
+        color: var(--gold);
+        font-weight: 600;
+    }
+    .volume-item .vol-chapters {
+        color: var(--text-muted);
         font-size: 0.7rem;
-        opacity: 0.6;
-        display: block;
-        padding-left: 12px;
+        margin-left: 4px;
     }
 
     /* ===== UPLOADED VOLUMES STYLES ===== */
@@ -348,28 +356,21 @@
 var MEI = window.MEIDrive;
 
 // ============================================
-// SUPABASE CLIENT FOR VOLUMES - FIXED: No redeclaration
+// SUPABASE CLIENT FOR VOLUMES - NO REDECLARATION
 // ============================================
-// Use the existing supabase client from the global scope if available
-// The variables SUPABASE_URL and SUPABASE_ANON_KEY are already declared in supabase.js
-// We'll use a different name to avoid conflicts
-
 var supabaseClient = null;
 
-// Try to get the client from the global supabase object
-if (typeof window.supabase !== 'undefined') {
-    // Check if MEI already has a supabase client we can reuse
-    if (MEI && MEI._supabase) {
-        supabaseClient = MEI._supabase;
-    } else {
-        // Create a new client using the existing variables or fallback values
-        var sbUrl = typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-        var sbKey = typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
-        try {
-            supabaseClient = window.supabase.createClient(sbUrl, sbKey);
-        } catch (e) {
-            console.warn('Failed to create supabase client:', e);
-        }
+if (MEI && MEI._supabase) {
+    supabaseClient = MEI._supabase;
+    console.log('✅ Using MEI supabase client');
+} else if (window.supabase) {
+    var sbUrl = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
+    var sbKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+    try {
+        supabaseClient = window.supabase.createClient(sbUrl, sbKey);
+        console.log('✅ Created new supabase client');
+    } catch (e) {
+        console.warn('⚠️ Failed to create supabase client:', e);
     }
 }
 
@@ -386,11 +387,9 @@ var pendingCourse = null;
 var pendingCheckoutInterval = null;
 var quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
 
-// Quiz session tracking (persisted in localStorage)
 var QUIZ_COURSE_ID = 8;
 var ENCYCLOPEDIA_COURSE_ID = 9;
 
-// Uploaded volumes cache
 var uploadedVolumes = [];
 var volumesLoaded = false;
 
@@ -407,15 +406,15 @@ var encyclopediaData = {
   price: 15000,
   lessons_count: 96,
   volumes: [
-    { number: 1, title: "Professional Driver Fundamentals", chapters: ["Driver Responsibilities", "Understanding Vehicles", "Lubrication System", "Cooling System", "Fuel System", "Air Intake System", "Exhaust System"] },
-    { number: 2, title: "Professional Driving Skills", chapters: ["Defensive Driving", "Advanced Driving", "Driver Psychology"] },
-    { number: 3, title: "Road Safety", chapters: ["Vulnerable Users", "Hazardous Conditions", "Intersections & Roads", "Crash Safety"] },
-    { number: 4, title: "Fleet Management", chapters: ["Fleet Operations", "Fleet Performance"] },
-    { number: 5, title: "Smart Vehicle Ownership & Financial Intelligence", chapters: ["Vehicle Acquisition", "Financial Management"] },
-    { number: 6, title: "Vehicle Technology", chapters: ["Advanced Systems", "Electric & Hybrid", "Connected Vehicles"] },
-    { number: 7, title: "Emergency Response", chapters: ["Emergency Situations", "Medical Emergencies", "Vehicle Recovery"] },
-    { number: 8, title: "Professional Inspections", chapters: ["Inspection Types", "Specialized Inspections", "Valuation Inspections"] },
-    { number: 9, title: "Kenya Driver Handbook", chapters: ["Regulations"] }
+    { number: 1, title: "Professional Driver Fundamentals", chapters: 10 },
+    { number: 2, title: "Professional Driving Skills", chapters: 10 },
+    { number: 3, title: "Road Safety", chapters: 10 },
+    { number: 4, title: "Fleet Management", chapters: 10 },
+    { number: 5, title: "Smart Vehicle Ownership & Financial Intelligence", chapters: 10 },
+    { number: 6, title: "Vehicle Technology", chapters: 10 },
+    { number: 7, title: "Emergency Response", chapters: 10 },
+    { number: 8, title: "Professional Inspections", chapters: 10 },
+    { number: 9, title: "Kenya Driver Handbook", chapters: 10 }
   ]
 };
 
@@ -458,12 +457,11 @@ function hasQuizAccess() {
 // ============================================
 async function loadUploadedVolumes() {
     if (!supabaseClient) {
-        console.warn('Supabase client not available');
+        console.warn('⚠️ No supabase client available');
         return [];
     }
     try {
         console.log('🔍 Fetching volumes for course ID:', ENCYCLOPEDIA_COURSE_ID);
-        
         const { data, error } = await supabaseClient
             .from('volumes')
             .select('*')
@@ -474,7 +472,6 @@ async function loadUploadedVolumes() {
             console.error('❌ Error loading volumes:', error);
             return [];
         }
-        
         console.log('✅ Loaded volumes:', data);
         uploadedVolumes = data || [];
         volumesLoaded = true;
@@ -560,7 +557,6 @@ async function loadData() {
         courses = results[0] || [];
         quizQuestions = results[1] || [];
         
-        // Add Encyclopedia as course 9 if not already present
         var existing = courses.find(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
         if (!existing) {
             courses.push({
@@ -1012,19 +1008,17 @@ function viewCourse(courseId) {
 }
 
 // ============================================
-// ENCYCLOPEDIA VIEW - WITH UPLOADED VOLUMES
+// ENCYCLOPEDIA VIEW - FIXED: Clean volume list with chapter counts
 // ============================================
 function viewEncyclopedia() {
     if (!isEnrolled(ENCYCLOPEDIA_COURSE_ID)) {
         enrollCourse(ENCYCLOPEDIA_COURSE_ID);
         return;
     }
-    // Load volumes first, then render
     loadUploadedVolumes().then(function() {
         renderEncyclopedia();
     }).catch(function(err) {
         console.error('Error loading volumes:', err);
-        // Still render, but with no volumes
         renderEncyclopedia();
     });
 }
@@ -1032,11 +1026,14 @@ function viewEncyclopedia() {
 function renderEncyclopedia() {
     var progress = userProgress[ENCYCLOPEDIA_COURSE_ID] || 0;
     
+    // ===== FIXED: Clean volume list with chapter counts (matches admin dashboard) =====
     var volumesHtml = encyclopediaData.volumes.map(function(vol) {
-        var chaptersHtml = vol.chapters.map(function(ch) {
-            return '<span class="sub">• ' + escapeHtml(ch) + '</span>';
-        }).join('');
-        return '<div class="volume-item">Volume ' + vol.number + ': ' + escapeHtml(vol.title) + chaptersHtml + '</div>';
+        var chapterText = vol.chapters + ' chapters';
+        return '<div class="volume-item">' +
+            '<span class="vol-number">Volume ' + vol.number + ':</span> ' + 
+            escapeHtml(vol.title) + 
+            ' <span class="vol-chapters">(' + chapterText + ')</span>' +
+        '</div>';
     }).join('');
     
     // Build uploaded volumes HTML
@@ -1090,10 +1087,12 @@ function renderEncyclopedia() {
                     '<div class="uploaded-volumes">' + uploadedVolumesHtml + '</div>' +
                 '</div>' +
                 
+                // ===== FIXED: Clean volume list (matches admin dashboard) =====
                 '<div style="margin:1rem 0;">' +
-                    '<h3 style="color:var(--gold);">📚 Volume List</h3>' +
+                    '<h3 style="color:var(--gold);">📚 All Volumes</h3>' +
                     '<div class="volume-list">' + volumesHtml + '</div>' +
                 '</div>' +
+                
                 '<button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="window.showToast(\'🎓 Certificate generation coming soon!\', \'success\')">' +
                     '<i class="fas fa-certificate"></i> Generate Certificate' +
                 '</button>' +
@@ -1245,7 +1244,6 @@ function renderHome() {
         '</div>';
     }).join('');
     
-    // Encyclopedia featured card
     var enc = courses.find(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
     var encCard = '';
     if (enc) {
@@ -1397,7 +1395,6 @@ async function init() {
         return;
     }
     await loadData();
-    // Pre-load volumes for encyclopedia
     console.log('🔄 Loading volumes on init...');
     await loadUploadedVolumes();
     console.log('📚 Volumes loaded:', uploadedVolumes.length);
@@ -1426,7 +1423,6 @@ window.getQuizAttempted = getQuizAttempted;
 window.getQuizTimeElapsed = getQuizTimeElapsed;
 window.ENCYCLOPEDIA_COURSE_ID = ENCYCLOPEDIA_COURSE_ID;
 
-// Wait for DOM and MEIDrive to be ready
 if (document.readyState === 'complete') {
     init();
 } else {
