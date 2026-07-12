@@ -348,13 +348,30 @@
 var MEI = window.MEIDrive;
 
 // ============================================
-// SUPABASE CLIENT FOR VOLUMES - PROPERLY INITIALIZED
+// SUPABASE CLIENT FOR VOLUMES - FIXED: No redeclaration
 // ============================================
-const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+// Use the existing supabase client from the global scope if available
+// The variables SUPABASE_URL and SUPABASE_ANON_KEY are already declared in supabase.js
+// We'll use a different name to avoid conflicts
 
-// Create a dedicated Supabase client for volumes
-var supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+var supabaseClient = null;
+
+// Try to get the client from the global supabase object
+if (typeof window.supabase !== 'undefined') {
+    // Check if MEI already has a supabase client we can reuse
+    if (MEI && MEI._supabase) {
+        supabaseClient = MEI._supabase;
+    } else {
+        // Create a new client using the existing variables or fallback values
+        var sbUrl = typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
+        var sbKey = typeof SUPABASE_ANON_KEY !== 'undefined' ? SUPABASE_ANON_KEY : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+        try {
+            supabaseClient = window.supabase.createClient(sbUrl, sbKey);
+        } catch (e) {
+            console.warn('Failed to create supabase client:', e);
+        }
+    }
+}
 
 // ============================================
 // GLOBAL STATE
@@ -455,7 +472,6 @@ async function loadUploadedVolumes() {
         
         if (error) {
             console.error('❌ Error loading volumes:', error);
-            showToast('Error loading volumes: ' + error.message, 'error');
             return [];
         }
         
@@ -465,7 +481,6 @@ async function loadUploadedVolumes() {
         return uploadedVolumes;
     } catch (e) {
         console.error('❌ Exception loading volumes:', e);
-        showToast('Error loading volumes: ' + e.message, 'error');
         return [];
     }
 }
