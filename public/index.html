@@ -3,273 +3,121 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MEI DRIVE AFRICA | Professional Driver Training</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>MEI DRIVE AFRICA | Encyclopedia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
   <style>
-    /* ===== RESET & BASE ===== */
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #0a192f;
-      color: #fff;
-      line-height: 1.6;
-      min-height: 100vh;
-    }
-    :root {
-      --primary: #00ff88;
-      --gold: #ffd700;
-      --border: rgba(0,255,136,0.25);
-      --text-muted: #a0b3d9;
-    }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-    .navbar {
-      background: rgba(10,25,47,0.95);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 1rem 0;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .nav-container {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-    }
-    .logo {
-      font-size: 1.2rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: #fff;
-      text-decoration: none;
-    }
-    .logo span { color: var(--primary); }
-    .logo-icon {
-      width: 34px;
-      height: 34px;
-      background: linear-gradient(135deg, var(--primary), #00cc66);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      color: #0a192f;
-    }
-    .btn {
-      padding: 8px 18px;
-      border-radius: 50px;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      transition: 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: #0a192f;
-    }
-    .btn-primary:hover { transform: scale(1.03); box-shadow: 0 4px 16px rgba(0,255,136,0.3); }
-    .btn-gold {
-      background: var(--gold);
-      color: #0a192f;
-    }
-    .btn-gold:hover { transform: scale(1.03); box-shadow: 0 4px 16px rgba(255,215,0,0.3); }
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-    }
-    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
-    .card {
-      background: rgba(13,33,55,0.8);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 1.5rem;
-      margin: 1.5rem 0;
-    }
-    .gold-card {
-      border-color: rgba(255,215,0,0.3);
-    }
-    .gold-card:hover { border-color: var(--gold); }
-    .badge-gold {
-      background: rgba(255,215,0,0.2);
-      color: var(--gold);
-      padding: 2px 10px;
-      border-radius: 50px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      margin-left: 6px;
-    }
-    .volume-list {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.6rem;
-      margin-top: 0.5rem;
-    }
-    .volume-item {
-      padding: 8px 12px;
-      background: rgba(255,255,255,0.03);
-      border-radius: 6px;
-      border-left: 2px solid var(--gold);
-      font-size: 0.9rem;
-    }
-    .volume-item .vol-number { color: var(--gold); font-weight: 600; }
-    .volume-item .vol-chapters { color: var(--text-muted); font-size: 0.75rem; margin-left: 4px; }
-    .uploaded-volume {
-      background: rgba(255,215,0,0.06);
-      border: 1px solid rgba(255,215,0,0.2);
-      border-radius: 12px;
-      padding: 0.8rem 1rem;
-      margin-bottom: 0.6rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .uploaded-volume .vol-info {
-      display: flex;
-      align-items: center;
-      gap: 0.8rem;
-      flex-wrap: wrap;
-    }
-    .uploaded-volume .vol-number {
-      background: var(--gold);
-      color: #0a192f;
-      font-weight: 700;
-      padding: 2px 10px;
-      border-radius: 20px;
-      font-size: 0.7rem;
-    }
-    .uploaded-volume .vol-title { font-weight: 600; }
-    .uploaded-volume .vol-meta { font-size: 0.7rem; color: var(--text-muted); }
-    .no-volumes {
-      text-align: center;
-      padding: 2rem;
-      color: var(--text-muted);
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-    }
-    .lesson-meta {
-      display: flex;
-      gap: 1.5rem;
-      flex-wrap: wrap;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-    .lesson-meta span { display: flex; align-items: center; gap: 4px; }
-    .progress-section {
-      margin: 0.8rem 0;
-    }
-    .progress-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-    .progress-bar-small {
-      background: #1e2a3a;
-      border-radius: 10px;
-      height: 6px;
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    .progress-fill {
-      background: var(--gold);
-      height: 6px;
-      width: 0%;
-      transition: width 0.6s ease;
-    }
-    .info-box {
-      background: rgba(255,215,0,0.08);
-      border-left: 3px solid var(--gold);
-      padding: 0.8rem 1rem;
-      border-radius: 8px;
-      margin: 0.5rem 0;
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .info-box .icon { font-size: 1.2rem; }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #0d2137;
-      border-left: 4px solid var(--primary);
-      padding: 12px 20px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-      z-index: 999;
-      animation: slideIn 0.3s ease;
-    }
-    @keyframes slideIn {
-      from { transform: translateX(100%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-    .hidden { display: none; }
-    @media (max-width: 640px) {
-      .volume-list { grid-template-columns: 1fr; }
-      .uploaded-volume { flex-direction: column; align-items: stretch; text-align: center; }
-      .nav-container { flex-direction: column; align-items: stretch; }
-    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#0a192f; color:#fff; line-height:1.6; }
+    :root { --primary:#00ff88; --gold:#ffd700; --border:rgba(0,255,136,0.25); --text-muted:#a0b3d9; }
+    .container { max-width:1200px; margin:0 auto; padding:0 20px; }
+    .navbar { background:rgba(10,25,47,0.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); padding:1rem 0; position:sticky; top:0; z-index:100; }
+    .nav-container { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+    .logo { font-size:1.2rem; font-weight:800; display:flex; align-items:center; gap:8px; color:#fff; text-decoration:none; }
+    .logo span { color:var(--primary); }
+    .logo-icon { width:34px; height:34px; background:linear-gradient(135deg,var(--primary),#00cc66); border-radius:10px; display:flex; align-items:center; justify-content:center; font-weight:900; color:#0a192f; }
+    .btn { padding:8px 18px; border-radius:50px; font-weight:600; border:none; cursor:pointer; transition:0.2s; display:inline-flex; align-items:center; gap:6px; }
+    .btn-primary { background:var(--primary); color:#0a192f; }
+    .btn-primary:hover { transform:scale(1.03); box-shadow:0 4px 16px rgba(0,255,136,0.3); }
+    .btn-gold { background:var(--gold); color:#0a192f; }
+    .btn-gold:hover { transform:scale(1.03); box-shadow:0 4px 16px rgba(255,215,0,0.3); }
+    .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text-muted); }
+    .btn-outline:hover { border-color:var(--primary); color:var(--primary); }
+    .card { background:rgba(13,33,55,0.8); backdrop-filter:blur(10px); border:1px solid var(--border); border-radius:18px; padding:1.5rem; margin:1.5rem 0; }
+    .gold-card { border-color:rgba(255,215,0,0.3); }
+    .gold-card:hover { border-color:var(--gold); }
+    .badge-gold { background:rgba(255,215,0,0.2); color:var(--gold); padding:2px 10px; border-radius:50px; font-size:0.7rem; font-weight:600; margin-left:6px; }
+    .volume-list { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.5rem; }
+    .volume-item { padding:8px 12px; background:rgba(255,255,255,0.03); border-radius:6px; border-left:2px solid var(--gold); font-size:0.9rem; }
+    .volume-item .vol-number { color:var(--gold); font-weight:600; }
+    .volume-item .vol-chapters { color:var(--text-muted); font-size:0.75rem; margin-left:4px; }
+    .uploaded-volume { background:rgba(255,215,0,0.06); border:1px solid rgba(255,215,0,0.2); border-radius:12px; padding:0.8rem 1rem; margin-bottom:0.6rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; }
+    .uploaded-volume .vol-info { display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap; }
+    .uploaded-volume .vol-number { background:var(--gold); color:#0a192f; font-weight:700; padding:2px 10px; border-radius:20px; font-size:0.7rem; }
+    .uploaded-volume .vol-title { font-weight:600; }
+    .uploaded-volume .vol-meta { font-size:0.7rem; color:var(--text-muted); }
+    .no-volumes { text-align:center; padding:2rem; color:var(--text-muted); border:1px dashed var(--border); border-radius:12px; }
+    .lesson-meta { display:flex; gap:1.5rem; flex-wrap:wrap; font-size:0.85rem; color:var(--text-muted); }
+    .lesson-meta span { display:flex; align-items:center; gap:4px; }
+    .progress-section { margin:0.8rem 0; }
+    .progress-label { display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted); }
+    .progress-bar-small { background:#1e2a3a; border-radius:10px; height:6px; overflow:hidden; margin-top:4px; }
+    .progress-fill { background:var(--gold); height:6px; width:0%; transition:width 0.6s ease; }
+    .info-box { background:rgba(255,215,0,0.08); border-left:3px solid var(--gold); padding:0.8rem 1rem; border-radius:8px; margin:0.5rem 0; display:flex; align-items:flex-start; gap:8px; }
+    .info-box .icon { font-size:1.2rem; }
+    .toast { position:fixed; bottom:20px; right:20px; background:#0d2137; border-left:4px solid var(--primary); padding:12px 20px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.4); z-index:999; animation:slideIn 0.3s ease; }
+    @keyframes slideIn { from { transform:translateX(100%); opacity:0; } to { transform:translateX(0); opacity:1; } }
+    .error-box { background:rgba(255,71,87,0.1); border-left:3px solid #ff4757; padding:1rem; border-radius:8px; margin:0.5rem 0; color:#ff6b81; }
+    @media (max-width:640px) { .volume-list { grid-template-columns:1fr; } .uploaded-volume { flex-direction:column; align-items:stretch; text-align:center; } }
   </style>
 </head>
 <body>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a class="logo" href="#">
+        <span class="logo-icon">M</span>
+        MEI DRIVE <span>AFRICA</span>
+      </a>
+      <div>
+        <button class="btn btn-outline" onclick="loadVolumes()"><i class="fas fa-sync-alt"></i> Refresh Volumes</button>
+      </div>
+    </div>
+  </nav>
 
-<!-- ===== NAVBAR ===== -->
-<nav class="navbar">
-  <div class="container nav-container">
-    <a class="logo" href="#">
-      <span class="logo-icon">M</span>
-      MEI DRIVE <span>AFRICA</span>
-    </a>
-    <div>
-      <button class="btn btn-outline" onclick="window.location.href='#'">Home</button>
-      <button class="btn btn-outline" onclick="window.location.href='#'">Courses</button>
-      <button class="btn btn-outline" onclick="window.location.href='#'">Quiz</button>
-      <button class="btn btn-primary" onclick="loadVolumes()"><i class="fas fa-sync-alt"></i> Refresh Volumes</button>
+  <div class="container" id="mainContent" style="padding-top:20px;">
+    <div class="card gold-card">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+        <h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> The Professional Driver's Encyclopedia <span class="badge-gold">⭐ Premium</span></h2>
+      </div>
+      <p style="margin:0.5rem 0; opacity:0.8;">The most comprehensive professional driver training resource ever created. 9 Volumes covering every aspect of professional driving, vehicle technology, safety, fleet management, and financial intelligence.</p>
+      <div id="volumeStats" class="lesson-meta">
+        <span><i class="fas fa-book"></i> 9 Volumes</span>
+        <span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>
+        <span><i class="fas fa-users"></i> 5,000+ students</span>
+        <span><i class="fas fa-upload" style="color:var(--gold);"></i> <span id="uploadCount">0</span> volumes uploaded</span>
+      </div>
+      <div class="progress-section">
+        <div class="progress-label"><span>Encyclopedia Progress</span><span>0%</span></div>
+        <div class="progress-bar-small"><div class="progress-fill" style="width:0%;"></div></div>
+      </div>
+      <div class="info-box">
+        <span class="icon">📚</span>
+        <span><strong style="color:var(--gold);">The Complete Professional Driver's Encyclopedia</strong> — 9 volumes covering everything from driver fundamentals to advanced fleet management.</span>
+      </div>
+
+      <!-- DOWNLOADABLE VOLUMES -->
+      <div style="margin:1rem 0;">
+        <h3 style="color:var(--gold);">📥 Downloadable Volumes</h3>
+        <div id="uploadedVolumesContainer"><div class="no-volumes">📚 Loading volumes...</div></div>
+      </div>
+
+      <!-- ALL VOLUMES LIST -->
+      <div style="margin:1rem 0;">
+        <h3 style="color:var(--gold);">📚 All Volumes</h3>
+        <div class="volume-list" id="allVolumesList"></div>
+      </div>
+
+      <button class="btn btn-gold" style="width:100%; justify-content:center;" onclick="showToast('🎓 Certificate generation coming soon!','success')">
+        <i class="fas fa-certificate"></i> Generate Certificate
+      </button>
     </div>
   </div>
-</nav>
 
-<!-- ===== MAIN CONTENT ===== -->
-<div class="container" id="mainContent" style="padding-top: 20px;">
-  <!-- Encyclopedia Card will be rendered here by JavaScript -->
-</div>
+  <div id="toastContainer"></div>
 
-<div id="toastContainer"></div>
+  <script>
+    // ================================================================
+    // 1. SUPABASE CLIENT
+    // ================================================================
+    const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-<script>
-  // ================================================================
-  // 1. SUPABASE CLIENT – NO REDECLARATION ISSUES
-  // ================================================================
-  const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
-  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-  // ================================================================
-  // 2. ENCYCLOPEDIA DATA
-  // ================================================================
-  const encyclopediaData = {
-    id: 9,
-    name: "The Professional Driver's Encyclopedia",
-    short_name: "Driver's Encyclopedia",
-    description: "The most comprehensive professional driver training resource ever created. 9 Volumes covering every aspect of professional driving, vehicle technology, safety, fleet management, and financial intelligence.",
-    icon: "fa-graduation-cap",
-    color: "#ffd700",
-    price: 15000,
-    lessons_count: 96,
-    volumes: [
+    // ================================================================
+    // 2. ENCYCLOPEDIA VOLUMES (static)
+    // ================================================================
+    const allVolumes = [
       { number: 1, title: "Professional Driver Fundamentals", chapters: 10 },
       { number: 2, title: "Professional Driving Skills", chapters: 10 },
       { number: 3, title: "Road Safety", chapters: 10 },
@@ -279,161 +127,115 @@
       { number: 7, title: "Emergency Response", chapters: 10 },
       { number: 8, title: "Professional Inspections", chapters: 10 },
       { number: 9, title: "Kenya Driver Handbook", chapters: 10 }
-    ]
-  };
+    ];
 
-  let uploadedVolumes = [];
+    // ================================================================
+    // 3. TOAST
+    // ================================================================
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      toast.innerHTML = (icons[type] || 'ℹ️') + ' ' + msg;
+      container.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5000);
+    }
 
-  // ================================================================
-  // 3. TOAST NOTIFICATION
-  // ================================================================
-  function showToast(msg, type = 'info') {
-    const container = document.getElementById('toastContainer');
-    const toast = document.createElement('div');
-    toast.className = 'toast';
-    const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
-    toast.innerHTML = (icons[type] || 'ℹ️') + ' ' + msg;
-    container.appendChild(toast);
-    setTimeout(() => { if (toast.parentNode) toast.remove(); }, 5000);
-  }
+    // ================================================================
+    // 4. FETCH VOLUMES
+    // ================================================================
+    async function loadVolumes() {
+      const container = document.getElementById('uploadedVolumesContainer');
+      container.innerHTML = '<div class="no-volumes">⏳ Loading...</div>';
+      showToast('🔄 Refreshing volumes...', 'info');
 
-  // ================================================================
-  // 4. FETCH VOLUMES FROM SUPABASE
-  // ================================================================
-  async function loadVolumes() {
-    showToast('🔄 Loading volumes...', 'info');
-    try {
-      const { data, error } = await supabase
-        .from('volumes')
-        .select('*')
-        .eq('course_id', 9)
-        .order('volume_number');
+      try {
+        const { data, error } = await supabase
+          .from('volumes')
+          .select('*')
+          .eq('course_id', 9)
+          .order('volume_number');
 
-      if (error) {
-        console.error('❌ Supabase error:', error);
-        showToast('❌ Failed to load volumes: ' + error.message, 'error');
-        uploadedVolumes = [];
-      } else {
+        if (error) {
+          console.error('❌ Supabase error:', error);
+          container.innerHTML = `<div class="error-box">❌ Error: ${error.message}. Check console for details.</div>`;
+          showToast('❌ Failed to load volumes', 'error');
+          document.getElementById('uploadCount').textContent = '0';
+          return;
+        }
+
         console.log('✅ Volumes fetched:', data);
-        uploadedVolumes = data || [];
-        showToast(`✅ ${uploadedVolumes.length} volumes loaded`, 'success');
-      }
-      renderEncyclopedia();
-    } catch (e) {
-      console.error('❌ Exception:', e);
-      showToast('❌ Error loading volumes', 'error');
-      uploadedVolumes = [];
-      renderEncyclopedia();
-    }
-  }
+        const uploaded = data || [];
+        document.getElementById('uploadCount').textContent = uploaded.length;
 
-  // ================================================================
-  // 5. RENDER ENCYCLOPEDIA VIEW
-  // ================================================================
-  function renderEncyclopedia() {
-    const container = document.getElementById('mainContent');
+        if (uploaded.length === 0) {
+          container.innerHTML = `<div class="no-volumes">📚 No volumes have been uploaded yet. Check back soon!</div>`;
+          showToast('ℹ️ No volumes found', 'info');
+          return;
+        }
 
-    // All volumes list (static from encyclopediaData)
-    const volumesHtml = encyclopediaData.volumes.map(v =>
-      `<div class="volume-item">
-        <span class="vol-number">Volume ${v.number}:</span> ${v.title}
-        <span class="vol-chapters">(${v.chapters} chapters)</span>
-      </div>`
-    ).join('');
-
-    // Uploaded volumes HTML
-    let uploadedHtml = '';
-    if (uploadedVolumes && uploadedVolumes.length > 0) {
-      uploadedHtml = uploadedVolumes.map(v => {
-        const fileExt = v.file_url ? v.file_url.split('.').pop().toUpperCase() : 'PDF';
-        const date = v.uploaded_at ? new Date(v.uploaded_at).toLocaleDateString() : '';
-        return `
-          <div class="uploaded-volume">
-            <div class="vol-info">
-              <span class="vol-number">Vol ${v.volume_number}</span>
-              <span class="vol-title">${escapeHtml(v.title)}</span>
-              <span class="vol-meta"><i class="fas fa-file"></i> ${fileExt} · ${date}</span>
+        // Build HTML for each uploaded volume
+        const html = uploaded.map(v => {
+          const fileExt = v.file_url ? v.file_url.split('.').pop().toUpperCase() : 'PDF';
+          const date = v.uploaded_at ? new Date(v.uploaded_at).toLocaleDateString() : '';
+          return `
+            <div class="uploaded-volume">
+              <div class="vol-info">
+                <span class="vol-number">Vol ${v.volume_number}</span>
+                <span class="vol-title">${escapeHtml(v.title)}</span>
+                <span class="vol-meta"><i class="fas fa-file"></i> ${fileExt} · ${date}</span>
+              </div>
+              <a href="${v.file_url}" target="_blank" class="btn btn-gold" style="font-size:0.8rem; padding:5px 14px;">
+                <i class="fas fa-download"></i> Download
+              </a>
             </div>
-            <a href="${v.file_url}" target="_blank" class="btn btn-gold btn-sm">
-              <i class="fas fa-download"></i> Download
-            </a>
-          </div>
-        `;
-      }).join('');
-    } else {
-      uploadedHtml = `<div class="no-volumes">📚 No volumes have been uploaded yet. Check back soon!</div>`;
+          `;
+        }).join('');
+
+        container.innerHTML = html;
+        showToast(`✅ ${uploaded.length} volumes loaded`, 'success');
+
+      } catch (e) {
+        console.error('❌ Exception:', e);
+        container.innerHTML = `<div class="error-box">⚠️ Unexpected error: ${e.message}</div>`;
+        showToast('❌ Error loading volumes', 'error');
+      }
     }
 
-    container.innerHTML = `
-      <div class="card gold-card">
-        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
-          <h2>
-            <i class="fas fa-graduation-cap" style="color:var(--gold);"></i>
-            ${escapeHtml(encyclopediaData.name)}
-            <span class="badge-gold">⭐ Premium</span>
-          </h2>
-          <button class="btn btn-outline btn-sm" onclick="loadVolumes()">
-            <i class="fas fa-sync-alt"></i> Refresh
-          </button>
-        </div>
-        <p style="margin:0.5rem 0; opacity:0.8;">${escapeHtml(encyclopediaData.description)}</p>
-        <div class="lesson-meta">
-          <span><i class="fas fa-book"></i> 9 Volumes</span>
-          <span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>
-          <span><i class="fas fa-users"></i> 5,000+ students</span>
-          <span><i class="fas fa-upload" style="color:var(--gold);"></i> ${uploadedVolumes.length} volumes uploaded</span>
-        </div>
-        <div class="progress-section">
-          <div class="progress-label"><span>Encyclopedia Progress</span><span>0%</span></div>
-          <div class="progress-bar-small"><div class="progress-fill" style="width:0%;"></div></div>
-        </div>
-        <div class="info-box">
-          <span class="icon">📚</span>
-          <span><strong style="color:var(--gold);">The Complete Professional Driver's Encyclopedia</strong> — 9 volumes covering everything from driver fundamentals to advanced fleet management.</span>
-        </div>
+    // ================================================================
+    // 5. RENDER STATIC VOLUME LIST
+    // ================================================================
+    function renderAllVolumes() {
+      const list = document.getElementById('allVolumesList');
+      list.innerHTML = allVolumes.map(v =>
+        `<div class="volume-item">
+          <span class="vol-number">Volume ${v.number}:</span> ${v.title}
+          <span class="vol-chapters">(${v.chapters} chapters)</span>
+        </div>`
+      ).join('');
+    }
 
-        <!-- Uploaded Volumes Section -->
-        <div style="margin:1rem 0;">
-          <h3 style="color:var(--gold);">📥 Downloadable Volumes</h3>
-          ${uploadedHtml}
-        </div>
+    // ================================================================
+    // 6. UTILITY
+    // ================================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return String(str).replace(/[&<>"']/g, m => map[m]);
+    }
 
-        <!-- All Volumes List -->
-        <div style="margin:1rem 0;">
-          <h3 style="color:var(--gold);">📚 All Volumes</h3>
-          <div class="volume-list">${volumesHtml}</div>
-        </div>
+    // ================================================================
+    // 7. INIT
+    // ================================================================
+    document.addEventListener('DOMContentLoaded', function() {
+      renderAllVolumes();
+      loadVolumes(); // fetch from DB
+    });
 
-        <button class="btn btn-gold" style="width:100%; justify-content:center;" onclick="showToast('🎓 Certificate generation coming soon!','success')">
-          <i class="fas fa-certificate"></i> Generate Certificate
-        </button>
-      </div>
-    `;
-  }
-
-  // ================================================================
-  // 6. UTILITY: ESCAPE HTML
-  // ================================================================
-  function escapeHtml(str) {
-    if (!str) return '';
-    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-    return String(str).replace(/[&<>"']/g, m => map[m]);
-  }
-
-  // ================================================================
-  // 7. INIT – LOAD VOLUMES ON PAGE LOAD
-  // ================================================================
-  document.addEventListener('DOMContentLoaded', function() {
-    // First render the encyclopedia with static data (no volumes yet)
-    renderEncyclopedia();
-    // Then fetch volumes from Supabase and re-render
-    loadVolumes();
-  });
-
-  // Expose functions globally for button clicks
-  window.loadVolumes = loadVolumes;
-  window.showToast = showToast;
-</script>
-
+    // Expose for buttons
+    window.loadVolumes = loadVolumes;
+    window.showToast = showToast;
+  </script>
 </body>
 </html>
