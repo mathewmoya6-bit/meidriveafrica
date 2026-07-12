@@ -1,1550 +1,2113 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=yes">
-  <title>MEI DRIVE AFRICA | Professional Driver Training</title>
-  <meta name="description" content="Professional driver training courses and exam preparation - 1000+ NTSA-style questions">
-  <meta name="theme-color" content="#0a192f">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=yes" />
+    <title>MEI DRIVE AFRICA | Professional Driver Training</title>
+    <meta name="description" content="Professional driver training courses and exam preparation - 1000+ NTSA-style questions" />
+    <meta name="theme-color" content="#0a192f" />
 
-  <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGrSURBVHgB7VdLjsIwDDWNQOyKD5WwQd2wZ8EOsStnUWBYMEhQqX8lKvXpJGrlpZN2Ho6dxBOw2Ww2my/AJNurZdl/jmFd1zZ5yI+ygk+UD8d2yfL5gB8gWdd1+jAMoP0fSpIkhCFx1es5v/+yEOi67hCGIYwgiqKk67oX+AjGcRwf8CfwwjRNs5hhaZpmL8gFEo7j+C+P44CZ/6wsy08ulzAMQwjDMN+CIHhGm9frBZqm2R3H8ZeWZT0mSfJGlmUx+GEYhjeoG0IhHMcJqqpKMQxjuJPlF7Isy5FyHMffwzCMw3EcYBjG/zHGkGVZMAxD0DRtMQzDv+M4fgUhboL2lUIIMRLFccxtNpsN6SNZliVMCBGGIee2YZp1BBsFQRAy9nK5RM/nU3H7y+VyS9M0h8MhYYJhGMLv9wu2+QUi0ul0QlnTNB+M8ZcofRiGlIqi4LIsUz4ej5zf7/cTTiRJQtfrlc+Y+Q+hmWlZlhTOsvnFGIu+70PEfTweVItzHMdxFEUR3e93evr7/ULZ7/dLqZqm4XQ6hWma0vF4/DcAEdlRg+2X/IIAAAAASUVORK5CYII=">
-  
-  <link rel="shortcut icon" href="#">
+    <!-- ===== FAVICON ===== -->
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGrSURBVHgB7VdLjsIwDDWNQOyKD5WwQd2wZ8EOsStnUWBYMEhQqX8lKvXpJGrlpZN2Ho6dxBOw2Ww2my/AJNurZdl/jmFd1zZ5yI+ygk+UD8d2yfL5gB8gWdd1+jAMoP0fSpIkhCFx1es5v/+yEOi67hCGIYwgiqKk67oX+AjGcRwf8CfwwjRNs5hhaZpmL8gFEo7j+C+P44CZ/6wsy08ulzAMQwjDMN+CIHhGm9frBZqm2R3H8ZeWZT0mSfJGlmUx+GEYhjeoG0IhHMcJqqpKMQxjuJPlF7Isy5FyHMffwzCMw3EcYBjG/zHGkGVZMAxD0DRtMQzDv+M4fgUhboL2lUIIMRLFccxtNpsN6SNZliVMCBGGIee2YZp1BBsFQRAy9nK5RM/nU3H7y+VyS9M0h8MhYYJhGMLv9wu2+QUi0ul0QlnTNB+M8ZcofRiGlIqi4LIsUz4ej5zf7/cTTiRJQtfrlc+Y+Q+hmWlZlhTOsvnFGIu+70PEfTweVItzHMdxFEUR3e93evr7/ULZ7/dLqZqm4XQ6hWma0vF4/DcAEdlRg+2X/IIAAAAASUVORK5CYII=" />
+    <link rel="shortcut icon" href="#" />
 
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
-  <script src="supabase.js"></script>
-  
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { 
-      font-family: 'Inter', sans-serif; 
-      background: linear-gradient(135deg, #0a192f 0%, #0d2137 50%, #0a192f 100%); 
-      color: #ffffff; 
-      line-height: 1.5; 
-      min-height: 100vh;
-    }
-    :root { --primary: #00ff88; --primary-dark: #00cc66; --border: rgba(0,255,136,0.25); --text-muted: #a0b3d9; --gold: #ffd700; }
-    .navbar { position: fixed; top: 0; left: 0; right: 0; background: rgba(10,25,47,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 1000; padding: 0.8rem 1rem; }
-    .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-    .logo { font-size: 1.3rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; text-decoration: none; color: #fff; }
-    .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #0a192f; }
-    .logo span { color: var(--primary); }
-    .nav-links { display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
-    .nav-links button { background: transparent; border: none; color: #a0b3d9; padding: 6px 10px; border-radius: 50px; cursor: pointer; transition: 0.2s; font-weight: 500; font-size: 0.8rem; }
-    .nav-links button:hover { background: rgba(0,255,136,0.1); color: var(--primary); }
-    .nav-links button.active { background: rgba(0,255,136,0.15); color: var(--primary); }
-    .btn { padding: 10px 20px; border-radius: 50px; font-weight: 700; cursor: pointer; border: none; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #0a192f; }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,255,136,0.3); }
-    .btn-outline { border: 1px solid var(--primary); color: var(--primary); background: transparent; }
-    .btn-outline:hover { background: rgba(0,255,136,0.1); }
-    .btn-gold { background: linear-gradient(135deg, var(--gold), #f0c000); color: #0a192f; }
-    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,215,0,0.3); }
-    .btn-sm { padding: 6px 14px; font-size: 12px; }
-    .container { max-width: 1400px; margin: 0 auto; padding: 0 16px; }
-    .hero { text-align: center; padding: 100px 16px 40px; margin-bottom: 1.5rem; }
-    .hero h1 { font-size: 2.2rem; margin-bottom: 0.8rem; line-height: 1.2; }
-    .hero h1 span { color: var(--primary); }
-    .hero h1 .gold { color: var(--gold); }
-    .hero p { font-size: 1rem; opacity: 0.8; max-width: 600px; margin: 0 auto 1.2rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; margin: 1.5rem 0; }
-    .card { background: rgba(13,33,55,0.8); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 18px; padding: 1.2rem; transition: 0.2s; cursor: pointer; }
-    .card:hover { border-color: var(--primary); transform: translateY(-3px); }
-    .card.gold-card { border-color: rgba(255,215,0,0.3); }
-    .card.gold-card:hover { border-color: var(--gold); }
-    .course-price { font-size: 1.1rem; font-weight: 800; color: var(--primary); margin: 0.4rem 0; }
-    .course-price.gold { color: var(--gold); }
-    .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1100; }
-    .toast { background: #0d2137; border-left: 4px solid var(--primary); padding: 10px 16px; border-radius: 12px; margin-top: 6px; animation: slideIn 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 0.9rem; }
-    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-    footer { text-align: center; padding: 1.5rem; border-top: 1px solid var(--border); color: var(--text-muted); margin-top: 2rem; font-size: 0.9rem; }
-    .stats-bar { background: rgba(13,33,55,0.6); backdrop-filter: blur(10px); padding: 1rem; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem; text-align: center; margin-bottom: 1.5rem; border-radius: 18px; }
-    .stat-item h3 { font-size: 1.6rem; color: var(--primary); }
-    .stat-item h3.gold { color: var(--gold); }
-    .section-title { text-align: center; font-size: 1.5rem; margin: 1.5rem 0; }
-    .section-title span { color: var(--primary); }
-    .section-title .gold { color: var(--gold); }
-    .user-badge { background: rgba(0,255,136,0.15); border-radius: 40px; padding: 4px 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
-    .mobile-menu { display: none; font-size: 1.4rem; cursor: pointer; color: var(--primary); }
-    .badge { display: inline-block; background: rgba(0,255,136,0.2); color: var(--primary); font-size: 0.6rem; padding: 2px 8px; border-radius: 50px; margin-left: 6px; }
-    .badge-gold { background: rgba(255,215,0,0.2); color: var(--gold); }
-    .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
-    .bg-animation .circle { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(0,255,136,0.06) 0%, rgba(0,255,136,0) 70%); animation: float 20s infinite ease-in-out; }
-    @keyframes float { 0%, 100% { transform: translateY(0) translateX(0); } 25% { transform: translateY(-20px) translateX(10px); } 50% { transform: translateY(-40px) translateX(-10px); } 75% { transform: translateY(-20px) translateX(20px); } }
-    .payment-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .payment-card { background: #0d2137; border-radius: 28px; padding: 1.5rem; max-width: 420px; width: 100%; border: 1px solid var(--primary); text-align: center; }
-    .payment-card .mpesa-logo { font-size: 2.5rem; color: #00ff88; margin-bottom: 0.8rem; }
-    .phone-input { display: flex; gap: 6px; align-items: center; background: #0f1a2c; border: 1px solid var(--border); border-radius: 12px; padding: 4px 12px; margin: 12px 0; }
-    .phone-input span { color: var(--primary); font-weight: bold; }
-    .phone-input input { border: none; margin: 0; padding: 10px 0; background: transparent; color: white; width: 100%; font-size: 15px; }
-    .phone-input input:focus { outline: none; }
-    .quiz-option { margin-bottom: 10px; cursor: pointer; padding: 12px 14px; background: #112240; border-radius: 12px; border: 1px solid var(--border); transition: 0.2s; font-size: 0.95rem; }
-    .quiz-option:hover { border-color: var(--primary); background: rgba(0,255,136,0.08); }
-    .quiz-option.correct { background: rgba(0,255,136,0.2); border-color: var(--primary); }
-    .quiz-option.wrong { background: rgba(255,71,87,0.2); border-color: #ff4757; }
-    .quiz-nav-buttons { display: flex; justify-content: space-between; gap: 0.8rem; margin-top: 1.2rem; flex-wrap: wrap; }
-    .progress-bar { background: #1e2a3a; border-radius: 10px; height: 6px; margin: 10px 0; }
-    .progress-fill { background: var(--primary); height: 6px; border-radius: 10px; width: 0%; transition: width 0.3s; }
-    .progress-fill.gold { background: var(--gold); }
-    input { font-family: inherit; background: #0f1a2c; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; color: white; width: 100%; margin: 8px 0; font-size: 15px; }
-    .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .modal-content { background: #0d2137; border-radius: 28px; padding: 1.5rem; max-width: 420px; width: 100%; border: 1px solid var(--primary); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .quiz-image { max-width: 100%; border-radius: 12px; margin-bottom: 14px; border: 1px solid rgba(0,255,136,0.15); object-fit: cover; max-height: 200px; width: auto; background: #1a2f44; }
-    .quiz-image-placeholder { background: #1a2f44; display: flex; align-items: center; justify-content: center; padding: 16px; border-radius: 12px; border: 1px solid rgba(0,255,136,0.15); color: #8899aa; font-size: 13px; min-height: 70px; margin-bottom: 14px; }
-    
-    .progress-section {
-        margin: 0.5rem 0 0.8rem;
-    }
-    .progress-label {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.75rem;
-        color: var(--text-muted);
-        margin-bottom: 4px;
-    }
-    .progress-bar-small {
-        background: #1e2a3a;
-        border-radius: 10px;
-        height: 6px;
-        overflow: hidden;
-    }
-    .progress-fill {
-        background: var(--primary);
-        height: 6px;
-        border-radius: 10px;
-        width: 0%;
-        transition: width 0.6s ease;
-    }
-    .progress-fill.gold {
-        background: var(--gold);
-    }
-    
-    .quiz-stats {
-        display: flex;
-        gap: 0.8rem;
-        font-size: 0.75rem;
-        color: var(--text-muted);
-        margin-top: 0.3rem;
-        flex-wrap: wrap;
-    }
-    .quiz-stats span {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-    .quiz-stats .score-value {
-        color: var(--primary);
-        font-weight: 600;
-    }
-    
-    .locked-badge {
-        background: rgba(255,71,87,0.2);
-        color: #ff4757;
-        font-size: 0.6rem;
-        padding: 2px 8px;
-        border-radius: 50px;
-        margin-left: 6px;
-    }
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js">
+    </script>
+    <script src="supabase.js">
+    </script>
 
-    #page-content { padding-top: 70px; }
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    .resources-panel {
-        background: rgba(13,33,55,0.6);
-        backdrop-filter: blur(10px);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 1.2rem;
-        margin: 1.5rem 0;
-    }
-    .resources-panel h3 {
-        color: var(--primary);
-        font-size: 1.1rem;
-        margin-bottom: 0.8rem;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .resources-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-        gap: 0.8rem;
-    }
-    .resource-item {
-        background: rgba(255,255,255,0.03);
-        border: 1px solid rgba(255,255,255,0.05);
-        border-radius: 12px;
-        padding: 0.8rem 1rem;
-        cursor: pointer;
-        transition: 0.2s;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 0.85rem;
-    }
-    .resource-item:hover {
-        border-color: var(--primary);
-        background: rgba(0,255,136,0.05);
-    }
-    .resource-item .icon {
-        font-size: 1.2rem;
-        color: var(--primary);
-        width: 24px;
-        text-align: center;
-    }
-    .resource-item .icon.gold { color: var(--gold); }
+        :root {
+            --primary: #00ff88;
+            --primary-dark: #00cc66;
+            --primary-glow: rgba(0, 255, 136, 0.25);
+            --border: rgba(0, 255, 136, 0.20);
+            --text-muted: #a0b3d9;
+            --gold: #ffd700;
+            --gold-glow: rgba(255, 215, 0, 0.20);
+            --bg-deep: #0a192f;
+            --bg-card: rgba(13, 33, 55, 0.85);
+            --radius: 20px;
+            --shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
 
-    /* ===== ENCYCLOPEDIA VOLUME CARDS - MATCH ADMIN DASHBOARD ===== */
-    .volume-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-        gap: 1rem;
-        margin: 1rem 0;
-    }
-    .volume-card {
-        background: rgba(13,33,55,0.6);
-        backdrop-filter: blur(10px);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        padding: 1.2rem;
-        text-align: center;
-        transition: 0.3s;
-        cursor: pointer;
-        position: relative;
-    }
-    .volume-card:hover {
-        border-color: var(--gold);
-        transform: translateY(-4px);
-        box-shadow: 0 8px 30px rgba(255,215,0,0.08);
-    }
-    .volume-card .vol-number {
-        font-size: 2.2rem;
-        font-weight: 800;
-        color: var(--gold);
-        letter-spacing: 1px;
-        line-height: 1.2;
-    }
-    .volume-card .vol-title {
-        font-size: 0.95rem;
-        font-weight: 600;
-        margin: 0.3rem 0 0.2rem;
-        color: #fff;
-    }
-    .volume-card .vol-meta {
-        font-size: 0.75rem;
-        color: var(--text-muted);
-    }
-    .volume-card .vol-status {
-        display: none;
-    }
-    .volume-card .vol-actions {
-        display: flex;
-        gap: 0.5rem;
-        justify-content: center;
-        margin-top: 0.8rem;
-        flex-wrap: wrap;
-    }
-    .volume-card .vol-actions .btn {
-        font-size: 0.7rem;
-        padding: 4px 14px;
-    }
-    .volume-card .available-badge {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        background: rgba(0,255,136,0.15);
-        color: var(--primary);
-        font-size: 0.6rem;
-        padding: 2px 10px;
-        border-radius: 50px;
-        font-weight: 600;
-    }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0a192f 0%, #0d2137 60%, #0a192f 100%);
+            color: #ffffff;
+            line-height: 1.6;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
 
-    .volume-detail-modal {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0,0,0,0.92);
-        backdrop-filter: blur(12px);
-        z-index: 3000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-        animation: fadeIn 0.3s ease;
-    }
-    .volume-detail-modal .modal-body {
-        background: #0d2137;
-        border: 1px solid var(--gold);
-        border-radius: 24px;
-        max-width: 700px;
-        width: 100%;
-        max-height: 85vh;
-        overflow-y: auto;
-        padding: 2rem;
-        position: relative;
-    }
-    .volume-detail-modal .modal-body h2 {
-        color: var(--gold);
-        margin-bottom: 0.5rem;
-    }
-    .volume-detail-modal .modal-body .close-btn {
-        position: absolute;
-        top: 16px;
-        right: 20px;
-        background: none;
-        border: none;
-        color: var(--text-muted);
-        font-size: 1.5rem;
-        cursor: pointer;
-        transition: 0.2s;
-    }
-    .volume-detail-modal .modal-body .close-btn:hover {
-        color: #fff;
-        transform: rotate(90deg);
-    }
-    .volume-detail-modal .modal-body .content {
-        color: #e0e8f0;
-        font-size: 0.95rem;
-        line-height: 1.8;
-        white-space: pre-wrap;
-        margin-top: 0.5rem;
-        max-height: 55vh;
-        overflow-y: auto;
-        padding-right: 6px;
-        background: rgba(0,0,0,0.2);
-        border-radius: 8px;
-        padding: 1rem;
-    }
-    .volume-detail-modal .modal-body .content::-webkit-scrollbar {
-        width: 4px;
-    }
-    .volume-detail-modal .modal-body .content::-webkit-scrollbar-thumb {
-        background: var(--gold);
-        border-radius: 10px;
-    }
-    .volume-detail-modal .modal-body .status-badge {
-        display: inline-block;
-        padding: 2px 14px;
-        border-radius: 50px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        margin-left: 8px;
-    }
-    .volume-detail-modal .modal-body .status-badge.available {
-        background: rgba(0,255,136,0.15);
-        color: var(--primary);
-    }
-    .volume-detail-modal .modal-body .status-badge.pending {
-        background: rgba(255,165,2,0.15);
-        color: #ffa502;
-    }
-    .volume-detail-modal .modal-body .content-placeholder {
-        color: var(--text-muted);
-        font-style: italic;
-        text-align: center;
-        padding: 2rem;
-    }
-    @keyframes fadeIn {
-        from { opacity: 0; transform: scale(0.95); }
-        to { opacity: 1; transform: scale(1); }
-    }
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a192f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
 
-    @media (max-width: 640px) {
-      .navbar { padding: 0.5rem 0.8rem; }
-      .logo { font-size: 1rem; }
-      .logo-icon { width: 30px; height: 30px; font-size: 15px; }
-      .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0.2rem; padding: 0.5rem 0; }
-      .nav-links.show { display: flex; }
-      .mobile-menu { display: block; }
-      .nav-links button { padding: 8px 12px; font-size: 0.9rem; text-align: left; }
-      .hero { padding: 90px 12px 30px; }
-      .hero h1 { font-size: 1.6rem; }
-      .hero p { font-size: 0.9rem; }
-      .grid { grid-template-columns: 1fr; gap: 1rem; }
-      .card { padding: 1rem; }
-      .stats-bar { flex-direction: column; gap: 0.8rem; padding: 0.8rem; }
-      .stat-item h3 { font-size: 1.4rem; }
-      .section-title { font-size: 1.3rem; }
-      .btn { padding: 8px 16px; font-size: 12px; }
-      .payment-card { padding: 1.2rem; }
-      .modal-content { padding: 1.2rem; }
-      .quiz-option { padding: 10px 12px; font-size: 0.9rem; }
-      .container { padding: 0 12px; }
-      .toast-container { bottom: 12px; right: 12px; }
-      .toast { font-size: 0.8rem; padding: 8px 14px; }
-      .quiz-nav-buttons .btn { flex: 1; justify-content: center; }
-      #page-content { padding-top: 80px; }
-      .resources-grid { grid-template-columns: 1fr; }
-      .volume-grid { grid-template-columns: 1fr 1fr; }
-      .volume-detail-modal .modal-body { padding: 1.2rem; }
-    }
-    @media (max-width: 400px) {
-      .volume-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+        /* ===== ANIMATED BG ===== */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-animation .orb {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 255, 136, 0.07) 0%, rgba(0, 255, 136, 0) 70%);
+            animation: floatOrb 24s infinite ease-in-out;
+        }
+        @keyframes floatOrb {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(30px, -30px) scale(1.1);
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 25, 47, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 0.6rem 1rem;
+            transition: box-shadow 0.3s;
+        }
+        .navbar.scrolled {
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        /* ---- LOGO (from first file) ---- */
+        .logo {
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #fff;
+            letter-spacing: -0.3px;
+            user-select: none;
+        }
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 17px;
+            color: #0a192f;
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.15);
+        }
+        .logo .brand-name {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+        .logo .brand-name .mei {
+            color: #fff;
+        }
+        .logo .brand-name .africa {
+            color: var(--primary);
+        }
+
+        /* ---- NAV LINKS ---- */
+        .nav-links {
+            display: flex;
+            gap: 0.2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .nav-links button {
+            background: transparent;
+            border: none;
+            color: #a0b3d9;
+            padding: 6px 12px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.25s;
+            font-weight: 500;
+            font-size: 0.8rem;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .nav-links button:hover {
+            background: rgba(0, 255, 136, 0.08);
+            color: var(--primary);
+        }
+        .nav-links button.active {
+            background: rgba(0, 255, 136, 0.14);
+            color: var(--primary);
+        }
+
+        /* ---- MOBILE MENU ---- */
+        .mobile-menu {
+            display: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--primary);
+            padding: 4px 6px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .mobile-menu:hover {
+            background: rgba(0, 255, 136, 0.08);
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            letter-spacing: 0.2px;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #0a192f;
+            box-shadow: 0 4px 16px rgba(0, 255, 136, 0.25);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(0, 255, 136, 0.35);
+        }
+        .btn-outline {
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+            background: transparent;
+        }
+        .btn-outline:hover {
+            background: rgba(0, 255, 136, 0.08);
+            transform: translateY(-2px);
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), #f0c000);
+            color: #0a192f;
+            box-shadow: 0 4px 16px rgba(255, 215, 0, 0.25);
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(255, 215, 0, 0.35);
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 0.75rem;
+        }
+        .btn-lg {
+            padding: 14px 36px;
+            font-size: 1rem;
+        }
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* ===== CONTAINER ===== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            text-align: center;
+            padding: 110px 16px 50px;
+            position: relative;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 255, 136, 0.10);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 4px 16px 4px 8px;
+            font-size: 0.75rem;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            font-weight: 500;
+        }
+        .hero-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            line-height: 1.15;
+            margin-bottom: 0.8rem;
+            letter-spacing: -1px;
+        }
+        .hero h1 .highlight {
+            color: var(--primary);
+        }
+        .hero h1 .gold {
+            color: var(--gold);
+        }
+        .hero p {
+            font-size: 1.05rem;
+            opacity: 0.8;
+            max-width: 620px;
+            margin: 0 auto 1.6rem;
+            line-height: 1.7;
+        }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem;
+        }
+
+        /* ===== STATS BAR ===== */
+        .stats-bar {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: var(--radius);
+        }
+        .stat-item h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+        }
+        .stat-item h3.gold {
+            color: var(--gold);
+        }
+        .stat-item p {
+            font-size: 0.8rem;
+            opacity: 0.6;
+            font-weight: 500;
+        }
+
+        /* ===== SECTION TITLES ===== */
+        .section-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 2rem 0 1.2rem;
+            letter-spacing: -0.5px;
+        }
+        .section-title span {
+            color: var(--primary);
+        }
+        .section-title .gold {
+            color: var(--gold);
+        }
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: -0.5rem auto 1.8rem;
+            font-size: 0.95rem;
+        }
+
+        /* ===== GRID & CARDS ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.4rem;
+            margin: 1.5rem 0;
+        }
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.4rem;
+            transition: 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        .card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+        .card.gold-card {
+            border-color: rgba(255, 215, 0, 0.25);
+        }
+        .card.gold-card:hover {
+            border-color: var(--gold);
+            box-shadow: 0 12px 40px rgba(255, 215, 0, 0.06);
+        }
+
+        .card .card-icon {
+            font-size: 2rem;
+            margin-bottom: 0.4rem;
+            display: inline-block;
+        }
+        .card h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .card p {
+            font-size: 0.88rem;
+            opacity: 0.7;
+            line-height: 1.6;
+            margin: 0.2rem 0 0.4rem;
+        }
+        .course-price {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 0.3rem 0;
+        }
+        .course-price.gold {
+            color: var(--gold);
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(0, 255, 136, 0.15);
+            color: var(--primary);
+            font-size: 0.6rem;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 50px;
+            margin-left: 4px;
+            letter-spacing: 0.3px;
+        }
+        .badge-gold {
+            background: rgba(255, 215, 0, 0.15);
+            color: var(--gold);
+        }
+        .locked-badge {
+            background: rgba(255, 71, 87, 0.15);
+            color: #ff4757;
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 50px;
+            margin-left: 4px;
+            font-weight: 600;
+        }
+
+        /* ===== PROGRESS ===== */
+        .progress-section {
+            margin: 0.6rem 0 0.6rem;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            font-weight: 500;
+        }
+        .progress-bar-small {
+            background: #1e2a3a;
+            border-radius: 10px;
+            height: 5px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: var(--primary);
+            height: 5px;
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+        .progress-fill.gold {
+            background: var(--gold);
+        }
+
+        .quiz-stats {
+            display: flex;
+            gap: 0.8rem;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+            flex-wrap: wrap;
+        }
+        .quiz-stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .quiz-stats .score-value {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* ===== ENCYCLOPEDIA HERO CARD ===== */
+        .enc-hero {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 215, 0, 0.20);
+            border-radius: var(--radius);
+            padding: 1.6rem 2rem;
+            margin: 1.5rem 0 2rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .enc-hero:hover {
+            border-color: var(--gold);
+            box-shadow: 0 8px 32px rgba(255, 215, 0, 0.05);
+            transform: translateY(-2px);
+        }
+        .enc-hero .enc-icon {
+            font-size: 2.8rem;
+            color: var(--gold);
+            flex-shrink: 0;
+        }
+        .enc-hero .enc-body {
+            flex: 1;
+            min-width: 180px;
+        }
+        .enc-hero .enc-body h3 {
+            font-size: 1.2rem;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .enc-hero .enc-body p {
+            opacity: 0.7;
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+        .enc-hero .enc-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ===== VOLUME GRID ===== */
+        .volume-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .volume-card {
+            background: rgba(13, 33, 55, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.12);
+            border-radius: 16px;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        .volume-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.06);
+        }
+        .volume-card .vol-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--gold);
+            letter-spacing: 1px;
+            line-height: 1.2;
+        }
+        .volume-card .vol-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin: 0.2rem 0 0.1rem;
+            color: #fff;
+        }
+        .volume-card .vol-meta {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .volume-card .available-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 255, 136, 0.12);
+            color: var(--primary);
+            font-size: 0.55rem;
+            padding: 2px 10px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+
+        /* ===== QUIZ ===== */
+        .quiz-option {
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 12px 16px;
+            background: #112240;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            transition: 0.2s;
+            font-size: 0.92rem;
+        }
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: rgba(0, 255, 136, 0.06);
+        }
+        .quiz-option.correct {
+            background: rgba(0, 255, 136, 0.15);
+            border-color: var(--primary);
+        }
+        .quiz-option.wrong {
+            background: rgba(255, 71, 87, 0.15);
+            border-color: #ff4757;
+        }
+        .quiz-nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .quiz-image {
+            max-width: 100%;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(0, 255, 136, 0.10);
+            object-fit: cover;
+            max-height: 200px;
+            background: #1a2f44;
+        }
+        .quiz-image-placeholder {
+            background: #1a2f44;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 136, 0.10);
+            color: #8899aa;
+            font-size: 13px;
+            min-height: 70px;
+            margin-bottom: 14px;
+        }
+
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1100;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 360px;
+        }
+        .toast {
+            background: #0d2137;
+            border-left: 4px solid var(--primary);
+            padding: 10px 18px;
+            border-radius: 12px;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+            font-size: 0.85rem;
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ===== MODALS ===== */
+        .modal,
+        .payment-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: fadeIn 0.25s ease;
+        }
+        .modal-content,
+        .payment-card {
+            background: #0d2137;
+            border-radius: 28px;
+            padding: 1.8rem 2rem;
+            max-width: 420px;
+            width: 100%;
+            border: 1px solid var(--primary);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        }
+        .payment-card .mpesa-logo {
+            font-size: 2.8rem;
+            color: var(--primary);
+            margin-bottom: 0.6rem;
+            text-align: center;
+        }
+        .phone-input {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            background: #0f1a2c;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px 14px;
+            margin: 12px 0;
+        }
+        .phone-input span {
+            color: var(--primary);
+            font-weight: 700;
+        }
+        .phone-input input {
+            border: none;
+            margin: 0;
+            padding: 10px 0;
+            background: transparent;
+            color: #fff;
+            width: 100%;
+            font-size: 15px;
+            font-family: inherit;
+        }
+        .phone-input input:focus {
+            outline: none;
+        }
+
+        input {
+            font-family: inherit;
+            background: #0f1a2c;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #fff;
+            width: 100%;
+            margin: 6px 0;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .user-badge {
+            background: rgba(0, 255, 136, 0.12);
+            border-radius: 40px;
+            padding: 4px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 1.8rem 1rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            margin-top: 2.5rem;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 1rem;
+            }
+            .logo-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 15px;
+            }
+            .nav-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.2rem;
+                padding: 0.6rem 0;
+            }
+            .nav-links.show {
+                display: flex;
+            }
+            .mobile-menu {
+                display: block;
+            }
+            .nav-links button {
+                padding: 8px 14px;
+                font-size: 0.9rem;
+                text-align: left;
+                border-radius: 10px;
+            }
+            .hero {
+                padding: 100px 12px 30px;
+            }
+            .hero h1 {
+                font-size: 2rem;
+            }
+            .hero p {
+                font-size: 0.92rem;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .stats-bar {
+                flex-direction: column;
+                gap: 0.8rem;
+                padding: 1rem;
+            }
+            .stat-item h3 {
+                font-size: 1.4rem;
+            }
+            .section-title {
+                font-size: 1.4rem;
+            }
+            .btn {
+                padding: 8px 18px;
+                font-size: 0.8rem;
+            }
+            .btn-lg {
+                padding: 12px 28px;
+                font-size: 0.9rem;
+            }
+            .payment-card,
+            .modal-content {
+                padding: 1.4rem;
+            }
+            .enc-hero {
+                padding: 1.2rem 1.2rem;
+                flex-direction: column;
+                text-align: center;
+            }
+            .enc-hero .enc-icon {
+                font-size: 2.2rem;
+            }
+            .volume-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .container {
+                padding: 0 14px;
+            }
+            .toast-container {
+                bottom: 16px;
+                right: 16px;
+                max-width: 300px;
+            }
+            .toast {
+                font-size: 0.8rem;
+                padding: 8px 14px;
+            }
+            #page-content {
+                padding-top: 80px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .volume-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: 1.6rem;
+            }
+        }
+
+        /* ===== UTILITY ===== */
+        #page-content {
+            padding-top: 70px;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .mt-1 {
+            margin-top: 0.8rem;
+        }
+        .mt-2 {
+            margin-top: 1.6rem;
+        }
+        .gap-1 {
+            gap: 0.6rem;
+        }
+        .flex-wrap {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .items-center {
+            align-items: center;
+        }
+        .justify-center {
+            justify-content: center;
+        }
+
+        /* loading spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
 </head>
 <body>
-<div class="bg-animation">
-  <div class="circle" style="width:300px;height:300px;top:10%;left:-100px;"></div>
-  <div class="circle" style="width:500px;height:500px;bottom:10%;right:-150px;"></div>
-  <div class="circle" style="width:200px;height:200px;top:50%;left:30%;"></div>
-</div>
 
-<div id="app">
-  <nav class="navbar">
-    <div class="nav-container">
-      <div class="logo" onclick="window.navigateTo('home')">
-        <div class="logo-icon">M</div>
-        <span>MEI DRIVE <span>AFRICA</span></span>
-      </div>
-      <div class="mobile-menu" onclick="window.toggleMobileMenu()"><i class="fas fa-bars"></i></div>
-      <div class="nav-links" id="navLinks">
-        <button id="navHome" onclick="window.navigateTo('home')"><i class="fas fa-home"></i> Home</button>
-        <button id="navCourses" onclick="window.navigateTo('courses')"><i class="fas fa-book"></i> Courses</button>
-        <button id="navQuiz" onclick="window.navigateTo('quiz')"><i class="fas fa-question-circle"></i> Quiz Bank</button>
-        <button id="navDashboard" onclick="window.navigateTo('dashboard')" style="display:none;"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
-        <div id="authButtons"></div>
-      </div>
+    <!-- ===== ANIMATED BACKGROUND ===== -->
+    <div class="bg-animation">
+        <div class="orb" style="width:320px;height:320px;top:8%;left:-80px;animation-delay:0s;"></div>
+        <div class="orb" style="width:480px;height:480px;bottom:5%;right:-120px;animation-delay:4s;"></div>
+        <div class="orb" style="width:200px;height:200px;top:55%;left:25%;animation-delay:8s;"></div>
     </div>
-  </nav>
-  <main id="page-content"><div style="text-align:center;padding:100px 16px;"><div style="width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto;"></div><p style="margin-top:20px;color:var(--text-muted);">Loading...</p></div></main>
-  <footer>© 2026 MEI DRIVE AFRICA | Drive Safe, Arrive Alive</footer>
-</div>
-<div id="toast-container"></div>
-<div id="modal-root"></div>
 
-<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+    <!-- ===== APP ===== -->
+    <div id="app">
 
-<script>
-// ============================================
-// MEI DRIVE AFRICA - MAIN APPLICATION
-// ============================================
+        <!-- ===== NAVBAR ===== -->
+        <nav class="navbar" id="navbar">
+            <div class="nav-container">
+                <!-- LOGO — from first file -->
+                <div class="logo" onclick="window.navigateTo('home')">
+                    <div class="logo-icon">M</div>
+                    <span class="brand-name">
+                        <span class="mei">MEI DRIVE</span>
+                        <span class="africa">AFRICA</span>
+                    </span>
+                </div>
 
-// Get MEI from supabase.js
-var MEI = window.MEIDrive;
+                <div class="mobile-menu" onclick="window.toggleMobileMenu()">
+                    <i class="fas fa-bars"></i>
+                </div>
 
-// ============================================
-// SUPABASE CLIENT
-// ============================================
-var supabaseClient = null;
-if (MEI && MEI._supabase) {
-    supabaseClient = MEI._supabase;
-} else if (window.supabase) {
-    var sbUrl = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-    var sbKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
-    try {
-        supabaseClient = window.supabase.createClient(sbUrl, sbKey);
-    } catch (e) {}
-}
+                <div class="nav-links" id="navLinks">
+                    <button id="navHome" onclick="window.navigateTo('home')">
+                        <i class="fas fa-home"></i> Home
+                    </button>
+                    <button id="navCourses" onclick="window.navigateTo('courses')">
+                        <i class="fas fa-book"></i> Courses
+                    </button>
+                    <button id="navQuiz" onclick="window.navigateTo('quiz')">
+                        <i class="fas fa-question-circle"></i> Quiz Bank
+                    </button>
+                    <button id="navDashboard" onclick="window.navigateTo('dashboard')" style="display:none;">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </button>
+                    <div id="authButtons"></div>
+                </div>
+            </div>
+        </nav>
 
-// ============================================
-// GLOBAL STATE
-// ============================================
-var currentUser = null;
-var currentPage = 'home';
-var courses = [];
-var quizQuestions = [];
-var userEnrollments = {};
-var userProgress = {};
-var pendingCourse = null;
-var pendingCheckoutInterval = null;
-var quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
+        <!-- ===== PAGE CONTENT ===== -->
+        <main id="page-content">
+            <div style="text-align:center;padding:100px 16px;">
+                <div class="spinner"></div>
+                <p style="margin-top:20px;color:var(--text-muted);">Loading…</p>
+            </div>
+        </main>
 
-var QUIZ_COURSE_ID = 8;
-var ENCYCLOPEDIA_COURSE_ID = 9;
+        <!-- ===== FOOTER ===== -->
+        <footer>
+            © 2026 MEI DRIVE AFRICA &mdash; Drive Safe, Arrive Alive
+        </footer>
+    </div>
 
-var uploadedVolumes = [];
-var volumesLoaded = false;
+    <!-- ===== TOAST & MODAL ROOTS ===== -->
+    <div id="toast-container" class="toast-container"></div>
+    <div id="modal-root"></div>
 
-// ============================================
-// ENCYCLOPEDIA DATA
-// ============================================
-var encyclopediaData = {
-  id: 9,
-  name: "The Professional Driver's Encyclopedia",
-  short_name: "Driver's Encyclopedia",
-  description: "The most comprehensive professional driver training resource ever created. 9 Volumes covering every aspect of professional driving, vehicle technology, safety, fleet management, and financial intelligence.",
-  icon: "fa-graduation-cap",
-  color: "#ffd700",
-  price: 15000,
-  lessons_count: 96,
-  volumes: [
-    { number: 1, title: "Professional Driver Fundamentals", chapters: 10 },
-    { number: 2, title: "Professional Driving Skills", chapters: 10 },
-    { number: 3, title: "Road Safety", chapters: 10 },
-    { number: 4, title: "Fleet Management", chapters: 10 },
-    { number: 5, title: "Smart Vehicle Ownership & Financial Intelligence", chapters: 10 },
-    { number: 6, title: "Vehicle Technology", chapters: 10 },
-    { number: 7, title: "Emergency Response", chapters: 10 },
-    { number: 8, title: "Professional Inspections", chapters: 10 },
-    { number: 9, title: "Kenya Driver Handbook", chapters: 10 }
-  ]
-};
+    <!-- ============================================================ -->
+    <!-- ===== MAIN APPLICATION SCRIPT ===== -->
+    <!-- ============================================================ -->
+    <script>
+        // ============================================
+        // MEI DRIVE AFRICA — PROFESSIONAL APP
+        // ============================================
 
-// ============================================
-// HELPER FUNCTIONS
-// ============================================
-function showToast(msg, type) {
-    type = type || 'info';
-    var container = document.getElementById('toast-container');
-    var toast = document.createElement('div');
-    toast.className = 'toast';
-    var icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
-    toast.innerHTML = icon + ' ' + msg;
-    container.appendChild(toast);
-    setTimeout(function() { if (toast.parentNode) toast.remove(); }, 5000);
-}
+        // ---- Get MEI from supabase.js ----
+        var MEI = window.MEIDrive;
 
-function toggleMobileMenu() {
-    var links = document.getElementById('navLinks');
-    if (links) links.classList.toggle('show');
-}
+        // ---- GLOBAL STATE ----
+        var currentUser = null;
+        var currentPage = 'home';
+        var courses = [];
+        var quizQuestions = [];
+        var userEnrollments = {};
+        var userProgress = {};
+        var pendingCourse = null;
+        var pendingCheckoutInterval = null;
+        var quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
 
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>]/g, function(m) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m];
-    });
-}
+        var QUIZ_COURSE_ID = 8;
+        var ENCYCLOPEDIA_COURSE_ID = 9;
 
-function isEnrolled(courseId) {
-    return userEnrollments[courseId] === true;
-}
+        var uploadedVolumes = [];
+        var volumesLoaded = false;
 
-function hasQuizAccess() {
-    return isEnrolled(QUIZ_COURSE_ID);
-}
+        var encyclopediaData = {
+            id: 9,
+            name: "The Professional Driver's Encyclopedia",
+            short_name: "Driver's Encyclopedia",
+            description: "The most comprehensive professional driver training resource ever created. 9 Volumes covering every aspect of professional driving, vehicle technology, safety, fleet management, and financial intelligence.",
+            icon: "fa-graduation-cap",
+            color: "#ffd700",
+            price: 15000,
+            lessons_count: 96,
+            volumes: [
+                { number: 1, title: "Professional Driver Fundamentals", chapters: 10 },
+                { number: 2, title: "Professional Driving Skills", chapters: 10 },
+                { number: 3, title: "Road Safety", chapters: 10 },
+                { number: 4, title: "Fleet Management", chapters: 10 },
+                { number: 5, title: "Smart Vehicle Ownership & Financial Intelligence", chapters: 10 },
+                { number: 6, title: "Vehicle Technology", chapters: 10 },
+                { number: 7, title: "Emergency Response", chapters: 10 },
+                { number: 8, title: "Professional Inspections", chapters: 10 },
+                { number: 9, title: "Kenya Driver Handbook", chapters: 10 }
+            ]
+        };
 
-// ============================================
-// LOAD UPLOADED VOLUMES FROM SUPABASE
-// ============================================
-async function loadUploadedVolumes() {
-    if (!supabaseClient) {
-        console.warn('⚠️ No supabase client available');
-        return [];
-    }
-    try {
-        const { data, error } = await supabaseClient
-            .from('volumes')
-            .select('*')
-            .eq('course_id', ENCYCLOPEDIA_COURSE_ID)
-            .order('volume_number');
-        
-        if (error) {
-            console.error('❌ Error loading volumes:', error);
-            return [];
+        // ============================================
+        // HELPERS
+        // ============================================
+        function showToast(msg, type) {
+            type = type || 'info';
+            var container = document.getElementById('toast-container');
+            var toast = document.createElement('div');
+            toast.className = 'toast';
+            var icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
+            toast.innerHTML = icon + ' ' + msg;
+            container.appendChild(toast);
+            setTimeout(function() { if (toast.parentNode) toast.remove(); }, 5000);
         }
-        uploadedVolumes = data || [];
-        volumesLoaded = true;
-        return uploadedVolumes;
-    } catch (e) {
-        console.error('❌ Exception loading volumes:', e);
-        return [];
-    }
-}
 
-// ============================================
-// QUIZ SESSION TRACKING
-// ============================================
-function getQuizSession() {
-    var saved = localStorage.getItem('mei_quiz_session');
-    if (saved) {
-        try { return JSON.parse(saved); } catch (e) {}
-    }
-    return { startTime: null, totalQuestions: 0, correctAnswers: 0, attemptedQuestions: 0 };
-}
-
-function saveQuizSession(data) {
-    localStorage.setItem('mei_quiz_session', JSON.stringify(data));
-}
-
-function getQuizScore() {
-    return getQuizSession().correctAnswers || 0;
-}
-
-function getQuizAttempted() {
-    return getQuizSession().attemptedQuestions || 0;
-}
-
-function getQuizTimeElapsed() {
-    var session = getQuizSession();
-    if (!session.startTime) return '00:00';
-    var elapsed = Math.floor((Date.now() - session.startTime) / 1000);
-    var mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
-    var secs = String(elapsed % 60).padStart(2, '0');
-    return mins + ':' + secs;
-}
-
-function resetQuizSession() {
-    localStorage.removeItem('mei_quiz_session');
-}
-
-// ============================================
-// DATA FETCHING
-// ============================================
-async function fetchUserEnrollments() {
-    if (!currentUser) { userEnrollments = {}; return; }
-    try {
-        var enrollments = await MEI.getUserEnrollments(currentUser.id);
-        userEnrollments = {};
-        enrollments.forEach(function(e) { userEnrollments[e.course_id] = true; });
-    } catch (e) {
-        console.warn('Error fetching enrollments:', e);
-    }
-}
-
-async function fetchUserProgress() {
-    userProgress = {};
-    if (!currentUser) return;
-    for (var courseId in userEnrollments) {
-        if (userEnrollments.hasOwnProperty(courseId)) {
-            try {
-                var result = await MEI.getUserProgress(currentUser.id, parseInt(courseId));
-                userProgress[courseId] = result.progress || 0;
-            } catch (e) {
-                userProgress[courseId] = 0;
-            }
+        function toggleMobileMenu() {
+            var links = document.getElementById('navLinks');
+            if (links) links.classList.toggle('show');
         }
-    }
-}
 
-async function loadData() {
-    try {
-        var results = await Promise.all([MEI.getAllCourses(), MEI.getAllQuizQuestions()]);
-        courses = results[0] || [];
-        quizQuestions = results[1] || [];
-        
-        var existing = courses.find(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
-        if (!existing) {
-            courses.push({
-                id: ENCYCLOPEDIA_COURSE_ID,
-                name: encyclopediaData.name,
-                short_name: encyclopediaData.short_name,
-                description: encyclopediaData.description,
-                icon: encyclopediaData.icon,
-                color: encyclopediaData.color,
-                price: encyclopediaData.price,
-                lessons_count: encyclopediaData.lessons_count,
-                is_encyclopedia: true
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;' } [m];
             });
         }
-        
-        currentUser = await MEI.getCurrentUser();
-        if (currentUser) {
-            await fetchUserEnrollments();
-            await fetchUserProgress();
+
+        function isEnrolled(courseId) {
+            return userEnrollments[courseId] === true;
         }
-        updateAuthUI();
-        return true;
-    } catch (error) {
-        console.error('Load data error:', error);
-        return false;
-    }
-}
 
-// ============================================
-// AUTHENTICATION
-// ============================================
-function updateAuthUI() {
-    var container = document.getElementById('authButtons');
-    if (!container) return;
-    if (currentUser) {
-        container.innerHTML = '<div class="user-badge"><i class="fas fa-user-check"></i> ' + escapeHtml(currentUser.full_name || currentUser.email.split('@')[0] || 'User') + '</div><button onclick="window.logout()" class="btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</button>';
-        document.getElementById('navDashboard').style.display = 'inline-block';
-    } else {
-        container.innerHTML = '<button onclick="window.showAuthModal(\'login\')" class="btn-outline btn-sm"><i class="fas fa-key"></i> Login</button><button onclick="window.showAuthModal(\'signup\')" class="btn-primary btn-sm"><i class="fas fa-user-plus"></i> Sign Up</button>';
-        document.getElementById('navDashboard').style.display = 'none';
-    }
-}
-
-async function logout() {
-    await MEI.signOut();
-    currentUser = null;
-    userEnrollments = {};
-    userProgress = {};
-    updateAuthUI();
-    navigateTo('home');
-    showToast('Logged out successfully', 'info');
-}
-
-function showAuthModal(mode) {
-    document.getElementById('modal-root').innerHTML = '<div class="modal" style="display:flex;"><div class="modal-content"><h2 style="text-align:center;">' + (mode === 'login' ? '🔐 Welcome Back' : '📝 Create Account') + '</h2>' + (mode === 'signup' ? '<input type="text" id="signupName" placeholder="Full Name">' : '') + '<input type="email" id="authEmail" placeholder="Email"><input type="password" id="authPassword" placeholder="Password (min 6)"><button class="btn btn-primary" style="width:100%" onclick="window.handleAuth(\'' + mode + '\')">' + (mode === 'login' ? 'Login' : 'Sign Up') + '</button><p style="margin-top:1rem;text-align:center;">' + (mode === 'login' ? 'No account? ' : 'Have account? ') + '<span style="color:var(--primary);cursor:pointer;" onclick="window.showAuthModal(\'' + (mode === 'login' ? 'signup' : 'login') + '\')">' + (mode === 'login' ? 'Sign Up' : 'Login') + '</span></p><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="window.closeAuthModal()">Cancel</button></div></div>';
-}
-
-function closeAuthModal() {
-    document.getElementById('modal-root').innerHTML = '';
-}
-
-async function handleAuth(mode) {
-    var email = document.getElementById('authEmail').value.trim();
-    var password = document.getElementById('authPassword').value;
-    var fullName = document.getElementById('signupName') ? document.getElementById('signupName').value.trim() : '';
-
-    if (!email || !password) { showToast('Enter email and password', 'error'); return; }
-    if (password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
-
-    if (mode === 'signup') {
-        var result = await MEI.signUp(email, password, fullName);
-        if (result.success) {
-            showToast('Account created! Please check your email to verify.', 'success');
-            showAuthModal('login');
-        } else {
-            showToast(result.error, 'error');
+        function hasQuizAccess() {
+            return isEnrolled(QUIZ_COURSE_ID);
         }
-    } else {
-        var result = await MEI.signIn(email, password);
-        if (result.success) {
-            await loadData();
-            closeAuthModal();
-            showToast('Welcome back!', 'success');
-            renderPage(currentPage);
-        } else {
-            showToast(result.error, 'error');
-        }
-    }
-}
 
-// ============================================
-// COURSE ENROLLMENT
-// ============================================
-async function enrollCourse(courseId) {
-    if (!currentUser) { showAuthModal('login'); return; }
-    var course = courses.find(function(c) { return c.id === courseId; });
-    if (!course) return;
-
-    if (isEnrolled(courseId)) {
-        showToast('You are already enrolled in this course!', 'info');
-        return;
-    }
-
-    if (course.price > 0) {
-        pendingCourse = course;
-        showPaymentModal(course);
-    } else {
-        var result = await MEI.createEnrollment(currentUser.id, courseId, 0);
-        if (result.success) {
-            userEnrollments[courseId] = true;
-            showToast('✅ Successfully enrolled in ' + course.name + '!', 'success');
-            if (currentPage === 'courses') renderCourses();
-            else if (currentPage === 'home') renderHome();
-            else if (currentPage === 'quiz') { renderQuiz(); }
-        } else {
-            showToast('Enrollment failed. Please try again.', 'error');
-        }
-    }
-}
-
-function showPaymentModal(course) {
-    document.getElementById('modal-root').innerHTML = '<div class="payment-modal" id="paymentModal"><div class="payment-card"><div class="mpesa-logo"><i class="fas fa-money-bill-wave"></i></div><h2>M-Pesa Payment</h2><p style="margin:0.8rem 0;">Course: <strong>' + escapeHtml(course.name) + '</strong></p><p style="font-size:1.6rem;color:var(--primary);">KES ' + course.price.toLocaleString() + '</p><p style="font-size:12px;color:var(--text-muted);">Paybill: <strong>4095377</strong> | Account: <strong>' + course.id + '</strong></p><div class="phone-input"><span>+254</span><input type="tel" id="mpesaPhone" placeholder="712345678" autocomplete="off"></div><p style="font-size:12px;opacity:0.7;">Enter your M-Pesa number to receive payment prompt</p><button class="btn btn-primary" id="payNowBtn" style="width:100%;margin-top:0.8rem;" onclick="window.processPayment()"><i class="fas fa-arrow-right"></i> Pay Now</button><button class="btn btn-outline" style="width:100%;margin-top:0.5rem;" onclick="window.closePaymentModal()">Cancel</button></div></div>';
-}
-
-function closePaymentModal() {
-    if (pendingCheckoutInterval) clearInterval(pendingCheckoutInterval);
-    document.getElementById('modal-root').innerHTML = '';
-    pendingCourse = null;
-}
-
-// ============================================
-// PROCESS PAYMENT
-// ============================================
-async function processPayment() {
-    var phone = document.getElementById('mpesaPhone').value.trim();
-    if (!phone) { 
-        showToast('Please enter your M-Pesa phone number', 'error'); 
-        return; 
-    }
-    if (!pendingCourse || !currentUser) {
-        showToast('Payment information missing. Please try again.', 'error');
-        return;
-    }
-
-    var payBtn = document.getElementById('payNowBtn');
-    if (payBtn) { 
-        payBtn.disabled = true; 
-        payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...'; 
-    }
-
-    showToast('Initiating payment... Please wait.', 'info');
-
-    try {
-        if (!MEI || typeof MEI.initiateMpesaPayment !== 'function') {
-            showToast('Payment service not available. Please refresh.', 'error');
-            if (payBtn) { 
-                payBtn.disabled = false; 
-                payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; 
+        // ============================================
+        // QUIZ SESSION (localStorage)
+        // ============================================
+        function getQuizSession() {
+            var saved = localStorage.getItem('mei_quiz_session');
+            if (saved) {
+                try { return JSON.parse(saved); } catch (e) {}
             }
-            return;
+            return { startTime: null, totalQuestions: 0, correctAnswers: 0, attemptedQuestions: 0 };
         }
 
-        var result = await MEI.initiateMpesaPayment(
-            phone,
-            pendingCourse.price,
-            pendingCourse.id,
-            currentUser.id,
-            currentUser.email,
-            pendingCourse.name
-        );
-
-        if (!result || !result.success) {
-            showToast(result?.error || 'Payment initiation failed', 'error');
-            if (payBtn) { 
-                payBtn.disabled = false; 
-                payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; 
-            }
-            return;
+        function saveQuizSession(data) {
+            localStorage.setItem('mei_quiz_session', JSON.stringify(data));
         }
 
-        showToast('✅ Payment request sent! Check your phone for M-Pesa prompt.', 'success');
-        if (payBtn) payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Waiting for confirmation...';
-
-        var attempts = 0;
-        var maxAttempts = 30;
-        var paidCourse = pendingCourse;
-        
-        if (pendingCheckoutInterval) {
-            clearInterval(pendingCheckoutInterval);
-            pendingCheckoutInterval = null;
+        function getQuizScore() {
+            return getQuizSession().correctAnswers || 0;
         }
-        
-        pendingCheckoutInterval = setInterval(async function() {
-            attempts++;
+
+        function getQuizAttempted() {
+            return getQuizSession().attemptedQuestions || 0;
+        }
+
+        function getQuizTimeElapsed() {
+            var session = getQuizSession();
+            if (!session.startTime) return '00:00';
+            var elapsed = Math.floor((Date.now() - session.startTime) / 1000);
+            var mins = String(Math.floor(elapsed / 60)).padStart(2, '0');
+            var secs = String(elapsed % 60).padStart(2, '0');
+            return mins + ':' + secs;
+        }
+
+        function resetQuizSession() {
+            localStorage.removeItem('mei_quiz_session');
+        }
+
+        // ============================================
+        // DATA FETCHING
+        // ============================================
+        async function fetchUserEnrollments() {
+            if (!currentUser) { userEnrollments = {}; return; }
             try {
-                var status = await MEI.checkPaymentStatus(result.checkoutRequestID);
+                var enrollments = await MEI.getUserEnrollments(currentUser.id);
+                userEnrollments = {};
+                enrollments.forEach(function(e) { userEnrollments[e.course_id] = true; });
+            } catch (e) { console.warn('Enrollments error:', e); }
+        }
 
-                if (status && status.success && status.status === 'completed') {
-                    clearInterval(pendingCheckoutInterval);
-                    pendingCheckoutInterval = null;
-                    
-                    var enrollResult = await MEI.createEnrollment(
-                        currentUser.id, 
-                        paidCourse.id, 
-                        paidCourse.price, 
-                        status.transaction_id || 'MPESA-' + Date.now()
-                    );
-                    
-                    if (enrollResult && enrollResult.success) {
-                        userEnrollments[paidCourse.id] = true;
-                        showToast('✅ Payment successful! Course unlocked.', 'success');
-                        closePaymentModal();
-                        navigateTo('courses');
-                    } else {
-                        showToast('Payment successful but enrollment failed. Contact support.', 'error');
-                        closePaymentModal();
-                    }
-                } else if ((status && status.status === 'failed') || attempts >= maxAttempts) {
-                    clearInterval(pendingCheckoutInterval);
-                    pendingCheckoutInterval = null;
-                    
-                    if (attempts >= maxAttempts) {
-                        showToast('⏰ Payment confirmation timed out. Check your M-Pesa messages.', 'warning');
-                    } else {
-                        showToast('❌ Payment failed: ' + (status?.error || 'Unknown error'), 'error');
-                    }
-                    
-                    if (payBtn) { 
-                        payBtn.disabled = false; 
-                        payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; 
-                    }
-                }
-            } catch (err) {
-                console.error('Status check error:', err);
-                if (attempts >= maxAttempts) {
-                    clearInterval(pendingCheckoutInterval);
-                    pendingCheckoutInterval = null;
-                    showToast('⏰ Payment status check timed out.', 'warning');
-                    if (payBtn) { 
-                        payBtn.disabled = false; 
-                        payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; 
+        async function fetchUserProgress() {
+            userProgress = {};
+            if (!currentUser) return;
+            for (var courseId in userEnrollments) {
+                if (userEnrollments.hasOwnProperty(courseId)) {
+                    try {
+                        var result = await MEI.getUserProgress(currentUser.id, parseInt(courseId));
+                        userProgress[courseId] = result.progress || 0;
+                    } catch (e) {
+                        userProgress[courseId] = 0;
                     }
                 }
             }
-        }, 3000);
-
-    } catch (error) {
-        console.error('Payment error:', error);
-        showToast(error.message || 'Payment failed', 'error');
-        if (payBtn) { 
-            payBtn.disabled = false; 
-            payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; 
         }
-    }
-}
 
-// ============================================
-// QUIZ FUNCTIONS
-// ============================================
-function renderQuiz() {
-    if (!hasQuizAccess()) {
-        var quizCourse = courses.find(function(c) { return c.id === QUIZ_COURSE_ID; });
-        var courseName = quizCourse ? quizCourse.name : '📚 QUIZ BANK';
-        
-        document.getElementById('page-content').innerHTML = 
-            '<div class="container" style="padding-top:100px;max-width:600px;">' +
-                '<div class="card" style="text-align:center;padding:40px 20px;">' +
+        async function loadUploadedVolumes() {
+            if (!window.supabaseClient) return [];
+            try {
+                var { data, error } = await window.supabaseClient
+                    .from('volumes')
+                    .select('*')
+                    .eq('course_id', ENCYCLOPEDIA_COURSE_ID)
+                    .order('volume_number');
+                if (error) { console.error('Volumes error:', error); return []; }
+                uploadedVolumes = data || [];
+                volumesLoaded = true;
+                return uploadedVolumes;
+            } catch (e) {
+                console.error('Load volumes error:', e);
+                return [];
+            }
+        }
+
+        async function loadData() {
+            try {
+                var results = await Promise.all([MEI.getAllCourses(), MEI.getAllQuizQuestions()]);
+                courses = results[0] || [];
+                quizQuestions = results[1] || [];
+
+                // Ensure Encyclopedia is in the list
+                var existing = courses.find(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
+                if (!existing) {
+                    courses.push({
+                        id: ENCYCLOPEDIA_COURSE_ID,
+                        name: encyclopediaData.name,
+                        short_name: encyclopediaData.short_name,
+                        description: encyclopediaData.description,
+                        icon: encyclopediaData.icon,
+                        color: encyclopediaData.color,
+                        price: encyclopediaData.price,
+                        lessons_count: encyclopediaData.lessons_count,
+                        is_encyclopedia: true
+                    });
+                }
+
+                currentUser = await MEI.getCurrentUser();
+                if (currentUser) {
+                    await fetchUserEnrollments();
+                    await fetchUserProgress();
+                }
+                updateAuthUI();
+                return true;
+            } catch (error) {
+                console.error('Load data error:', error);
+                return false;
+            }
+        }
+
+        // ============================================
+        // AUTH
+        // ============================================
+        function updateAuthUI() {
+            var container = document.getElementById('authButtons');
+            if (!container) return;
+            if (currentUser) {
+                container.innerHTML =
+                    '<div class="user-badge"><i class="fas fa-user-check"></i> ' +
+                    escapeHtml(currentUser.full_name || currentUser.email.split('@')[0] || 'User') +
+                    '</div>' +
+                    '<button onclick="window.logout()" class="btn btn-outline btn-sm"><i class="fas fa-sign-out-alt"></i> Logout</button>';
+                document.getElementById('navDashboard').style.display = 'inline-block';
+            } else {
+                container.innerHTML =
+                    '<button onclick="window.showAuthModal(\'login\')" class="btn btn-outline btn-sm"><i class="fas fa-key"></i> Login</button>' +
+                    '<button onclick="window.showAuthModal(\'signup\')" class="btn btn-primary btn-sm"><i class="fas fa-user-plus"></i> Sign Up</button>';
+                document.getElementById('navDashboard').style.display = 'none';
+            }
+        }
+
+        async function logout() {
+            await MEI.signOut();
+            currentUser = null;
+            userEnrollments = {};
+            userProgress = {};
+            updateAuthUI();
+            navigateTo('home');
+            showToast('Logged out', 'info');
+        }
+
+        function showAuthModal(mode) {
+            document.getElementById('modal-root').innerHTML =
+                '<div class="modal"><div class="modal-content">' +
+                '<h2 style="text-align:center;">' + (mode === 'login' ? '🔐 Welcome Back' : '📝 Create Account') + '</h2>' +
+                (mode === 'signup' ? '<input type="text" id="signupName" placeholder="Full Name">' : '') +
+                '<input type="email" id="authEmail" placeholder="Email">' +
+                '<input type="password" id="authPassword" placeholder="Password (min 6)">' +
+                '<button class="btn btn-primary btn-block" onclick="window.handleAuth(\'' + mode + '\')">' +
+                (mode === 'login' ? 'Login' : 'Sign Up') + '</button>' +
+                '<p style="margin-top:1rem;text-align:center;font-size:0.9rem;">' +
+                (mode === 'login' ? 'No account? ' : 'Have account? ') +
+                '<span style="color:var(--primary);cursor:pointer;font-weight:600;" onclick="window.showAuthModal(\'' +
+                (mode === 'login' ? 'signup' : 'login') + '\')">' +
+                (mode === 'login' ? 'Sign Up' : 'Login') + '</span></p>' +
+                '<button class="btn btn-outline btn-block" onclick="window.closeAuthModal()">Cancel</button>' +
+                '</div></div>';
+        }
+
+        function closeAuthModal() {
+            document.getElementById('modal-root').innerHTML = '';
+        }
+
+        async function handleAuth(mode) {
+            var email = document.getElementById('authEmail').value.trim();
+            var password = document.getElementById('authPassword').value;
+            var fullName = document.getElementById('signupName') ? document.getElementById('signupName').value.trim() : '';
+
+            if (!email || !password) { showToast('Enter email and password', 'error'); return; }
+            if (password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
+
+            if (mode === 'signup') {
+                var result = await MEI.signUp(email, password, fullName);
+                if (result.success) {
+                    showToast('Account created! Please verify your email.', 'success');
+                    showAuthModal('login');
+                } else {
+                    showToast(result.error, 'error');
+                }
+            } else {
+                var result = await MEI.signIn(email, password);
+                if (result.success) {
+                    await loadData();
+                    closeAuthModal();
+                    showToast('Welcome back!', 'success');
+                    renderPage(currentPage);
+                } else {
+                    showToast(result.error, 'error');
+                }
+            }
+        }
+
+        // ============================================
+        // ENROLLMENT & PAYMENT
+        // ============================================
+        async function enrollCourse(courseId) {
+            if (!currentUser) { showAuthModal('login'); return; }
+            var course = courses.find(function(c) { return c.id === courseId; });
+            if (!course) return;
+
+            if (isEnrolled(courseId)) {
+                showToast('You are already enrolled!', 'info');
+                return;
+            }
+
+            if (course.price > 0) {
+                pendingCourse = course;
+                showPaymentModal(course);
+            } else {
+                var result = await MEI.createEnrollment(currentUser.id, courseId, 0);
+                if (result.success) {
+                    userEnrollments[courseId] = true;
+                    showToast('✅ Enrolled in ' + course.name + '!', 'success');
+                    renderPage(currentPage);
+                } else {
+                    showToast('Enrollment failed. Try again.', 'error');
+                }
+            }
+        }
+
+        function showPaymentModal(course) {
+            document.getElementById('modal-root').innerHTML =
+                '<div class="payment-modal"><div class="payment-card">' +
+                '<div class="mpesa-logo"><i class="fas fa-money-bill-wave"></i></div>' +
+                '<h2 style="text-align:center;">M-Pesa Payment</h2>' +
+                '<p style="margin:0.6rem 0;text-align:center;">Course: <strong>' + escapeHtml(course.name) + '</strong></p>' +
+                '<p style="font-size:1.8rem;text-align:center;color:var(--primary);font-weight:800;">KES ' + course.price
+                .toLocaleString() + '</p>' +
+                '<p style="font-size:12px;text-align:center;color:var(--text-muted);">Paybill: <strong>4095377</strong> | Account: <strong>' +
+                course.id + '</strong></p>' +
+                '<div class="phone-input"><span>+254</span><input type="tel" id="mpesaPhone" placeholder="712345678" autocomplete="off"></div>' +
+                '<p style="font-size:12px;opacity:0.6;text-align:center;">Enter your M-Pesa number to receive the prompt</p>' +
+                '<button class="btn btn-primary btn-block" id="payNowBtn" onclick="window.processPayment()"><i class="fas fa-arrow-right"></i> Pay Now</button>' +
+                '<button class="btn btn-outline btn-block" style="margin-top:0.5rem;" onclick="window.closePaymentModal()">Cancel</button>' +
+                '</div></div>';
+        }
+
+        function closePaymentModal() {
+            if (pendingCheckoutInterval) clearInterval(pendingCheckoutInterval);
+            document.getElementById('modal-root').innerHTML = '';
+            pendingCourse = null;
+        }
+
+        async function processPayment() {
+            var phone = document.getElementById('mpesaPhone').value.trim();
+            if (!phone) { showToast('Enter your M-Pesa number', 'error'); return; }
+            if (!pendingCourse || !currentUser) { showToast('Payment info missing', 'error'); return; }
+
+            var payBtn = document.getElementById('payNowBtn');
+            if (payBtn) {
+                payBtn.disabled = true;
+                payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending…';
+            }
+
+            showToast('Initiating payment…', 'info');
+
+            try {
+                if (!MEI || typeof MEI.initiateMpesaPayment !== 'function') {
+                    showToast('Payment service unavailable. Refresh.', 'error');
+                    if (payBtn) { payBtn.disabled = false;
+                        payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
+                    return;
+                }
+
+                var result = await MEI.initiateMpesaPayment(
+                    phone,
+                    pendingCourse.price,
+                    pendingCourse.id,
+                    currentUser.id,
+                    currentUser.email,
+                    pendingCourse.name
+                );
+
+                if (!result || !result.success) {
+                    showToast(result?.error || 'Payment initiation failed', 'error');
+                    if (payBtn) { payBtn.disabled = false;
+                        payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
+                    return;
+                }
+
+                showToast('✅ Payment request sent! Check your phone.', 'success');
+                if (payBtn) payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Waiting…';
+
+                var attempts = 0,
+                    maxAttempts = 30;
+                var paidCourse = pendingCourse;
+
+                if (pendingCheckoutInterval) clearInterval(pendingCheckoutInterval);
+                pendingCheckoutInterval = setInterval(async function() {
+                    attempts++;
+                    try {
+                        var status = await MEI.checkPaymentStatus(result.checkoutRequestID);
+                        if (status && status.success && status.status === 'completed') {
+                            clearInterval(pendingCheckoutInterval);
+                            pendingCheckoutInterval = null;
+                            var enrollResult = await MEI.createEnrollment(
+                                currentUser.id,
+                                paidCourse.id,
+                                paidCourse.price,
+                                status.transaction_id || 'MPESA-' + Date.now()
+                            );
+                            if (enrollResult && enrollResult.success) {
+                                userEnrollments[paidCourse.id] = true;
+                                showToast('✅ Payment successful! Course unlocked.', 'success');
+                                closePaymentModal();
+                                navigateTo('courses');
+                            } else {
+                                showToast('Payment OK but enrollment failed. Contact support.', 'error');
+                                closePaymentModal();
+                            }
+                        } else if ((status && status.status === 'failed') || attempts >= maxAttempts) {
+                            clearInterval(pendingCheckoutInterval);
+                            pendingCheckoutInterval = null;
+                            if (attempts >= maxAttempts) {
+                                showToast('⏰ Payment confirmation timed out.', 'warning');
+                            } else {
+                                showToast('❌ Payment failed: ' + (status?.error || 'Unknown'), 'error');
+                            }
+                            if (payBtn) { payBtn.disabled = false;
+                                payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
+                        }
+                    } catch (err) {
+                        console.error('Status check error:', err);
+                        if (attempts >= maxAttempts) {
+                            clearInterval(pendingCheckoutInterval);
+                            pendingCheckoutInterval = null;
+                            showToast('⏰ Payment status check timed out.', 'warning');
+                            if (payBtn) { payBtn.disabled = false;
+                                payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
+                        }
+                    }
+                }, 3000);
+
+            } catch (error) {
+                console.error('Payment error:', error);
+                showToast(error.message || 'Payment failed', 'error');
+                if (payBtn) { payBtn.disabled = false;
+                    payBtn.innerHTML = '<i class="fas fa-arrow-right"></i> Pay Now'; }
+            }
+        }
+
+        // ============================================
+        // VIEW COURSE
+        // ============================================
+        function viewCourse(courseId) {
+            if (courseId === QUIZ_COURSE_ID) {
+                navigateTo('quiz');
+                return;
+            }
+            if (courseId === ENCYCLOPEDIA_COURSE_ID) {
+                viewEncyclopedia();
+                return;
+            }
+            if (isEnrolled(courseId)) {
+                window.location.href = 'course-detail.html?id=' + courseId;
+            } else {
+                enrollCourse(courseId);
+            }
+        }
+
+        // ============================================
+        // ENCYCLOPEDIA
+        // ============================================
+        function viewEncyclopedia() {
+            if (!isEnrolled(ENCYCLOPEDIA_COURSE_ID)) {
+                enrollCourse(ENCYCLOPEDIA_COURSE_ID);
+                return;
+            }
+            loadUploadedVolumes().then(function() {
+                renderEncyclopedia();
+            }).catch(function() {
+                renderEncyclopedia();
+            });
+        }
+
+        function renderEncyclopedia() {
+            var progress = userProgress[ENCYCLOPEDIA_COURSE_ID] || 0;
+
+            var volumeCardsHtml = encyclopediaData.volumes.map(function(vol) {
+                var uploaded = uploadedVolumes.find(function(v) { return v.volume_number === vol.number; });
+                var hasContent = uploaded && uploaded.content && uploaded.content.length > 0;
+                var statusText = hasContent ? '📖 Available' : '⏳ Pending';
+                return '<div class="volume-card" onclick="window.openVolumeDetail(' + vol.number + ')">' +
+                    (hasContent ? '<span class="available-badge"><i class="fas fa-check-circle"></i> Available</span>' :
+                        '') +
+                    '<div class="vol-number">' + String(vol.number).padStart(2, '0') + '</div>' +
+                    '<div class="vol-title">' + escapeHtml(vol.title) + '</div>' +
+                    '<div class="vol-meta">' + vol.chapters + ' chapters</div>' +
+                    '<button class="btn btn-gold btn-sm" style="margin-top:0.6rem;" onclick="event.stopPropagation(); window.openVolumeDetail(' +
+                    vol.number + ')">' +
+                    '<i class="fas fa-book-open"></i> View' +
+                    '</button>' +
+                    '</div>';
+            }).join('');
+
+            document.getElementById('page-content').innerHTML =
+                '<div class="container" style="padding-top:90px;max-width:1000px;">' +
+                '<div class="card gold-card" style="border-color:var(--gold);">' +
+                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">' +
+                '<h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> ' +
+                escapeHtml(encyclopediaData.name) +
+                ' <span class="badge badge-gold">⭐ Premium</span></h2>' +
+                '<div>' +
+                '<button class="btn btn-outline btn-sm" onclick="window.refreshVolumes()"><i class="fas fa-sync-alt"></i> Refresh</button>' +
+                '<button class="btn btn-outline btn-sm" onclick="window.navigateTo(\'courses\')"><i class="fas fa-arrow-left"></i> Back</button>' +
+                '</div>' +
+                '</div>' +
+                '<p style="margin:0.5rem 0;opacity:0.8;">' + escapeHtml(encyclopediaData.description) + '</p>' +
+                '<div style="display:flex;gap:1.2rem;flex-wrap:wrap;font-size:0.8rem;color:var(--text-muted);">' +
+                '<span><i class="fas fa-book"></i> 9 Volumes</span>' +
+                '<span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' +
+                '<span><i class="fas fa-users"></i> 5,000+ students</span>' +
+                '<span><i class="fas fa-upload" style="color:var(--gold);"></i> ' +
+                (uploadedVolumes ? uploadedVolumes.filter(function(v) { return v.content && v.content.length > 0; })
+                    .length : 0) +
+                ' volumes available</span>' +
+                '</div>' +
+                '<div class="progress-section">' +
+                '<div class="progress-label"><span>Encyclopedia Progress</span><span>' + progress + '%</span></div>' +
+                '<div class="progress-bar-small"><div class="progress-fill gold" style="width:' + progress +
+                '%;"></div></div>' +
+                '</div>' +
+                '<div style="background:rgba(255,215,0,0.06);border-left:3px solid var(--gold);padding:0.8rem 1rem;border-radius:8px;margin:0.6rem 0;">' +
+                '<span style="font-size:1.1rem;">📚</span>' +
+                '<span style="font-size:0.9rem;margin-left:0.5rem;"><strong style="color:var(--gold);">The Complete Professional Driver\'s Encyclopedia</strong> — Click any volume to view its full content.</span>' +
+                '</div>' +
+                '<div style="margin:1.2rem 0;">' +
+                '<h3 style="color:var(--gold);margin-bottom:0.6rem;">📚 All Volumes</h3>' +
+                '<div class="volume-grid">' + volumeCardsHtml + '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>';
+        }
+
+        function openVolumeDetail(volumeNumber) {
+            var vol = encyclopediaData.volumes.find(function(v) { return v.number === volumeNumber; });
+            if (!vol) { showToast('Volume not found', 'error'); return; }
+
+            var uploaded = uploadedVolumes.find(function(v) { return v.volume_number === volumeNumber; });
+            var hasContent = uploaded && uploaded.content && uploaded.content.length > 0;
+            var statusClass = hasContent ? 'available' : 'pending';
+            var statusText = hasContent ? '📖 Available' : '⏳ Pending';
+            var content = hasContent ? uploaded.content : 'This volume has not been uploaded yet. Check back soon!';
+
+            var modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.id = 'volumeDetailModal';
+            modal.innerHTML =
+                '<div class="modal-content" style="max-width:700px;border-color:var(--gold);max-height:90vh;overflow-y:auto;">' +
+                '<button style="float:right;background:none;border:none;color:var(--text-muted);font-size:1.6rem;cursor:pointer;" onclick="window.closeVolumeDetail()">&times;</button>' +
+                '<h2 style="color:var(--gold);">Volume ' + vol.number + ': ' + escapeHtml(vol.title) +
+                ' <span class="badge ' + (hasContent ? 'badge-gold' : '') + '" style="background:' + (hasContent ?
+                    'rgba(0,255,136,0.15)' : 'rgba(255,165,2,0.15)') + ';color:' + (hasContent ? 'var(--primary)' :
+                    '#ffa502') + ';">' + statusText + '</span></h2>' +
+                '<p style="color:var(--text-muted);font-size:0.85rem;">' + vol.chapters + ' chapters</p>' +
+                '<div style="margin-top:0.8rem;background:rgba(0,0,0,0.2);border-radius:12px;padding:1rem;max-height:55vh;overflow-y:auto;white-space:pre-wrap;font-size:0.92rem;line-height:1.8;color:#e0e8f0;">' +
+                escapeHtml(content) +
+                '</div>' +
+                '<button class="btn btn-outline btn-sm" style="margin-top:1rem;" onclick="window.closeVolumeDetail()">Close</button>' +
+                '</div>';
+            document.body.appendChild(modal);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeVolumeDetail() {
+            var modal = document.getElementById('volumeDetailModal');
+            if (modal) { modal.remove();
+                document.body.style.overflow = ''; }
+        }
+
+        function refreshVolumes() {
+            showToast('🔄 Refreshing volumes…', 'info');
+            loadUploadedVolumes().then(function() {
+                if (currentPage === 'encyclopedia') renderEncyclopedia();
+                else viewEncyclopedia();
+                showToast('✅ Volumes refreshed', 'success');
+            });
+        }
+
+        // ============================================
+        // QUIZ
+        // ============================================
+        function renderQuiz() {
+            if (!hasQuizAccess()) {
+                var quizCourse = courses.find(function(c) { return c.id === QUIZ_COURSE_ID; });
+                var courseName = quizCourse ? quizCourse.name : '📚 QUIZ BANK';
+                document.getElementById('page-content').innerHTML =
+                    '<div class="container" style="padding-top:100px;max-width:600px;">' +
+                    '<div class="card" style="text-align:center;padding:40px 20px;">' +
                     '<i class="fas fa-lock" style="font-size:3rem;color:#ff4757;margin-bottom:1rem;"></i>' +
                     '<h2>🔒 Quiz Bank Locked</h2>' +
                     '<p style="margin:1rem 0;color:var(--text-muted);">' +
-                        'You need to enroll in the <strong>' + escapeHtml(courseName) + '</strong> course to access 1000+ NTSA-style exam questions.' +
+                    'You need to enroll in the <strong>' + escapeHtml(courseName) +
+                    '</strong> course to access 1000+ NTSA-style exam questions.' +
                     '</p>' +
-                    '<div style="font-size:1.2rem;color:var(--primary);margin:0.5rem 0;">' + 
-                        (quizCourse && quizCourse.price === 0 ? 'FREE' : 'KES ' + (quizCourse ? quizCourse.price.toLocaleString() : '0')) + 
+                    '<div style="font-size:1.2rem;color:var(--primary);margin:0.5rem 0;">' +
+                    (quizCourse && quizCourse.price === 0 ? 'FREE' : 'KES ' + (quizCourse ? quizCourse.price
+                        .toLocaleString() : '0')) +
                     '</div>' +
                     '<button class="btn btn-primary" onclick="window.enrollCourse(' + QUIZ_COURSE_ID + ')">' +
-                        '<i class="fas fa-graduation-cap"></i> Enroll Now' +
+                    '<i class="fas fa-graduation-cap"></i> Enroll Now' +
                     '</button>' +
                     '<button class="btn btn-outline" style="margin-top:0.5rem;" onclick="window.navigateTo(\'courses\')">' +
-                        '<i class="fas fa-arrow-left"></i> Browse Courses' +
+                    '<i class="fas fa-arrow-left"></i> Browse Courses' +
                     '</button>' +
-                '</div>' +
-            '</div>';
-        return;
-    }
+                    '</div></div>';
+                return;
+            }
 
-    if (quizState.questions.length === 0 && quizQuestions.length) {
-        var session = getQuizSession();
-        if (!session.startTime) {
-            session.startTime = Date.now();
-            session.totalQuestions = quizQuestions.length;
-            saveQuizSession(session);
-        }
-        
-        quizState.questions = quizQuestions.map(function(q) {
-            return {
-                id: q.id,
-                category: q.category,
-                question: q.question,
-                options: [q.option_a, q.option_b, q.option_c, q.option_d],
-                correct: q.correct_option,
-                explanation: q.explanation,
-                image_url: q.image_url
-            };
-        });
-        
-        var savedSession = getQuizSession();
-        quizState.score = savedSession.correctAnswers || 0;
-        var attempted = savedSession.attemptedQuestions || 0;
-        for (var i = 0; i < attempted && i < quizState.questions.length; i++) {
-            quizState.userAnswers[i] = quizState.questions[i].correct;
-        }
-    }
+            if (quizState.questions.length === 0 && quizQuestions.length) {
+                var session = getQuizSession();
+                if (!session.startTime) {
+                    session.startTime = Date.now();
+                    session.totalQuestions = quizQuestions.length;
+                    saveQuizSession(session);
+                }
+                quizState.questions = quizQuestions.map(function(q) {
+                    return {
+                        id: q.id,
+                        category: q.category,
+                        question: q.question,
+                        options: [q.option_a, q.option_b, q.option_c, q.option_d],
+                        correct: q.correct_option,
+                        explanation: q.explanation,
+                        image_url: q.image_url
+                    };
+                });
+                var savedSession = getQuizSession();
+                quizState.score = savedSession.correctAnswers || 0;
+                var attempted = savedSession.attemptedQuestions || 0;
+                for (var i = 0; i < attempted && i < quizState.questions.length; i++) {
+                    quizState.userAnswers[i] = quizState.questions[i].correct;
+                }
+            }
 
-    if (quizState.questions.length === 0) {
-        document.getElementById('page-content').innerHTML =
-            '<div class="container" style="padding-top:100px;"><div class="card"><h2>No quiz questions available</h2></div></div>';
-        return;
-    }
+            if (quizState.questions.length === 0) {
+                document.getElementById('page-content').innerHTML =
+                    '<div class="container" style="padding-top:100px;"><div class="card"><h2>No questions available</h2></div></div>';
+                return;
+            }
 
-    if (quizState.currentIndex >= quizState.questions.length) {
-        var percent = Math.round((quizState.score / quizState.questions.length) * 100);
-        var timeElapsed = getQuizTimeElapsed();
-        document.getElementById('page-content').innerHTML =
-            '<div class="container" style="padding-top:100px;max-width:800px;">' +
-                '<div class="card" style="text-align:center;">' +
+            if (quizState.currentIndex >= quizState.questions.length) {
+                var percent = Math.round((quizState.score / quizState.questions.length) * 100);
+                var timeElapsed = getQuizTimeElapsed();
+                document.getElementById('page-content').innerHTML =
+                    '<div class="container" style="padding-top:100px;max-width:800px;">' +
+                    '<div class="card" style="text-align:center;">' +
                     '<h2>🎉 Quiz Complete!</h2>' +
-                    '<p>Score: <strong>' + quizState.score + '</strong> / ' + quizState.questions.length + ' (' + percent + '%)</p>' +
-                    '<div class="progress-bar"><div class="progress-fill" style="width:' + percent + '%;"></div></div>' +
-                    '<p style="margin-top:0.5rem;">⏱️ Time: ' + timeElapsed + '</p>' +
+                    '<p style="font-size:1.1rem;">Score: <strong>' + quizState.score + '</strong> / ' + quizState
+                    .questions.length + ' (' + percent + '%)</p>' +
+                    '<div class="progress-bar-small" style="margin:0.8rem auto;max-width:300px;"><div class="progress-fill" style="width:' +
+                    percent + '%;"></div></div>' +
+                    '<p style="margin-top:0.4rem;">⏱️ Time: ' + timeElapsed + '</p>' +
                     '<button class="btn btn-primary" onclick="window.resetQuiz()">Restart Quiz</button>' +
                     '<button class="btn btn-outline" onclick="window.navigateTo(\'home\')">Back Home</button>' +
+                    '</div></div>';
+                return;
+            }
+
+            var q = quizState.questions[quizState.currentIndex];
+            var hasAnswered = quizState.userAnswers[quizState.currentIndex] !== undefined;
+            var timeElapsed = getQuizTimeElapsed();
+
+            var imageHtml = q.image_url ?
+                '<img class="quiz-image" src="' + q.image_url + '" alt="Quiz illustration" loading="lazy">' :
+                '<div class="quiz-image-placeholder">📷 No image available</div>';
+
+            var optionsHtml = q.options.map(function(opt, idx) {
+                var classes = 'quiz-option';
+                if (hasAnswered && idx === q.correct) classes += ' correct';
+                if (hasAnswered && idx === quizState.userAnswers[quizState.currentIndex] && idx !== q.correct)
+                    classes += ' wrong';
+                var onclick = !hasAnswered ? 'window.selectAnswer(' + idx + ')' : '';
+                return '<div class="' + classes + '" onclick="' + onclick +
+                    '"><span style="font-weight:600;">' + String.fromCharCode(65 + idx) +
+                    '.</span> ' + escapeHtml(opt) + '</div>';
+            }).join('');
+
+            var answeredHtml = '';
+            if (hasAnswered) {
+                var isCorrect = quizState.userAnswers[quizState.currentIndex] === q.correct;
+                answeredHtml =
+                    '<div style="margin-top:0.8rem;padding:0.8rem;background:rgba(0,255,136,0.08);border-radius:12px;">' +
+                    '<i class="fas ' + (isCorrect ? 'fa-check-circle' : 'fa-times-circle') + '" style="color:' + (
+                        isCorrect ? 'var(--primary)' : '#ff4757') + ';"></i> ' +
+                    '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong>' +
+                    '<p style="margin-top:4px;font-size:0.88rem;opacity:0.85;">' + escapeHtml(q.explanation) +
+                    '</p>' +
+                    '<div class="quiz-nav-buttons">' +
+                    '<button class="btn btn-outline btn-sm" onclick="window.previousQuestion()">Previous</button>' +
+                    '<button class="btn btn-primary btn-sm" onclick="window.nextQuestion()">Next</button>' +
+                    '</div></div>';
+            } else {
+                answeredHtml =
+                    '<p style="margin-top:0.8rem;text-align:center;font-size:0.85rem;opacity:0.7;"><i class="fas fa-hand-pointer"></i> Click an option to answer</p>';
+            }
+
+            document.getElementById('page-content').innerHTML =
+                '<div class="container" style="padding-top:90px;max-width:800px;">' +
+                '<div class="card">' +
+                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.3rem;font-size:0.8rem;color:var(--text-muted);">' +
+                '<span>' + escapeHtml(q.category || '') + '</span>' +
+                '<span>' + (quizState.currentIndex + 1) + '/' + quizState.questions.length + '</span>' +
+                '<span>⏱️ ' + timeElapsed + '</span>' +
                 '</div>' +
-            '</div>';
-        return;
-    }
+                imageHtml +
+                '<h3 style="margin:0.8rem 0;font-size:1.1rem;line-height:1.5;">' + escapeHtml(q.question) +
+                '</h3>' +
+                '<div>' + optionsHtml + '</div>' +
+                answeredHtml +
+                '</div></div>';
+        }
 
-    var q = quizState.questions[quizState.currentIndex];
-    var hasAnswered = quizState.userAnswers[quizState.currentIndex] !== undefined;
-    var timeElapsed = getQuizTimeElapsed();
+        function selectAnswer(idx) {
+            if (quizState.userAnswers[quizState.currentIndex] !== undefined) return;
+            var q = quizState.questions[quizState.currentIndex];
+            quizState.userAnswers[quizState.currentIndex] = idx;
+            if (idx === q.correct) quizState.score++;
+            var session = getQuizSession();
+            session.correctAnswers = quizState.score;
+            session.attemptedQuestions = quizState.userAnswers.filter(function(a) { return a !== undefined; }).length;
+            saveQuizSession(session);
+            renderQuiz();
+        }
 
-    var imageHtml = '';
-    if (q.image_url) {
-        imageHtml = '<img class="quiz-image" src="' + q.image_url + '" alt="Quiz illustration" loading="lazy">';
-    } else {
-        imageHtml = '<div class="quiz-image-placeholder">📷 No image available</div>';
-    }
+        function previousQuestion() {
+            if (quizState.currentIndex > 0) { quizState.currentIndex--;
+                renderQuiz(); }
+        }
 
-    var optionsHtml = q.options.map(function(opt, idx) {
-        var classes = 'quiz-option';
-        if (hasAnswered && idx === q.correct) classes += ' correct';
-        if (hasAnswered && idx === quizState.userAnswers[quizState.currentIndex] && idx !== q.correct) classes += ' wrong';
-        var onclick = !hasAnswered ? 'window.selectAnswer(' + idx + ')' : '';
-        return '<div class="' + classes + '" onclick="' + onclick + '"><span style="font-weight:600;">' + String.fromCharCode(65+idx) + '.</span> ' + escapeHtml(opt) + '</div>';
-    }).join('');
+        function nextQuestion() {
+            if (quizState.userAnswers[quizState.currentIndex] === undefined) {
+                showToast('Please answer first', 'warning');
+                return;
+            }
+            quizState.currentIndex++;
+            renderQuiz();
+        }
 
-    var answeredHtml = '';
-    if (hasAnswered) {
-        var isCorrect = quizState.userAnswers[quizState.currentIndex] === q.correct;
-        answeredHtml = '<div style="margin-top:0.8rem;padding:0.8rem;background:rgba(0,255,136,0.1);border-radius:12px;">' +
-            '<i class="fas ' + (isCorrect ? 'fa-check-circle' : 'fa-times-circle') + '"></i>' +
-            '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong>' +
-            '<p style="margin-top:4px;font-size:0.9rem;">' + escapeHtml(q.explanation) + '</p>' +
-            '<div class="quiz-nav-buttons">' +
-                '<button class="btn btn-outline btn-sm" onclick="window.previousQuestion()">Previous</button>' +
-                '<button class="btn btn-primary btn-sm" onclick="window.nextQuestion()">Next</button>' +
-            '</div>' +
-        '</div>';
-    } else {
-        answeredHtml = '<p style="margin-top:0.8rem;text-align:center;font-size:0.9rem;"><i class="fas fa-hand-pointer"></i> Click on an option to answer</p>';
-    }
+        function resetQuiz() {
+            quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
+            resetQuizSession();
+            var newSession = { startTime: Date.now(), totalQuestions: quizQuestions.length, correctAnswers: 0,
+                attemptedQuestions: 0 };
+            saveQuizSession(newSession);
+            renderQuiz();
+        }
 
-    document.getElementById('page-content').innerHTML =
-        '<div class="container" style="padding-top:90px;max-width:800px;">' +
-            '<div class="card">' +
-                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.3rem;">' +
-                    '<span class="category-tag">' + escapeHtml(q.category || '') + '</span>' +
-                    '<span style="font-size:0.9rem;">' + (quizState.currentIndex+1) + '/' + quizState.questions.length + '</span>' +
-                    '<span style="font-size:0.9rem;">⏱️ ' + timeElapsed + '</span>' +
-                '</div>' +
-                imageHtml + 
-                '<h3 style="margin:0.8rem 0;font-size:1.1rem;">' + escapeHtml(q.question) + '</h3>' +
-                '<div>' + optionsHtml + '</div>' + 
-                answeredHtml + 
-            '</div>' +
-        '</div>';
-}
+        // ============================================
+        // PAGE RENDERERS
+        // ============================================
+        function renderHome() {
+            var totalModules = courses.reduce(function(sum, c) { return sum + (c.lessons_count || 0); }, 0);
+            var freeCount = courses.filter(function(c) { return c.price === 0; }).length;
+            var quizScore = getQuizScore();
+            var quizAttempted = getQuizAttempted();
 
-function selectAnswer(idx) {
-    if (quizState.userAnswers[quizState.currentIndex] !== undefined) return;
-    var q = quizState.questions[quizState.currentIndex];
-    quizState.userAnswers[quizState.currentIndex] = idx;
-    if (idx === q.correct) quizState.score++;
-    
-    var session = getQuizSession();
-    session.correctAnswers = quizState.score;
-    session.attemptedQuestions = quizState.userAnswers.filter(function(a) { return a !== undefined; }).length;
-    saveQuizSession(session);
-    
-    renderQuiz();
-}
-
-function previousQuestion() { 
-    if (quizState.currentIndex > 0) { 
-        quizState.currentIndex--; 
-        renderQuiz(); 
-    } 
-}
-
-function nextQuestion() {
-    if (quizState.userAnswers[quizState.currentIndex] === undefined) { 
-        showToast('Please answer the current question first', 'warning'); 
-        return; 
-    }
-    quizState.currentIndex++;
-    renderQuiz();
-}
-
-function resetQuiz() {
-    quizState = { currentIndex: 0, score: 0, userAnswers: [], questions: [] };
-    resetQuizSession();
-    var newSession = { 
-        startTime: Date.now(), 
-        totalQuestions: quizQuestions.length, 
-        correctAnswers: 0, 
-        attemptedQuestions: 0 
-    };
-    saveQuizSession(newSession);
-    renderQuiz();
-}
-
-// ============================================
-// VIEW COURSE
-// ============================================
-function viewCourse(courseId) {
-    if (courseId === QUIZ_COURSE_ID) {
-        navigateTo('quiz');
-        return;
-    }
-    if (courseId === ENCYCLOPEDIA_COURSE_ID) {
-        viewEncyclopedia();
-        return;
-    }
-    if (isEnrolled(courseId)) {
-        window.location.href = 'course-detail.html?id=' + courseId;
-    } else {
-        enrollCourse(courseId);
-    }
-}
-
-// ============================================
-// ENCYCLOPEDIA VIEW - VOLUME CARDS MATCHING ADMIN DASHBOARD
-// ============================================
-function viewEncyclopedia() {
-    if (!isEnrolled(ENCYCLOPEDIA_COURSE_ID)) {
-        enrollCourse(ENCYCLOPEDIA_COURSE_ID);
-        return;
-    }
-    loadUploadedVolumes().then(function() {
-        renderEncyclopedia();
-    }).catch(function(err) {
-        console.error('Error loading volumes:', err);
-        renderEncyclopedia();
-    });
-}
-
-function renderEncyclopedia() {
-    var progress = userProgress[ENCYCLOPEDIA_COURSE_ID] || 0;
-    
-    // Build volume cards - matching admin dashboard style
-    var volumeCardsHtml = encyclopediaData.volumes.map(function(vol) {
-        // Check if this volume has been uploaded
-        var uploaded = uploadedVolumes.find(function(v) { return v.volume_number === vol.number; });
-        var hasContent = uploaded && uploaded.content && uploaded.content.length > 0;
-        var statusText = hasContent ? '📖 Available' : '⏳ Pending';
-        var statusClass = hasContent ? 'available' : 'pending';
-        
-        return '<div class="volume-card" onclick="window.openVolumeDetail(' + vol.number + ')">' +
-            (hasContent ? '<span class="available-badge"><i class="fas fa-check-circle"></i> Available</span>' : '') +
-            '<div class="vol-number">' + String(vol.number).padStart(2, '0') + '</div>' +
-            '<div class="vol-title">' + escapeHtml(vol.title) + '</div>' +
-            '<div class="vol-meta">' + vol.chapters + ' chapters</div>' +
-            '<div class="vol-actions">' +
-                '<button class="btn btn-gold btn-sm" onclick="event.stopPropagation(); window.openVolumeDetail(' + vol.number + ')">' +
-                    '<i class="fas fa-book-open"></i> View Content' +
-                '</button>' +
-            '</div>' +
-        '</div>';
-    }).join('');
-    
-    document.getElementById('page-content').innerHTML =
-        '<div class="container" style="padding-top:90px;max-width:1000px;">' +
-            '<div class="card gold-card" style="border-color:var(--gold);">' +
-                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">' +
-                    '<h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> ' + escapeHtml(encyclopediaData.name) + ' <span class="badge badge-gold">⭐ Premium</span></h2>' +
-                    '<div>' +
-                        '<button class="btn btn-outline btn-sm" onclick="window.refreshVolumes()"><i class="fas fa-sync-alt"></i> Refresh</button>' +
-                        '<button class="btn btn-outline btn-sm" onclick="window.navigateTo(\'courses\')"><i class="fas fa-arrow-left"></i> Back</button>' +
-                    '</div>' +
-                '</div>' +
-                '<p style="margin:0.5rem 0;opacity:0.8;">' + escapeHtml(encyclopediaData.description) + '</p>' +
-                '<div class="lesson-meta" style="display:flex;gap:1rem;flex-wrap:wrap;font-size:0.8rem;color:var(--text-muted);">' +
+            // Encyclopedia Hero
+            var enc = courses.find(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
+            var encHtml = '';
+            if (enc) {
+                encHtml =
+                    '<div class="enc-hero" onclick="window.viewCourse(' + enc.id + ')">' +
+                    '<div class="enc-icon"><i class="fas fa-graduation-cap"></i></div>' +
+                    '<div class="enc-body">' +
+                    '<h3>' + escapeHtml(enc.name) + ' <span class="badge badge-gold">⭐ Premium</span></h3>' +
+                    '<p>' + escapeHtml(enc.description.substring(0, 140)) + '…</p>' +
+                    '<div class="enc-meta">' +
                     '<span><i class="fas fa-book"></i> 9 Volumes</span>' +
                     '<span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' +
                     '<span><i class="fas fa-users"></i> 5,000+ students</span>' +
-                    '<span><i class="fas fa-upload" style="color:var(--gold);"></i> ' + (uploadedVolumes ? uploadedVolumes.filter(function(v) { return v.content && v.content.length > 0; }).length : 0) + ' volumes available</span>' +
-                '</div>' +
-                '<div class="progress-section">' +
-                    '<div class="progress-label"><span>Encyclopedia Progress</span><span>' + progress + '%</span></div>' +
-                    '<div class="progress-bar-small"><div class="progress-fill gold" style="width:' + progress + '%;"></div></div>' +
-                '</div>' +
-                '<div class="info-box" style="background:rgba(255,215,0,0.08);border-left:3px solid var(--gold);padding:0.8rem 1rem;border-radius:8px;margin:0.5rem 0;">' +
-                    '<span style="font-size:1.2rem;">📚</span>' +
-                    '<span style="font-size:0.9rem;margin-left:0.5rem;"><strong style="color:var(--gold);">The Complete Professional Driver\'s Encyclopedia</strong> — Click any volume to view its full content.</span>' +
-                '</div>' +
-                
-                // Volume Cards Grid - matching admin dashboard
-                '<div style="margin:1rem 0;">' +
-                    '<h3 style="color:var(--gold);">📚 All Volumes</h3>' +
-                    '<div class="volume-grid">' + volumeCardsHtml + '</div>' +
-                '</div>' +
-            '</div>' +
-        '</div>';
-}
-
-// ============================================
-// OPEN VOLUME DETAIL MODAL
-// ============================================
-function openVolumeDetail(volumeNumber) {
-    var vol = encyclopediaData.volumes.find(function(v) { return v.number === volumeNumber; });
-    if (!vol) {
-        showToast('Volume not found', 'error');
-        return;
-    }
-    
-    // Find uploaded content
-    var uploaded = uploadedVolumes.find(function(v) { return v.volume_number === volumeNumber; });
-    var hasContent = uploaded && uploaded.content && uploaded.content.length > 0;
-    var statusText = hasContent ? '📖 Available' : '⏳ Pending';
-    var statusClass = hasContent ? 'available' : 'pending';
-    var content = hasContent ? uploaded.content : 'This volume has not been uploaded yet. Check back soon!';
-    
-    // Build modal
-    var modal = document.createElement('div');
-    modal.className = 'volume-detail-modal';
-    modal.id = 'volumeDetailModal';
-    modal.innerHTML = 
-        '<div class="modal-body">' +
-            '<button class="close-btn" onclick="window.closeVolumeDetail()">&times;</button>' +
-            '<h2>Volume ' + vol.number + ': ' + escapeHtml(vol.title) + 
-                ' <span class="status-badge ' + statusClass + '">' + statusText + '</span>' +
-            '</h2>' +
-            '<p style="color:var(--text-muted);font-size:0.85rem;">' + vol.chapters + ' chapters</p>' +
-            '<div class="content">' + escapeHtml(content) + '</div>' +
-            '<div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">' +
-                '<button class="btn btn-outline btn-sm" onclick="window.closeVolumeDetail()">Close</button>' +
-            '</div>' +
-        '</div>';
-    
-    document.body.appendChild(modal);
-    document.body.style.overflow = 'hidden';
-}
-
-function closeVolumeDetail() {
-    var modal = document.getElementById('volumeDetailModal');
-    if (modal) {
-        modal.remove();
-        document.body.style.overflow = '';
-    }
-}
-
-// Close modal on Escape key
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeVolumeDetail();
-    }
-});
-
-// ============================================
-// REFRESH VOLUMES
-// ============================================
-function refreshVolumes() {
-    showToast('🔄 Refreshing volumes...', 'info');
-    loadUploadedVolumes().then(function() {
-        if (currentPage === 'encyclopedia') {
-            renderEncyclopedia();
-        } else {
-            viewEncyclopedia();
-        }
-        showToast('✅ Volumes refreshed', 'success');
-    });
-}
-
-// ============================================
-// RESOURCES PANEL
-// ============================================
-function renderResourcesPanel() {
-    var resources = [
-        { icon: 'fa-file-pdf', label: 'Driver\'s Handbook (PDF)', color: 'gold' },
-        { icon: 'fa-file-pdf', label: 'Vehicle Inspection Guide', color: '' },
-        { icon: 'fa-file-pdf', label: 'Road Signs Reference', color: '' },
-        { icon: 'fa-file-excel', label: 'Maintenance Checklist', color: '' },
-        { icon: 'fa-file-pdf', label: 'Emergency Procedures', color: 'gold' },
-        { icon: 'fa-file-pdf', label: 'Fuel Efficiency Guide', color: '' },
-        { icon: 'fa-file-pdf', label: 'NTSA Exam Prep', color: '' },
-        { icon: 'fa-file-pdf', label: 'Fleet Management Guide', color: 'gold' }
-    ];
-    
-    var resourcesHtml = resources.map(function(r) {
-        var iconClass = r.color === 'gold' ? 'icon gold' : 'icon';
-        return '<div class="resource-item" onclick="window.showToast(\'📄 Downloading ' + r.label + '...\', \'info\')">' +
-            '<span class="' + iconClass + '"><i class="fas ' + r.icon + '"></i></span>' +
-            '<span>' + escapeHtml(r.label) + '</span>' +
-        '</div>';
-    }).join('');
-    
-    return '<div class="resources-panel">' +
-        '<h3><i class="fas fa-download" style="color:var(--gold);"></i> Resources & Downloads</h3>' +
-        '<div class="resources-grid">' + resourcesHtml + '</div>' +
-    '</div>';
-}
-
-// ============================================
-// PAGE RENDERING
-// ============================================
-async function renderDashboard() {
-    if (!currentUser) { navigateTo('home'); return; }
-    var myCourses = courses.filter(function(c) { return isEnrolled(c.id); });
-    var quizScore = getQuizScore();
-    var quizAttempted = getQuizAttempted();
-    
-    var coursesHtml = myCourses.map(function(c) {
-        var progress = userProgress[c.id] || 0;
-        var isQuiz = c.id === QUIZ_COURSE_ID;
-        var isEncyclopedia = c.id === ENCYCLOPEDIA_COURSE_ID;
-        var quizDisplay = '';
-        
-        if (isQuiz && hasQuizAccess()) {
-            quizDisplay = '<div class="quiz-stats">' +
-                '<span><i class="fas fa-check-circle" style="color:var(--primary);"></i> Score: <span class="score-value">' + quizScore + '</span></span>' +
-                '<span><i class="fas fa-clock" style="color:var(--text-muted);"></i> ' + quizAttempted + '/' + quizQuestions.length + ' attempted</span>' +
-            '</div>';
-        }
-        
-        var badgeClass = isEncyclopedia ? 'badge badge-gold' : 'badge';
-        var badgeText = isEncyclopedia ? '⭐ Premium' : 'Enrolled';
-        var iconColor = isEncyclopedia ? 'var(--gold)' : c.color;
-        var progressFillClass = isEncyclopedia ? 'progress-fill gold' : 'progress-fill';
-        
-        return '<div class="card' + (isEncyclopedia ? ' gold-card' : '') + '" onclick="window.viewCourse(' + c.id + ')">' +
-            '<i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + iconColor + '"></i>' +
-            '<h3>' + escapeHtml(c.short_name) + ' <span class="' + badgeClass + '">' + badgeText + '</span></h3>' +
-            '<p>' + escapeHtml((c.description || '').substring(0, 100)) + '...</p>' +
-            quizDisplay +
-            '<div class="progress-section">' +
-                '<div class="progress-label">' +
-                    '<span>' + (isQuiz ? 'Quiz Progress' : 'Course Progress') + '</span>' +
-                    '<span>' + progress + '%</span>' +
-                '</div>' +
-                '<div class="progress-bar-small">' +
-                    '<div class="' + progressFillClass + '" style="width:' + progress + '%;"></div>' +
-                '</div>' +
-            '</div>' +
-            '<button class="btn ' + (isEncyclopedia ? 'btn-gold' : 'btn-primary') + '" style="margin-top:0.8rem;width:100%;justify-content:center;">' +
-                '<i class="fas fa-arrow-right"></i> ' + (isQuiz ? 'Continue Quiz' : (isEncyclopedia ? 'Open Encyclopedia' : 'Continue Learning')) +
-            '</button>' +
-        '</div>';
-    }).join('');
-    
-    if (myCourses.length === 0) {
-        coursesHtml = '<div class="card" style="text-align:center;"><i class="fas fa-shopping-cart" style="font-size:2.5rem;color:var(--primary);"></i><h3>No Courses Yet</h3><button class="btn btn-primary" onclick="window.navigateTo(\'courses\')">Browse Courses</button></div>';
-    }
-    
-    document.getElementById('page-content').innerHTML = 
-        '<div style="padding-top:80px;">' +
-            '<div class="container">' +
-                '<h1 class="section-title">My <span>Dashboard</span></h1>' +
-                '<div class="stats-bar">' +
-                    '<div class="stat-item"><h3>' + myCourses.length + '</h3><p>Enrolled Courses</p></div>' +
-                    '<div class="stat-item"><h3>' + quizQuestions.length + '</h3><p>Quiz Questions</p></div>' +
-                    '<div class="stat-item"><h3>' + (hasQuizAccess() ? quizScore + '/' + quizQuestions.length : '🔒') + '</h3><p>Quiz Score ' + (hasQuizAccess() ? '' : '(Locked)') + '</p></div>' +
-                    '<div class="stat-item"><h3>' + courses.length + '</h3><p>Available Courses</p></div>' +
-                '</div>' +
-                '<h2 style="font-size:1.2rem;margin:1rem 0;"><i class="fas fa-book-open"></i> My Courses</h2>' +
-                '<div class="grid">' + coursesHtml + '</div>' +
-                renderResourcesPanel() +
-            '</div>' +
-        '</div>';
-}
-
-function renderHome() {
-    var totalModules = courses.reduce(function(sum, c) { return sum + (c.lessons_count || 0); }, 0);
-    var freeCount = courses.filter(function(c) { return c.price === 0; }).length;
-    var quizScore = getQuizScore();
-    var quizAttempted = getQuizAttempted();
-    
-    var coursesHtml = courses.slice(0, 4).map(function(c) {
-        var isQuiz = c.id === QUIZ_COURSE_ID;
-        var isEncyclopedia = c.id === ENCYCLOPEDIA_COURSE_ID;
-        var progress = userProgress[c.id] || 0;
-        var quizDisplay = '';
-        
-        if (isQuiz && hasQuizAccess()) {
-            quizDisplay = '<div class="quiz-stats">' +
-                '<span><i class="fas fa-check-circle" style="color:var(--primary);"></i> Score: <span class="score-value">' + quizScore + '</span></span>' +
-                '<span><i class="fas fa-clock" style="color:var(--text-muted);"></i> ' + quizAttempted + '/' + quizQuestions.length + ' attempted</span>' +
-            '</div>';
-        }
-        
-        var badgeHtml = isEncyclopedia ? 
-            '<span class="badge badge-gold">⭐ Premium</span>' : 
-            (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '');
-        var lockHtml = isQuiz && !isEnrolled(c.id) ? ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '';
-        var iconColor = isEncyclopedia ? 'var(--gold)' : c.color;
-        var priceClass = isEncyclopedia ? 'course-price gold' : 'course-price';
-        var btnClass = isEncyclopedia ? 'btn btn-gold' : 'btn btn-primary';
-        var progressFillClass = isEncyclopedia ? 'progress-fill gold' : 'progress-fill';
-        
-        return '<div class="card' + (isEncyclopedia ? ' gold-card' : '') + '" onclick="window.viewCourse(' + c.id + ')">' +
-            '<i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + iconColor + '"></i>' +
-            '<h3>' + escapeHtml(c.short_name) + badgeHtml + lockHtml + '</h3>' +
-            '<p>' + escapeHtml((c.description || '').substring(0, 120)) + '...</p>' +
-            quizDisplay +
-            '<div class="progress-section">' +
-                '<div class="progress-label">' +
-                    '<span>' + (isQuiz ? 'Quiz Progress' : 'Course Progress') + '</span>' +
-                    '<span>' + (isQuiz && hasQuizAccess() ? progress + '%' : '—') + '</span>' +
-                '</div>' +
-                '<div class="progress-bar-small">' +
-                    '<div class="' + progressFillClass + '" style="width:' + (isQuiz && hasQuizAccess() ? progress + '%' : '0%') + ';"></div>' +
-                '</div>' +
-            '</div>' +
-            '<div class="' + priceClass + '">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div>' +
-            '<button class="' + btnClass + '" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue' : 'Enroll Now') + '</button>' +
-        '</div>';
-    }).join('');
-    
-    var enc = courses.find(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
-    var encCard = '';
-    if (enc) {
-        encCard = '<div class="card gold-card" style="border-color:var(--gold);margin-bottom:1.5rem;" onclick="window.viewCourse(' + enc.id + ')">' +
-            '<div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">' +
-                '<i class="fas fa-graduation-cap" style="font-size:2.5rem;color:var(--gold);"></i>' +
-                '<div style="flex:1;">' +
-                    '<h3 style="color:var(--gold);">' + escapeHtml(enc.name) + ' <span class="badge badge-gold">⭐ Premium</span></h3>' +
-                    '<p style="opacity:0.7;font-size:0.9rem;">' + escapeHtml(enc.description.substring(0, 150)) + '...</p>' +
-                    '<div style="display:flex;gap:1rem;flex-wrap:wrap;font-size:0.75rem;color:var(--text-muted);margin-top:0.3rem;">' +
-                        '<span><i class="fas fa-book"></i> 9 Volumes</span>' +
-                        '<span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' +
                     '</div>' +
-                '</div>' +
-                '<button class="btn btn-gold" onclick="event.stopPropagation(); window.enrollCourse(' + enc.id + ')">' +
+                    '</div>' +
+                    '<button class="btn ' + (isEnrolled(enc.id) ? 'btn-gold' : 'btn-primary') +
+                    '" onclick="event.stopPropagation(); window.viewCourse(' + enc.id + ')">' +
                     (isEnrolled(enc.id) ? 'Open Encyclopedia' : 'Enroll Now') +
-                '</button>' +
-            '</div>' +
-        '</div>';
-    }
-    
-    document.getElementById('page-content').innerHTML = 
-        '<div class="hero">' +
-            '<h1>Practice Daily.<br><span>Revise Smarter.</span> <span class="gold">Pass with Confidence.</span></h1>' +
-            '<p>Professional driver training with ' + courses.length + ' comprehensive courses, the complete Professional Driver\'s Encyclopedia, and 1000+ exam questions.</p>' +
-            '<button class="btn btn-primary" onclick="window.navigateTo(\'courses\')">🚀 Explore Courses</button>' +
-            '<button class="btn btn-gold" style="margin-left:0.5rem;" onclick="window.viewCourse(' + ENCYCLOPEDIA_COURSE_ID + ')"><i class="fas fa-book"></i> View Encyclopedia</button>' +
-        '</div>' +
-        '<div class="container">' +
-            '<div class="stats-bar">' +
+                    '</button>' +
+                    '</div>';
+            }
+
+            var coursesHtml = courses.slice(0, 4).map(function(c) {
+                var isQuiz = c.id === QUIZ_COURSE_ID;
+                var isEnc = c.id === ENCYCLOPEDIA_COURSE_ID;
+                var progress = userProgress[c.id] || 0;
+                var quizDisplay = '';
+                if (isQuiz && hasQuizAccess()) {
+                    quizDisplay = '<div class="quiz-stats">' +
+                        '<span><i class="fas fa-check-circle" style="color:var(--primary);"></i> Score: <span class="score-value">' +
+                        quizScore + '</span></span>' +
+                        '<span><i class="fas fa-clock"></i> ' + quizAttempted + '/' + quizQuestions.length +
+                        ' attempted</span>' +
+                        '</div>';
+                }
+                var badgeHtml = isEnc ? '<span class="badge badge-gold">⭐ Premium</span>' :
+                    (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '');
+                var lockHtml = isQuiz && !isEnrolled(c.id) ?
+                    ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '';
+                var iconColor = isEnc ? 'var(--gold)' : c.color;
+                var priceClass = isEnc ? 'course-price gold' : 'course-price';
+                var btnClass = isEnc ? 'btn btn-gold' : 'btn btn-primary';
+                var fillClass = isEnc ? 'progress-fill gold' : 'progress-fill';
+
+                return '<div class="card' + (isEnc ? ' gold-card' : '') + '" onclick="window.viewCourse(' + c.id +
+                    ')">' +
+                    '<i class="fas ' + c.icon + '" style="font-size:2rem;color:' + iconColor + ';"></i>' +
+                    '<h3>' + escapeHtml(c.short_name) + badgeHtml + lockHtml + '</h3>' +
+                    '<p>' + escapeHtml((c.description || '').substring(0, 120)) + '…</p>' +
+                    quizDisplay +
+                    '<div class="progress-section">' +
+                    '<div class="progress-label"><span>' + (isQuiz ? 'Quiz Progress' : 'Progress') +
+                    '</span><span>' + (isQuiz && hasQuizAccess() ? progress + '%' : '—') + '</span></div>' +
+                    '<div class="progress-bar-small"><div class="' + fillClass + '" style="width:' + (isQuiz &&
+                        hasQuizAccess() ? progress + '%' : '0%') + ';"></div></div>' +
+                    '</div>' +
+                    '<div class="' + priceClass + '">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) +
+                    '</div>' +
+                    '<button class="' + btnClass +
+                    '" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' +
+                    (isEnrolled(c.id) ? 'Continue' : 'Enroll Now') +
+                    '</button>' +
+                    '</div>';
+            }).join('');
+
+            document.getElementById('page-content').innerHTML =
+                '<div class="hero">' +
+                '<div class="hero-badge"><span class="dot"></span> Trusted by 5,000+ professional drivers</div>' +
+                '<h1>Practice Daily.<br><span class="highlight">Revise Smarter.</span> <span class="gold">Pass with Confidence.</span></h1>' +
+                '<p>Professional driver training with ' + courses.length +
+                ' comprehensive courses, the complete Professional Driver\'s Encyclopedia, and 1000+ NTSA-style exam questions.</p>' +
+                '<div class="hero-actions">' +
+                '<button class="btn btn-primary btn-lg" onclick="window.navigateTo(\'courses\')">🚀 Explore Courses</button>' +
+                '<button class="btn btn-gold btn-lg" onclick="window.viewCourse(' + ENCYCLOPEDIA_COURSE_ID +
+                ')"><i class="fas fa-book"></i> Encyclopedia</button>' +
+                '</div>' +
+                '</div>' +
+                '<div class="container">' +
+                '<div class="stats-bar">' +
                 '<div class="stat-item"><h3>' + courses.length + '</h3><p>Professional Courses</p></div>' +
                 '<div class="stat-item"><h3 class="gold">9</h3><p>Encyclopedia Volumes</p></div>' +
                 '<div class="stat-item"><h3>' + freeCount + '</h3><p>Free Courses</p></div>' +
                 '<div class="stat-item"><h3>' + quizQuestions.length + '+</h3><p>Quiz Questions</p></div>' +
                 '<div class="stat-item"><h3>' + totalModules + '</h3><p>Training Modules</p></div>' +
-            '</div>' +
-            '<h2 class="section-title">📚 The Professional Driver\'s <span class="gold">Encyclopedia</span></h2>' +
-            encCard +
-            '<h2 class="section-title">Our <span>Courses</span></h2>' +
-            '<div class="grid">' + coursesHtml + '</div>' +
-            renderResourcesPanel() +
-        '</div>';
-}
-
-function renderCourses() {
-    var quizScore = getQuizScore();
-    var quizAttempted = getQuizAttempted();
-    
-    var coursesHtml = courses.map(function(c) {
-        var isQuiz = c.id === QUIZ_COURSE_ID;
-        var isEncyclopedia = c.id === ENCYCLOPEDIA_COURSE_ID;
-        var progress = userProgress[c.id] || 0;
-        var quizDisplay = '';
-        
-        if (isQuiz && hasQuizAccess()) {
-            quizDisplay = '<div class="quiz-stats">' +
-                '<span><i class="fas fa-check-circle" style="color:var(--primary);"></i> Score: <span class="score-value">' + quizScore + '</span></span>' +
-                '<span><i class="fas fa-clock" style="color:var(--text-muted);"></i> ' + quizAttempted + '/' + quizQuestions.length + ' attempted</span>' +
-            '</div>';
+                '</div>' +
+                '<h2 class="section-title">📚 The Professional Driver\'s <span class="gold">Encyclopedia</span></h2>' +
+                encHtml +
+                '<h2 class="section-title">Our <span>Courses</span></h2>' +
+                '<p class="section-subtitle">Choose from our comprehensive collection of driver training courses, designed to help you pass your exams and excel on the road.</p>' +
+                '<div class="grid">' + coursesHtml + '</div>' +
+                '</div>';
         }
-        
-        var badgeHtml = isEncyclopedia ? 
-            '<span class="badge badge-gold">⭐ Premium</span>' : 
-            (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '');
-        var lockHtml = isQuiz && !isEnrolled(c.id) ? ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '';
-        var iconColor = isEncyclopedia ? 'var(--gold)' : c.color;
-        var priceClass = isEncyclopedia ? 'course-price gold' : 'course-price';
-        var btnClass = isEncyclopedia ? 'btn btn-gold' : 'btn btn-primary';
-        var progressFillClass = isEncyclopedia ? 'progress-fill gold' : 'progress-fill';
-        
-        return '<div class="card' + (isEncyclopedia ? ' gold-card' : '') + '" onclick="window.viewCourse(' + c.id + ')">' +
-            '<i class="fas ' + c.icon + '" style="font-size:1.8rem;color:' + iconColor + '"></i>' +
-            '<h3>' + escapeHtml(c.short_name) + badgeHtml + lockHtml + '</h3>' +
-            '<p>' + escapeHtml(c.description || '') + '</p>' +
-            '<div class="lesson-meta" style="display:flex;gap:1rem;flex-wrap:wrap;font-size:0.75rem;color:var(--text-muted);margin:0.3rem 0;">' +
-                (isEncyclopedia ? 
-                    '<span><i class="fas fa-book"></i> 9 Volumes</span><span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' :
-                    '<span><i class="fas fa-book"></i> ' + (c.lessons_count || 10) + ' lessons</span><span><i class="fas fa-clock"></i> ~' + Math.round((c.lessons_count || 10) * 0.3) + 'h</span><span><i class="fas fa-star" style="color:#ffa502;"></i> 4.6</span>'
-                ) +
-            '</div>' +
-            quizDisplay +
-            '<div class="progress-section">' +
-                '<div class="progress-label">' +
-                    '<span>' + (isQuiz ? 'Quiz Progress' : 'Course Progress') + '</span>' +
-                    '<span>' + (isQuiz && hasQuizAccess() ? progress + '%' : '—') + '</span>' +
+
+        function renderCourses() {
+            var quizScore = getQuizScore();
+            var quizAttempted = getQuizAttempted();
+
+            var coursesHtml = courses.map(function(c) {
+                var isQuiz = c.id === QUIZ_COURSE_ID;
+                var isEnc = c.id === ENCYCLOPEDIA_COURSE_ID;
+                var progress = userProgress[c.id] || 0;
+                var quizDisplay = '';
+                if (isQuiz && hasQuizAccess()) {
+                    quizDisplay = '<div class="quiz-stats">' +
+                        '<span><i class="fas fa-check-circle" style="color:var(--primary);"></i> Score: <span class="score-value">' +
+                        quizScore + '</span></span>' +
+                        '<span><i class="fas fa-clock"></i> ' + quizAttempted + '/' + quizQuestions.length +
+                        ' attempted</span>' +
+                        '</div>';
+                }
+                var badgeHtml = isEnc ? '<span class="badge badge-gold">⭐ Premium</span>' :
+                    (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '');
+                var lockHtml = isQuiz && !isEnrolled(c.id) ?
+                    ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '';
+                var iconColor = isEnc ? 'var(--gold)' : c.color;
+                var priceClass = isEnc ? 'course-price gold' : 'course-price';
+                var btnClass = isEnc ? 'btn btn-gold' : 'btn btn-primary';
+                var fillClass = isEnc ? 'progress-fill gold' : 'progress-fill';
+
+                return '<div class="card' + (isEnc ? ' gold-card' : '') + '" onclick="window.viewCourse(' + c.id +
+                    ')">' +
+                    '<i class="fas ' + c.icon + '" style="font-size:2rem;color:' + iconColor + ';"></i>' +
+                    '<h3>' + escapeHtml(c.short_name) + badgeHtml + lockHtml + '</h3>' +
+                    '<p>' + escapeHtml(c.description || '') + '</p>' +
+                    '<div style="display:flex;gap:1rem;flex-wrap:wrap;font-size:0.7rem;color:var(--text-muted);margin:0.2rem 0;">' +
+                    (isEnc ?
+                        '<span><i class="fas fa-book"></i> 9 Volumes</span><span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' :
+                        '<span><i class="fas fa-book"></i> ' + (c.lessons_count || 10) +
+                        ' lessons</span><span><i class="fas fa-clock"></i> ~' + Math.round((c.lessons_count ||
+                            10) * 0.3) + 'h</span>'
+                        ) +
+                    '</div>' +
+                    quizDisplay +
+                    '<div class="progress-section">' +
+                    '<div class="progress-label"><span>' + (isQuiz ? 'Quiz Progress' : 'Progress') +
+                    '</span><span>' + (isQuiz && hasQuizAccess() ? progress + '%' : '—') + '</span></div>' +
+                    '<div class="progress-bar-small"><div class="' + fillClass + '" style="width:' + (isQuiz &&
+                        hasQuizAccess() ? progress + '%' : '0%') + ';"></div></div>' +
+                    '</div>' +
+                    '<div class="' + priceClass + '">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) +
+                    '</div>' +
+                    '<button class="' + btnClass +
+                    '" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' +
+                    (isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now') +
+                    '</button>' +
+                    '</div>';
+            }).join('');
+
+            document.getElementById('page-content').innerHTML =
+                '<div class="container" style="padding-top:90px;">' +
+                '<h1 class="section-title">All <span>Professional Courses</span></h1>' +
+                '<p class="section-subtitle">Choose from our comprehensive collection of driver training courses, including the complete Professional Driver\'s Encyclopedia.</p>' +
+                '<div class="grid">' + coursesHtml + '</div>' +
+                '</div>';
+        }
+
+        async function renderDashboard() {
+            if (!currentUser) { navigateTo('home'); return; }
+            var myCourses = courses.filter(function(c) { return isEnrolled(c.id); });
+            var quizScore = getQuizScore();
+            var quizAttempted = getQuizAttempted();
+
+            var coursesHtml = myCourses.map(function(c) {
+                var progress = userProgress[c.id] || 0;
+                var isQuiz = c.id === QUIZ_COURSE_ID;
+                var isEnc = c.id === ENCYCLOPEDIA_COURSE_ID;
+                var quizDisplay = '';
+                if (isQuiz && hasQuizAccess()) {
+                    quizDisplay = '<div class="quiz-stats">' +
+                        '<span><i class="fas fa-check-circle" style="color:var(--primary);"></i> Score: <span class="score-value">' +
+                        quizScore + '</span></span>' +
+                        '<span><i class="fas fa-clock"></i> ' + quizAttempted + '/' + quizQuestions.length +
+                        ' attempted</span>' +
+                        '</div>';
+                }
+                var iconColor = isEnc ? 'var(--gold)' : c.color;
+                var btnClass = isEnc ? 'btn btn-gold' : 'btn btn-primary';
+                var fillClass = isEnc ? 'progress-fill gold' : 'progress-fill';
+                var badgeText = isEnc ? '⭐ Premium' : 'Enrolled';
+
+                return '<div class="card' + (isEnc ? ' gold-card' : '') + '" onclick="window.viewCourse(' + c.id +
+                    ')">' +
+                    '<i class="fas ' + c.icon + '" style="font-size:2rem;color:' + iconColor + ';"></i>' +
+                    '<h3>' + escapeHtml(c.short_name) + ' <span class="badge">' + badgeText + '</span></h3>' +
+                    '<p>' + escapeHtml((c.description || '').substring(0, 100)) + '…</p>' +
+                    quizDisplay +
+                    '<div class="progress-section">' +
+                    '<div class="progress-label"><span>' + (isQuiz ? 'Quiz Progress' : 'Course Progress') +
+                    '</span><span>' + progress + '%</span></div>' +
+                    '<div class="progress-bar-small"><div class="' + fillClass + '" style="width:' + progress +
+                    '%;"></div></div>' +
+                    '</div>' +
+                    '<button class="' + btnClass +
+                    '" style="margin-top:0.6rem;width:100%;justify-content:center;" onclick="event.stopPropagation(); window.viewCourse(' +
+                    c.id + ')">' +
+                    '<i class="fas fa-arrow-right"></i> ' + (isQuiz ? 'Continue Quiz' : (isEnc ?
+                        'Open Encyclopedia' : 'Continue Learning')) +
+                    '</button>' +
+                    '</div>';
+            }).join('');
+
+            if (myCourses.length === 0) {
+                coursesHtml =
+                    '<div class="card" style="text-align:center;"><i class="fas fa-shopping-cart" style="font-size:2.5rem;color:var(--primary);"></i><h3>No Courses Yet</h3><button class="btn btn-primary" onclick="window.navigateTo(\'courses\')">Browse Courses</button></div>';
+            }
+
+            document.getElementById('page-content').innerHTML =
+                '<div style="padding-top:80px;"><div class="container">' +
+                '<h1 class="section-title">My <span>Dashboard</span></h1>' +
+                '<div class="stats-bar">' +
+                '<div class="stat-item"><h3>' + myCourses.length + '</h3><p>Enrolled Courses</p></div>' +
+                '<div class="stat-item"><h3>' + quizQuestions.length + '</h3><p>Quiz Questions</p></div>' +
+                '<div class="stat-item"><h3>' + (hasQuizAccess() ? quizScore + '/' + quizQuestions.length :
+                    '🔒') + '</h3><p>Quiz Score ' + (hasQuizAccess() ? '' : '(Locked)') + '</p></div>' +
+                '<div class="stat-item"><h3>' + courses.length + '</h3><p>Available Courses</p></div>' +
                 '</div>' +
-                '<div class="progress-bar-small">' +
-                    '<div class="' + progressFillClass + '" style="width:' + (isQuiz && hasQuizAccess() ? progress + '%' : '0%') + ';"></div>' +
-                '</div>' +
-            '</div>' +
-            '<div class="' + priceClass + '">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) + '</div>' +
-            '<button class="' + btnClass + '" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' + (isEnrolled(c.id) ? 'Continue Learning' : 'Enroll Now') + '</button>' +
-        '</div>';
-    }).join('');
-    
-    document.getElementById('page-content').innerHTML = 
-        '<div class="container" style="padding-top:90px;">' +
-            '<h1 class="section-title">All <span>Professional Courses</span></h1>' +
-            '<p style="text-align:center;color:var(--text-muted);margin-bottom:1rem;">Choose from our comprehensive collection of driver training courses, including the complete Professional Driver\'s Encyclopedia</p>' +
-            '<div class="grid">' + coursesHtml + '</div>' +
-            renderResourcesPanel() +
-        '</div>';
-}
+                '<h2 style="font-size:1.2rem;margin:1rem 0;"><i class="fas fa-book-open"></i> My Courses</h2>' +
+                '<div class="grid">' + coursesHtml + '</div>' +
+                '</div></div>';
+        }
 
-async function renderPage(page) {
-    currentPage = page;
-    if (page === 'home') renderHome();
-    else if (page === 'courses') renderCourses();
-    else if (page === 'quiz') { renderQuiz(); }
-    else if (page === 'dashboard') await renderDashboard();
-    else if (page === 'encyclopedia') {
-        await loadUploadedVolumes();
-        renderEncyclopedia();
-    }
-    else renderHome();
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        async function renderPage(page) {
+            currentPage = page;
+            if (page === 'home') renderHome();
+            else if (page === 'courses') renderCourses();
+            else if (page === 'quiz') { renderQuiz(); } else if (page === 'dashboard') await renderDashboard();
+            else if (page === 'encyclopedia') {
+                await loadUploadedVolumes();
+                renderEncyclopedia();
+            } else renderHome();
 
-    document.querySelectorAll('.nav-links button').forEach(function(btn) { btn.classList.remove('active'); });
-    var homeBtn = document.getElementById('navHome');
-    var coursesBtn = document.getElementById('navCourses');
-    var quizBtn = document.getElementById('navQuiz');
-    var dashBtn = document.getElementById('navDashboard');
-    if (page === 'home' && homeBtn) homeBtn.classList.add('active');
-    if (page === 'courses' && coursesBtn) coursesBtn.classList.add('active');
-    if (page === 'quiz' && quizBtn) quizBtn.classList.add('active');
-    if (page === 'dashboard' && dashBtn) dashBtn.classList.add('active');
-    if (window.innerWidth <= 640) {
-        var links = document.getElementById('navLinks');
-        if (links) links.classList.remove('show');
-    }
-    window.scrollTo({ top: 0 });
-}
+            document.querySelectorAll('.nav-links button').forEach(function(btn) { btn.classList.remove('active'); });
+            var homeBtn = document.getElementById('navHome');
+            var coursesBtn = document.getElementById('navCourses');
+            var quizBtn = document.getElementById('navQuiz');
+            var dashBtn = document.getElementById('navDashboard');
+            if (page === 'home' && homeBtn) homeBtn.classList.add('active');
+            if (page === 'courses' && coursesBtn) coursesBtn.classList.add('active');
+            if (page === 'quiz' && quizBtn) quizBtn.classList.add('active');
+            if (page === 'dashboard' && dashBtn) dashBtn.classList.add('active');
+            if (window.innerWidth <= 640) {
+                var links = document.getElementById('navLinks');
+                if (links) links.classList.remove('show');
+            }
+            window.scrollTo({ top: 0 });
+        }
 
-function navigateTo(page) {
-    var currentHashPage = location.hash.slice(1) || 'home';
-    if (currentHashPage === page) {
-        renderPage(page);
-    } else {
-        location.hash = page === 'home' ? '' : page;
-    }
-}
+        function navigateTo(page) {
+            var currentHashPage = location.hash.slice(1) || 'home';
+            if (currentHashPage === page) {
+                renderPage(page);
+            } else {
+                location.hash = page === 'home' ? '' : page;
+            }
+        }
 
-window.addEventListener('hashchange', function() {
-    renderPage(location.hash.slice(1) || 'home');
-});
+        window.addEventListener('hashchange', function() {
+            renderPage(location.hash.slice(1) || 'home');
+        });
 
-// ============================================
-// INITIALIZATION
-// ============================================
-async function init() {
-    if (!MEI) {
-        document.getElementById('page-content').innerHTML = 
-            '<div class="container" style="padding-top:120px;"><div class="card" style="text-align:center;"><i class="fas fa-exclamation-triangle" style="font-size:3rem;color:#ffa502;"></i><h2>Configuration Error</h2><p>MEIDrive API not loaded. Please ensure supabase.js is loaded correctly.</p><button class="btn btn-primary" onclick="location.reload()">Retry</button></div></div>';
-        return;
-    }
-    await loadData();
-    await loadUploadedVolumes();
-    renderPage(location.hash.slice(1) || 'home');
-}
+        // ============================================
+        // INIT
+        // ============================================
+        async function init() {
+            if (!MEI) {
+                document.getElementById('page-content').innerHTML =
+                    '<div class="container" style="padding-top:120px;"><div class="card" style="text-align:center;"><i class="fas fa-exclamation-triangle" style="font-size:3rem;color:#ffa502;"></i><h2>Configuration Error</h2><p>MEIDrive API not loaded. Please ensure supabase.js is loaded correctly.</p><button class="btn btn-primary" onclick="location.reload()">Retry</button></div></div>';
+                return;
+            }
 
-// Expose functions to global scope
-window.navigateTo = navigateTo;
-window.enrollCourse = enrollCourse;
-window.viewCourse = viewCourse;
-window.viewEncyclopedia = viewEncyclopedia;
-window.showAuthModal = showAuthModal;
-window.closeAuthModal = closeAuthModal;
-window.handleAuth = handleAuth;
-window.closePaymentModal = closePaymentModal;
-window.logout = logout;
-window.selectAnswer = selectAnswer;
-window.previousQuestion = previousQuestion;
-window.nextQuestion = nextQuestion;
-window.resetQuiz = resetQuiz;
-window.processPayment = processPayment;
-window.toggleMobileMenu = toggleMobileMenu;
-window.showToast = showToast;
-window.getQuizScore = getQuizScore;
-window.getQuizAttempted = getQuizAttempted;
-window.getQuizTimeElapsed = getQuizTimeElapsed;
-window.ENCYCLOPEDIA_COURSE_ID = ENCYCLOPEDIA_COURSE_ID;
-window.refreshVolumes = refreshVolumes;
-window.openVolumeDetail = openVolumeDetail;
-window.closeVolumeDetail = closeVolumeDetail;
+            // Setup Supabase client for volumes
+            if (window.supabase) {
+                var sbUrl = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
+                var sbKey =
+                    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+                try {
+                    window.supabaseClient = window.supabase.createClient(sbUrl, sbKey);
+                } catch (e) { console.warn('Supabase client init error:', e); }
+            }
 
-if (document.readyState === 'complete') {
-    init();
-} else {
-    document.addEventListener('DOMContentLoaded', init);
-}
-</script>
+            await loadData();
+            await loadUploadedVolumes();
+            renderPage(location.hash.slice(1) || 'home');
+
+            // Scroll shadow
+            window.addEventListener('scroll', function() {
+                var nav = document.getElementById('navbar');
+                if (nav) {
+                    if (window.scrollY > 20) nav.classList.add('scrolled');
+                    else nav.classList.remove('scrolled');
+                }
+            });
+        }
+
+        // ============================================
+        // EXPOSE GLOBALS
+        // ============================================
+        window.navigateTo = navigateTo;
+        window.enrollCourse = enrollCourse;
+        window.viewCourse = viewCourse;
+        window.viewEncyclopedia = viewEncyclopedia;
+        window.showAuthModal = showAuthModal;
+        window.closeAuthModal = closeAuthModal;
+        window.handleAuth = handleAuth;
+        window.closePaymentModal = closePaymentModal;
+        window.logout = logout;
+        window.selectAnswer = selectAnswer;
+        window.previousQuestion = previousQuestion;
+        window.nextQuestion = nextQuestion;
+        window.resetQuiz = resetQuiz;
+        window.processPayment = processPayment;
+        window.toggleMobileMenu = toggleMobileMenu;
+        window.showToast = showToast;
+        window.getQuizScore = getQuizScore;
+        window.getQuizAttempted = getQuizAttempted;
+        window.getQuizTimeElapsed = getQuizTimeElapsed;
+        window.ENCYCLOPEDIA_COURSE_ID = ENCYCLOPEDIA_COURSE_ID;
+        window.refreshVolumes = refreshVolumes;
+        window.openVolumeDetail = openVolumeDetail;
+        window.closeVolumeDetail = closeVolumeDetail;
+
+        // ---- START ----
+        if (document.readyState === 'complete') {
+            init();
+        } else {
+            document.addEventListener('DOMContentLoaded', init);
+        }
+    </script>
+
 </body>
 </html>
