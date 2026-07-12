@@ -350,19 +350,25 @@ var MEI = window.MEIDrive;
 // ============================================
 // SUPABASE CLIENT FOR VOLUMES
 // ============================================
-const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+// Use the existing supabase client from supabase.js instead of creating a new one
+// The MEIDrive already has supabase instance internally
+
 var supabaseClient = null;
-try {
-    if (window.supabase) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    } else {
-        // Fallback: use the global supabase from CDN
-        supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+if (typeof supabase !== 'undefined') {
+    // Use the global supabase client if available
+    supabaseClient = supabase;
+} else if (MEI && MEI._supabase) {
+    supabaseClient = MEI._supabase;
+} else {
+    // Fallback: create a new client only if needed
+    try {
+        var _SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
+        var _SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+        supabaseClient = window.supabase.createClient(_SUPABASE_URL, _SUPABASE_ANON_KEY);
+    } catch (e) {
+        console.warn('Supabase client not available, volumes will not load');
+        supabaseClient = null;
     }
-} catch (e) {
-    console.warn('Supabase client not available, volumes will not load');
-    supabaseClient = null;
 }
 
 // ============================================
@@ -453,7 +459,14 @@ async function loadUploadedVolumes() {
         return [];
     }
     try {
-        const { data, error } = await supabaseClient
+        // Try using the supabase client we have
+        var client = supabaseClient;
+        // If it's a supabase client, it should have 'from' method
+        if (typeof client.from !== 'function') {
+            console.warn('Supabase client does not have from method');
+            return [];
+        }
+        const { data, error } = await client
             .from('volumes')
             .select('*')
             .eq('course_id', ENCYCLOPEDIA_COURSE_ID)
