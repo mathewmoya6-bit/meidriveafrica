@@ -1449,7 +1449,7 @@
         }
 
         // ============================================================
-        // VOLUME UPLOAD TAB — NEW
+        // VOLUME UPLOAD TAB — FIXED SELECTOR ERROR
         // ============================================================
         function renderVolumeUpload(container) {
             const volumesHtml = encyclopediaData.volumes.map(function(v) {
@@ -1459,7 +1459,7 @@
                 const progressWidth = status === 'uploaded' ? '100%' : '0%';
 
                 return `
-                    <div class="volume-card">
+                    <div class="volume-card" data-volume="${v.number}">
                         <div class="volume-number">${String(v.number).padStart(2, '0')}</div>
                         <div class="volume-title">${escapeHtml(v.title)}</div>
                         <div style="font-size:0.7rem;color:var(--text-muted);">${v.chapters || 10} chapters</div>
@@ -1522,7 +1522,7 @@
         }
 
         // ============================================================
-        // VOLUME MANAGEMENT FUNCTIONS
+        // VOLUME MANAGEMENT FUNCTIONS — FIXED SELECTOR ERROR
         // ============================================================
         function uploadVolume(volumeNumber) {
             // Create a file input dialog
@@ -1540,15 +1540,17 @@
                 volumeUploadStatus[volumeNumber] = 'uploading';
                 updateVolumeUI(volumeNumber, 'uploading');
 
-                // Simulate upload progress
+                // Simulate upload progress — FIXED: using data attribute instead of complex selector
                 let progress = 0;
                 const interval = setInterval(function() {
                     progress += 10;
-                    const progressBar = document.querySelector(
-                        `.volume-card:has(.volume-number:contains("${String(volumeNumber).padStart(2, '0')}")) .progress-bar`
-                        );
-                    if (progressBar) {
-                        progressBar.style.width = progress + '%';
+                    // Find the volume card by data-volume attribute
+                    const volumeCard = document.querySelector(`.volume-card[data-volume="${volumeNumber}"]`);
+                    if (volumeCard) {
+                        const progressBar = volumeCard.querySelector('.progress-bar');
+                        if (progressBar) {
+                            progressBar.style.width = progress + '%';
+                        }
                     }
                     if (progress >= 100) {
                         clearInterval(interval);
@@ -1568,22 +1570,21 @@
         }
 
         function updateVolumeUI(volumeNumber, status) {
-            const volumeCards = document.querySelectorAll('.volume-card');
-            volumeCards.forEach(function(card) {
-                const numberSpan = card.querySelector('.volume-number');
-                if (numberSpan && numberSpan.textContent.trim() === String(volumeNumber).padStart(2, '0')) {
-                    const statusEl = card.querySelector('.volume-status');
-                    const progressBar = card.querySelector('.progress-bar');
-                    if (statusEl) {
-                        statusEl.textContent = status === 'uploaded' ? '✅ Uploaded' : status === 'uploading' ? '⏳ Uploading...' :
-                            '⏳ Pending';
-                        statusEl.className = 'volume-status ' + (status === 'uploaded' ? 'uploaded' : 'pending');
-                    }
-                    if (progressBar) {
-                        progressBar.style.width = status === 'uploaded' ? '100%' : status === 'uploading' ? '50%' : '0%';
-                    }
-                }
-            });
+            // FIXED: Using data-volume attribute instead of complex selector
+            const volumeCard = document.querySelector(`.volume-card[data-volume="${volumeNumber}"]`);
+            if (!volumeCard) return;
+
+            const statusEl = volumeCard.querySelector('.volume-status');
+            const progressBar = volumeCard.querySelector('.progress-bar');
+
+            if (statusEl) {
+                statusEl.textContent = status === 'uploaded' ? '✅ Uploaded' : status === 'uploading' ? '⏳ Uploading...' :
+                    '⏳ Pending';
+                statusEl.className = 'volume-status ' + (status === 'uploaded' ? 'uploaded' : 'pending');
+            }
+            if (progressBar) {
+                progressBar.style.width = status === 'uploaded' ? '100%' : status === 'uploading' ? '50%' : '0%';
+            }
         }
 
         function previewVolume(volumeNumber) {
