@@ -28,8 +28,8 @@
     :root { --primary: #00ff88; --primary-dark: #00cc66; --border: rgba(0,255,136,0.25); --text-muted: #a0b3d9; --gold: #ffd700; }
     .navbar { position: fixed; top: 0; left: 0; right: 0; background: rgba(10,25,47,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 1000; padding: 0.8rem 1rem; }
     .nav-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-    .logo { font-size: 1.1rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 6px; text-decoration: none; color: #fff; }
-    .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #0a192f; }
+    .logo { font-size: 1.3rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; text-decoration: none; color: #fff; }
+    .logo-icon { width: 38px; height: 38px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #0a192f; }
     .logo span { color: var(--primary); }
     .nav-links { display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
     .nav-links button { background: transparent; border: none; color: #a0b3d9; padding: 6px 10px; border-radius: 50px; cursor: pointer; transition: 0.2s; font-weight: 500; font-size: 0.8rem; }
@@ -237,20 +237,7 @@
         color: var(--text-muted);
     }
     .volume-card .vol-status {
-        display: inline-block;
-        margin-top: 0.5rem;
-        padding: 2px 14px;
-        border-radius: 50px;
-        font-size: 0.7rem;
-        font-weight: 600;
-    }
-    .volume-card .vol-status.uploaded {
-        background: rgba(0,255,136,0.15);
-        color: var(--primary);
-    }
-    .volume-card .vol-status.pending {
-        background: rgba(255,165,2,0.15);
-        color: #ffa502;
+        display: none;
     }
     .volume-card .vol-actions {
         display: flex;
@@ -262,6 +249,17 @@
     .volume-card .vol-actions .btn {
         font-size: 0.7rem;
         padding: 4px 14px;
+    }
+    .volume-card .available-badge {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(0,255,136,0.15);
+        color: var(--primary);
+        font-size: 0.6rem;
+        padding: 2px 10px;
+        border-radius: 50px;
+        font-weight: 600;
     }
 
     .volume-detail-modal {
@@ -310,14 +308,17 @@
         transform: rotate(90deg);
     }
     .volume-detail-modal .modal-body .content {
-        color: var(--text-muted);
+        color: #e0e8f0;
         font-size: 0.95rem;
-        line-height: 1.7;
+        line-height: 1.8;
         white-space: pre-wrap;
         margin-top: 0.5rem;
-        max-height: 50vh;
+        max-height: 55vh;
         overflow-y: auto;
         padding-right: 6px;
+        background: rgba(0,0,0,0.2);
+        border-radius: 8px;
+        padding: 1rem;
     }
     .volume-detail-modal .modal-body .content::-webkit-scrollbar {
         width: 4px;
@@ -334,13 +335,19 @@
         font-weight: 600;
         margin-left: 8px;
     }
-    .volume-detail-modal .modal-body .status-badge.uploaded {
+    .volume-detail-modal .modal-body .status-badge.available {
         background: rgba(0,255,136,0.15);
         color: var(--primary);
     }
     .volume-detail-modal .modal-body .status-badge.pending {
         background: rgba(255,165,2,0.15);
         color: #ffa502;
+    }
+    .volume-detail-modal .modal-body .content-placeholder {
+        color: var(--text-muted);
+        font-style: italic;
+        text-align: center;
+        padding: 2rem;
     }
     @keyframes fadeIn {
         from { opacity: 0; transform: scale(0.95); }
@@ -349,8 +356,8 @@
 
     @media (max-width: 640px) {
       .navbar { padding: 0.5rem 0.8rem; }
-      .logo { font-size: 0.95rem; }
-      .logo-icon { width: 28px; height: 28px; font-size: 14px; }
+      .logo { font-size: 1rem; }
+      .logo-icon { width: 30px; height: 30px; font-size: 15px; }
       .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0.2rem; padding: 0.5rem 0; }
       .nav-links.show { display: flex; }
       .mobile-menu { display: block; }
@@ -393,7 +400,7 @@
     <div class="nav-container">
       <div class="logo" onclick="window.navigateTo('home')">
         <div class="logo-icon">M</div>
-        MEI DRIVE <span>AFRICA</span>
+        <span>MEI DRIVE <span>AFRICA</span></span>
       </div>
       <div class="mobile-menu" onclick="window.toggleMobileMenu()"><i class="fas fa-bars"></i></div>
       <div class="nav-links" id="navLinks">
@@ -1085,19 +1092,18 @@ function renderEncyclopedia() {
     var volumeCardsHtml = encyclopediaData.volumes.map(function(vol) {
         // Check if this volume has been uploaded
         var uploaded = uploadedVolumes.find(function(v) { return v.volume_number === vol.number; });
-        var status = uploaded ? 'uploaded' : 'pending';
-        var statusText = uploaded ? '✅ Uploaded' : '⏳ Pending';
-        var content = uploaded ? escapeHtml(uploaded.content || 'No content available') : '';
-        var fileUrl = uploaded ? uploaded.file_url : null;
+        var hasContent = uploaded && uploaded.content && uploaded.content.length > 0;
+        var statusText = hasContent ? '📖 Available' : '⏳ Pending';
+        var statusClass = hasContent ? 'available' : 'pending';
         
         return '<div class="volume-card" onclick="window.openVolumeDetail(' + vol.number + ')">' +
+            (hasContent ? '<span class="available-badge"><i class="fas fa-check-circle"></i> Available</span>' : '') +
             '<div class="vol-number">' + String(vol.number).padStart(2, '0') + '</div>' +
             '<div class="vol-title">' + escapeHtml(vol.title) + '</div>' +
             '<div class="vol-meta">' + vol.chapters + ' chapters</div>' +
-            '<span class="vol-status ' + status + '">' + statusText + '</span>' +
             '<div class="vol-actions">' +
                 '<button class="btn btn-gold btn-sm" onclick="event.stopPropagation(); window.openVolumeDetail(' + vol.number + ')">' +
-                    '<i class="fas fa-book-open"></i> View' +
+                    '<i class="fas fa-book-open"></i> View Content' +
                 '</button>' +
             '</div>' +
         '</div>';
@@ -1118,7 +1124,7 @@ function renderEncyclopedia() {
                     '<span><i class="fas fa-book"></i> 9 Volumes</span>' +
                     '<span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' +
                     '<span><i class="fas fa-users"></i> 5,000+ students</span>' +
-                    '<span><i class="fas fa-upload" style="color:var(--gold);"></i> ' + (uploadedVolumes ? uploadedVolumes.length : 0) + ' volumes uploaded</span>' +
+                    '<span><i class="fas fa-upload" style="color:var(--gold);"></i> ' + (uploadedVolumes ? uploadedVolumes.filter(function(v) { return v.content && v.content.length > 0; }).length : 0) + ' volumes available</span>' +
                 '</div>' +
                 '<div class="progress-section">' +
                     '<div class="progress-label"><span>Encyclopedia Progress</span><span>' + progress + '%</span></div>' +
@@ -1126,7 +1132,7 @@ function renderEncyclopedia() {
                 '</div>' +
                 '<div class="info-box" style="background:rgba(255,215,0,0.08);border-left:3px solid var(--gold);padding:0.8rem 1rem;border-radius:8px;margin:0.5rem 0;">' +
                     '<span style="font-size:1.2rem;">📚</span>' +
-                    '<span style="font-size:0.9rem;margin-left:0.5rem;"><strong style="color:var(--gold);">The Complete Professional Driver\'s Encyclopedia</strong> — Click any volume to view its content.</span>' +
+                    '<span style="font-size:0.9rem;margin-left:0.5rem;"><strong style="color:var(--gold);">The Complete Professional Driver\'s Encyclopedia</strong> — Click any volume to view its full content.</span>' +
                 '</div>' +
                 
                 // Volume Cards Grid - matching admin dashboard
@@ -1134,10 +1140,6 @@ function renderEncyclopedia() {
                     '<h3 style="color:var(--gold);">📚 All Volumes</h3>' +
                     '<div class="volume-grid">' + volumeCardsHtml + '</div>' +
                 '</div>' +
-                
-                '<button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="window.showToast(\'🎓 Certificate generation coming soon!\', \'success\')">' +
-                    '<i class="fas fa-certificate"></i> Generate Certificate' +
-                '</button>' +
             '</div>' +
         '</div>';
 }
@@ -1154,10 +1156,10 @@ function openVolumeDetail(volumeNumber) {
     
     // Find uploaded content
     var uploaded = uploadedVolumes.find(function(v) { return v.volume_number === volumeNumber; });
-    var status = uploaded ? 'uploaded' : 'pending';
-    var statusText = uploaded ? '✅ Uploaded' : '⏳ Pending';
-    var content = uploaded ? (uploaded.content || 'No content uploaded yet.') : 'This volume has not been uploaded yet.';
-    var fileUrl = uploaded ? uploaded.file_url : null;
+    var hasContent = uploaded && uploaded.content && uploaded.content.length > 0;
+    var statusText = hasContent ? '📖 Available' : '⏳ Pending';
+    var statusClass = hasContent ? 'available' : 'pending';
+    var content = hasContent ? uploaded.content : 'This volume has not been uploaded yet. Check back soon!';
     
     // Build modal
     var modal = document.createElement('div');
@@ -1167,13 +1169,12 @@ function openVolumeDetail(volumeNumber) {
         '<div class="modal-body">' +
             '<button class="close-btn" onclick="window.closeVolumeDetail()">&times;</button>' +
             '<h2>Volume ' + vol.number + ': ' + escapeHtml(vol.title) + 
-                ' <span class="status-badge ' + status + '">' + statusText + '</span>' +
+                ' <span class="status-badge ' + statusClass + '">' + statusText + '</span>' +
             '</h2>' +
             '<p style="color:var(--text-muted);font-size:0.85rem;">' + vol.chapters + ' chapters</p>' +
             '<div class="content">' + escapeHtml(content) + '</div>' +
             '<div style="margin-top:1rem;display:flex;gap:0.5rem;flex-wrap:wrap;">' +
                 '<button class="btn btn-outline btn-sm" onclick="window.closeVolumeDetail()">Close</button>' +
-                (fileUrl ? '<a href="' + fileUrl + '" target="_blank" class="btn btn-gold btn-sm"><i class="fas fa-external-link-alt"></i> Open File</a>' : '') +
             '</div>' +
         '</div>';
     
@@ -1202,7 +1203,7 @@ document.addEventListener('keydown', function(e) {
 function refreshVolumes() {
     showToast('🔄 Refreshing volumes...', 'info');
     loadUploadedVolumes().then(function() {
-        if (currentPage === 'encyclopedia' || currentPage === 'encyclopedia') {
+        if (currentPage === 'encyclopedia') {
             renderEncyclopedia();
         } else {
             viewEncyclopedia();
