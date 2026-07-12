@@ -852,6 +852,10 @@
                     <i class="fas fa-graduation-cap" style="color:var(--gold);"></i> Encyclopedia
                     <span class="badge-nav gold">⭐</span>
                 </div>
+                <div class="nav-item" onclick="switchTab('resources')">
+                    <i class="fas fa-folder-open" style="color:var(--primary);"></i> Resources
+                    <span class="badge-nav" id="resourceCount">0</span>
+                </div>
                 <div class="nav-item" onclick="window.location.href='index.html'">
                     <i class="fas fa-arrow-left"></i> Back to Site
                 </div>
@@ -1033,12 +1037,14 @@
         let allEnrollments = [];
         let allPayments = [];
         let allUsers = [];
+        let allResources = [];
 
         let unsubscribeCourses = null;
 
         let editingCourseId = null;
         let editingUnitId = null;
         let editingQuizId = null;
+        let editingResourceId = null;
 
         // Chapter management for units
         let unitChapters = [];
@@ -1100,7 +1106,8 @@
                 units: '📋 <span>Units / Lessons</span>',
                 quiz: '❓ <span>Quiz Questions</span>',
                 stats: '📊 <span>Statistics</span>',
-                encyclopedia: '📖 <span class="gold">Professional Driver\'s Encyclopedia</span>'
+                encyclopedia: '📖 <span class="gold">Professional Driver\'s Encyclopedia</span>',
+                resources: '📁 <span>Resources</span>'
             };
             document.getElementById('pageTitle').innerHTML = titles[tab] || '📚 <span>Courses</span>';
 
@@ -1113,13 +1120,14 @@
         // ============================================================
         async function loadAllData() {
             try {
-                const [courses, units, quiz, enrollments, payments, users] = await Promise.all([
+                const [courses, units, quiz, enrollments, payments, users, resources] = await Promise.all([
                     MEI.getAllCourses(),
                     supabase.from('units').select('*').order('course_id, unit_number'),
                     MEI.getAllQuizQuestions(),
                     MEI.getAllEnrollments(),
                     MEI.getAllPayments(),
-                    MEI.getAllUsers()
+                    MEI.getAllUsers(),
+                    supabase.from('resources').select('*').order('id')
                 ]);
 
                 let hasEncyclopedia = courses.some(c => c.id === ENCYCLOPEDIA_COURSE_ID);
@@ -1142,10 +1150,12 @@
                 allEnrollments = enrollments;
                 allPayments = payments;
                 allUsers = users;
+                allResources = resources.data || [];
 
                 document.getElementById('courseCount').textContent = allCourses.length;
                 document.getElementById('unitCount').textContent = allUnits.length;
                 document.getElementById('quizCount').textContent = allQuiz.length;
+                document.getElementById('resourceCount').textContent = allResources.length;
 
                 return true;
             } catch (e) {
@@ -1164,13 +1174,14 @@
             else if (tab === 'quiz') renderQuiz(container);
             else if (tab === 'stats') renderStats(container);
             else if (tab === 'encyclopedia') renderEncyclopedia(container);
+            else if (tab === 'resources') renderResources(container);
         }
 
         // ============================================================
-        // RESOURCES PANEL
+        // RESOURCES PANEL (Embedded in other tabs)
         // ============================================================
         function renderResourcesPanel() {
-            const resources = [
+            const resources = allResources.length > 0 ? allResources : [
                 { icon: 'fa-file-pdf', label: "Driver's Handbook (PDF)", gold: true },
                 { icon: 'fa-file-pdf', label: 'Vehicle Inspection Guide', gold: false },
                 { icon: 'fa-file-pdf', label: 'Road Signs Reference', gold: false },
@@ -1184,10 +1195,11 @@
 
             var resourcesHtml = resources.map(function(r) {
                 var iconClass = r.gold ? 'icon gold' : 'icon';
-                return '<div class="resource-item" onclick="window.showToast(\'📄 Downloading ' + r.label +
+                var label = r.label || r.name || 'Resource';
+                return '<div class="resource-item" onclick="window.showToast(\'📄 Downloading ' + label +
                     '...\', \'info\')">' +
-                    '<span class="' + iconClass + '"><i class="fas ' + r.icon + '"></i></span>' +
-                    '<span>' + escapeHtml(r.label) + '</span>' +
+                    '<span class="' + iconClass + '"><i class="fas ' + (r.icon || 'fa-file') + '"></i></span>' +
+                    '<span>' + escapeHtml(label) + '</span>' +
                     '</div>';
             }).join('');
 
@@ -1442,17 +1454,6 @@
                     </div>
                 </div>
 
-                <div class="card" style="border-color:rgba(255,165,0,0.3);">
-                    <div class="card-header">
-                        <h2><i class="fas fa-database" style="color:var(--warning);"></i> Bulk Import LEARNER HUB Units</h2>
-                        <button class="btn btn-warning" onclick="bulkImportLearnerHub()"><i class="fas fa-upload"></i> Import 21 Units</button>
-                    </div>
-                    <p class="text-muted" style="font-size:0.9rem;">
-                        This will import all 21 units from the LEARNER HUB course (ID 1) into the <code>units</code> table.
-                        Existing units with the same <code>unit_number</code> will be updated.
-                    </p>
-                </div>
-
                 ${renderResourcesPanel()}
             `;
         }
@@ -1600,15 +1601,11 @@
                                 allUnits.map(u => {
                                     const course = allCourses.find(c => c.id === u.course_id);
                                     const isEncyclopedia = u.course_id === ENCYCLOPEDIA_COURSE_ID;
-                                    // Parse chapters from content
                                     let chapters = [];
                                     try {
                                         const parsed = JSON.parse(u.content || '[]');
                                         if (Array.isArray(parsed)) chapters = parsed;
-                                    } catch (e) {
-                                        // If not JSON, treat as plain text
-                                        chapters = [];
-                                    }
+                                    } catch (e) { chapters = []; }
                                     const chapterCount = chapters.length || 0;
                                     return `
                                         <tr>
@@ -1644,20 +1641,12 @@
             const isEdit = !!unitId;
             const unit = isEdit ? allUnits.find(u => u.id === unitId) : null;
 
-            // Parse existing chapters
             let chapters = [];
-            let unitContent = '';
             if (unit) {
                 try {
                     const parsed = JSON.parse(unit.content || '[]');
-                    if (Array.isArray(parsed)) {
-                        chapters = parsed;
-                    } else {
-                        unitContent = unit.content || '';
-                    }
-                } catch (e) {
-                    unitContent = unit.content || '';
-                }
+                    if (Array.isArray(parsed)) chapters = parsed;
+                } catch (e) {}
             }
             unitChapters = chapters.length > 0 ? chapters : [];
 
@@ -1665,7 +1654,6 @@
                 `<option value="${c.id}" ${unit?.course_id === c.id ? 'selected' : ''}>${escapeHtml(c.short_name || c.name)} (ID ${c.id})${c.id === ENCYCLOPEDIA_COURSE_ID ? ' ⭐' : ''}</option>`
             ).join('');
 
-            // Render chapters HTML
             const chaptersHtml = renderChaptersList();
 
             const modal = document.createElement('div');
@@ -1723,7 +1711,6 @@
             `;
             document.getElementById('modalRoot').appendChild(modal);
 
-            // Image preview
             const fileInput = document.getElementById('uf_image');
             fileInput.addEventListener('change', function(e) {
                 const file = e.target.files[0];
@@ -1818,7 +1805,6 @@
             const fileInput = document.getElementById('uf_image');
             const imageFile = fileInput?.files?.[0] || null;
 
-            // Save chapters as JSON in content field
             const content = JSON.stringify(unitChapters);
 
             if (!title) { showToast('Title is required', 'error'); return; }
@@ -1890,77 +1876,6 @@
             } else {
                 showToast(error.message, 'error');
             }
-        }
-
-        // ============================================================
-        // BULK IMPORT — LEARNER HUB UNITS
-        // ============================================================
-        const LEARNER_HUB_UNITS = [
-            { unit_number: 1, title: 'INTRODUCTION TO DRIVING',
-                content: 'Motor vehicles are an important part of our day-to-day living...' },
-            { unit_number: 2, title: 'FUNDAMENTAL DRIVING RULES',
-                content: 'The road is governed by rules and regulations...' },
-            { unit_number: 3, title: 'MODEL TOWN', content: 'The model town board is an example of a road network...' },
-            { unit_number: 4, title: 'HUMAN FACTORS IN TRAFFIC',
-                content: 'When using the road, pay attention to your surroundings...' },
-            { unit_number: 5, title: 'VEHICLE CONSTRUCTIONS AND CONTROLS',
-                content: 'This chapter gives an overview of the light motor vehicle...' },
-            { unit_number: 6, title: 'SELF - INSPECTION OF VEHICLE',
-                content: 'Before embarking on a journey, any responsible driver...' },
-            { unit_number: 7, title: 'OBSERVATION', content: 'Observation is essential for safe driving...' },
-            { unit_number: 8, title: 'VEHICLE CONTROL',
-                content: 'This section allows you to start putting your theoretical knowledge...' },
-            { unit_number: 9, title: 'COMMUNICATION ON THE ROAD',
-                content: 'Road users communicate with each other using a prescribed set...' },
-            { unit_number: 10, title: 'SPEED MANAGEMENT',
-                content: 'A major cause of road accidents is reckless driving...' },
-            { unit_number: 11, title: 'SPACE MANAGEMENT',
-                content: 'To drive safely, it is important to manage the space...' },
-            { unit_number: 12, title: 'EMERGENCY MANOEUVRES',
-                content: 'When driving along the road, the driver may need to make sudden...' },
-            { unit_number: 13, title: 'SKID CONTROL AND RECOVERY',
-                content: 'A skid happens when the vehicle\'s wheel slides out...' },
-            { unit_number: 14, title: 'ADVERSE DRIVING CONDITIONS',
-                content: 'The first step in dealing with adverse driving conditions...' },
-            { unit_number: 15, title: 'PREVENTIVE MAINTENANCE',
-                content: 'Preventive Maintenance (PM) refers to the different types...' },
-            { unit_number: 16, title: 'CONDITIONS OF CARRIAGE',
-                content: 'Conditions of carriage refer to customers\' rights...' },
-            { unit_number: 17, title: 'HAZARDOUS MATERIALS',
-                content: 'Hazardous Material is any material prescribed as such...' },
-            { unit_number: 18, title: 'EMERGENCY PROCEDURES',
-                content: 'The driver should always be prepared to handle any emergencies...' },
-            { unit_number: 19, title: 'WORK PLANNING',
-                content: 'Work Planning ensures that the driver and the customers...' },
-            { unit_number: 20, title: 'CUSTOMER CARE',
-                content: 'A customer refers to anyone that you have to deal with...' },
-            { unit_number: 21, title: 'THE EXAMINATION-1000 QUIZ BANK',
-                content: 'In order to get your driving licence, you should follow...' }
-        ];
-
-        async function bulkImportLearnerHub() {
-            const courseId = 1;
-            const confirmMsg =
-                `This will import/update ${LEARNER_HUB_UNITS.length} units for course ID ${courseId}.\nExisting units with matching unit_number will be updated.\n\nProceed?`;
-            if (!confirm(confirmMsg)) return;
-
-            let success = 0,
-                errors = 0;
-            for (const u of LEARNER_HUB_UNITS) {
-                const { error } = await supabase.from('units').upsert({
-                    course_id: courseId,
-                    unit_number: u.unit_number,
-                    title: u.title,
-                    content: u.content,
-                    video_url: null
-                }, { onConflict: 'course_id, unit_number' });
-
-                if (error) { errors++; } else { success++; }
-            }
-
-            showToast(`✅ Import complete: ${success} units added/updated, ${errors} errors`);
-            await loadAllData();
-            renderTab(currentTab);
         }
 
         // ============================================================
@@ -2206,6 +2121,7 @@
             const totalCourses = allCourses.length;
             const totalUnits = allUnits.length;
             const totalQuiz = allQuiz.length;
+            const totalResources = allResources.length;
 
             const hasEncyclopedia = allCourses.some(c => c.id === ENCYCLOPEDIA_COURSE_ID);
             const encyclopediaUnits = allUnits.filter(u => u.course_id === ENCYCLOPEDIA_COURSE_ID).length;
@@ -2216,6 +2132,7 @@
                     <div class="stat-card"><div class="stat-title">Courses</div><div class="stat-value">${totalCourses}</div></div>
                     <div class="stat-card"><div class="stat-title">Units / Lessons</div><div class="stat-value">${totalUnits}</div></div>
                     <div class="stat-card"><div class="stat-title">Quiz Questions</div><div class="stat-value">${totalQuiz}</div></div>
+                    <div class="stat-card"><div class="stat-title">Resources</div><div class="stat-value">${totalResources}</div></div>
                     <div class="stat-card"><div class="stat-title">Enrollments</div><div class="stat-value">${totalEnrollments}</div></div>
                     <div class="stat-card"><div class="stat-title">Total Revenue</div><div class="stat-value">KES ${totalRevenue.toLocaleString()}</div></div>
                     ${hasEncyclopedia ? `
@@ -2234,6 +2151,7 @@
                     <p>✅ ${allEnrollments.length} active enrollments</p>
                     <p>✅ ${hasEncyclopedia ? '⭐ Professional Driver\'s Encyclopedia is ACTIVE' : '📚 Encyclopedia not loaded'}</p>
                     <p>✅ ${encyclopediaUnits} of 9 volumes loaded for Encyclopedia</p>
+                    <p>✅ ${totalResources} resources available</p>
                 </div>
                 <div class="card">
                     <h2><i class="fas fa-image"></i> Storage Buckets</h2>
@@ -2246,6 +2164,147 @@
                 </div>
                 ${renderResourcesPanel()}
             `;
+        }
+
+        // ============================================================
+        // RESOURCES TAB — NEW
+        // ============================================================
+        function renderResources(container) {
+            const resourcesHtml = allResources.length === 0 ?
+                '<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i> No resources yet</td></tr>' :
+                allResources.map(r => `
+                    <tr>
+                        <td>${r.id}</td>
+                        <td>
+                            <div class="img-placeholder" style="width:40px;height:40px;background:${r.gold ? 'rgba(255,215,0,0.15)' : '#1a2f44'};">
+                                <i class="fas ${r.icon || 'fa-file'}" style="color:${r.gold ? 'var(--gold)' : 'var(--primary)'};"></i>
+                            </div>
+                        </td>
+                        <td><strong>${escapeHtml(r.name || 'Unnamed')}</strong></td>
+                        <td><span class="badge-status ${r.gold ? 'badge-gold' : 'badge-active'}">${r.gold ? '⭐ Premium' : 'Standard'}</span></td>
+                        <td>${escapeHtml(r.category || 'General')}</td>
+                        <td>
+                            <button class="btn btn-warning btn-xs" onclick="showResourceModal(${r.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger btn-xs" onclick="deleteResource(${r.id})"><i class="fas fa-trash"></i></button>
+                            <button class="btn btn-primary btn-xs" onclick="window.showToast('📄 Downloading ${escapeHtml(r.name)}...', 'info')"><i class="fas fa-download"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-folder-open"></i> All Resources</h2>
+                        <button class="btn btn-primary" onclick="showResourceModal()"><i class="fas fa-plus"></i> Add Resource</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Icon</th><th>Name</th><th>Type</th><th>Category</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                ${resourcesHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                ${renderResourcesPanel()}
+            `;
+        }
+
+        // ============================================================
+        // RESOURCE MODAL
+        // ============================================================
+        function showResourceModal(resourceId = null) {
+            editingResourceId = resourceId;
+            const isEdit = !!resourceId;
+            const resource = isEdit ? allResources.find(r => r.id === resourceId) : null;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.id = 'resourceModal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <button class="modal-close" onclick="closeModal('resourceModal')">&times;</button>
+                    <h2><i class="fas ${isEdit ? 'fa-edit' : 'fa-plus-circle'}"></i> ${isEdit ? 'Edit' : 'Add'} Resource</h2>
+                    <form id="resourceForm" onsubmit="saveResource(event)">
+                        <label class="required">Resource Name</label>
+                        <input type="text" id="rf_name" value="${escapeHtml(resource?.name || '')}" required />
+
+                        <label>Description</label>
+                        <textarea id="rf_description" rows="2">${escapeHtml(resource?.description || '')}</textarea>
+
+                        <label>Icon (Font Awesome class)</label>
+                        <input type="text" id="rf_icon" value="${escapeHtml(resource?.icon || 'fa-file-pdf')}" placeholder="fa-file-pdf" />
+
+                        <label>Category</label>
+                        <input type="text" id="rf_category" value="${escapeHtml(resource?.category || 'General')}" placeholder="e.g. Driver Training" />
+
+                        <label>File URL (optional)</label>
+                        <input type="text" id="rf_file_url" value="${escapeHtml(resource?.file_url || '')}" placeholder="https://example.com/file.pdf" />
+
+                        <label style="display:flex;align-items:center;gap:10px;margin-top:10px;cursor:pointer;">
+                            <input type="checkbox" id="rf_gold" ${resource?.gold ? 'checked' : ''} style="width:auto;margin:0;" />
+                            <span>⭐ Premium Resource (gold badge)</span>
+                        </label>
+
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ${isEdit ? 'Update' : 'Create'}</button>
+                            <button type="button" class="btn btn-outline" onclick="closeModal('resourceModal')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.getElementById('modalRoot').appendChild(modal);
+        }
+
+        async function saveResource(e) {
+            e.preventDefault();
+            const id = editingResourceId;
+            const name = document.getElementById('rf_name').value.trim();
+            const description = document.getElementById('rf_description').value.trim();
+            const icon = document.getElementById('rf_icon').value.trim() || 'fa-file-pdf';
+            const category = document.getElementById('rf_category').value.trim() || 'General';
+            const file_url = document.getElementById('rf_file_url').value.trim();
+            const gold = document.getElementById('rf_gold').checked;
+
+            if (!name) { showToast('Resource name is required', 'error'); return; }
+
+            const data = { name, description, icon, category, file_url, gold };
+
+            let result;
+            try {
+                if (id) {
+                    result = await supabase.from('resources').update(data).eq('id', id);
+                } else {
+                    const { data: maxId } = await supabase.from('resources').select('id').order('id', { ascending: false })
+                        .limit(1);
+                    const newId = (maxId?.[0]?.id || 0) + 1;
+                    data.id = newId;
+                    result = await supabase.from('resources').insert(data);
+                }
+
+                if (result.error) throw result.error;
+
+                showToast(id ? '✅ Resource updated!' : '✅ Resource created!');
+                closeModal('resourceModal');
+                await loadAllData();
+                renderTab(currentTab);
+            } catch (dbError) {
+                showToast('Database error: ' + dbError.message, 'error');
+            }
+        }
+
+        async function deleteResource(id) {
+            if (!confirm('Delete this resource?')) return;
+            const { error } = await supabase.from('resources').delete().eq('id', id);
+            if (!error) {
+                showToast('✅ Resource deleted');
+                await loadAllData();
+                renderTab(currentTab);
+            } else {
+                showToast(error.message, 'error');
+            }
         }
 
         // ============================================================
@@ -2311,7 +2370,11 @@
                 const quiz = await MEI.getAllQuizQuestions();
                 allQuiz = quiz;
                 document.getElementById('quizCount').textContent = allQuiz.length;
-                if (currentTab === 'courses' || currentTab === 'units' || currentTab === 'quiz') {
+                const { data: resources } = await supabase.from('resources').select('*').order('id');
+                allResources = resources || [];
+                document.getElementById('resourceCount').textContent = allResources.length;
+                if (currentTab === 'courses' || currentTab === 'units' || currentTab === 'quiz' || currentTab ===
+                    'resources') {
                     renderTab(currentTab);
                 }
             });
@@ -2337,7 +2400,6 @@
         window.saveQuiz = saveQuiz;
         window.deleteQuiz = deleteQuiz;
         window.clearNewImagePreview = clearNewImagePreview;
-        window.bulkImportLearnerHub = bulkImportLearnerHub;
         window.closeModal = closeModal;
         window.logoutAdmin = logoutAdmin;
         window.showToast = showToast;
@@ -2347,6 +2409,10 @@
         window.renderResourcesPanel = renderResourcesPanel;
         window.ENCYCLOPEDIA_COURSE_ID = ENCYCLOPEDIA_COURSE_ID;
         window.encyclopediaData = encyclopediaData;
+        // Resource functions
+        window.showResourceModal = showResourceModal;
+        window.saveResource = saveResource;
+        window.deleteResource = deleteResource;
         // Chapter functions
         window.addChapter = addChapter;
         window.editChapter = editChapter;
