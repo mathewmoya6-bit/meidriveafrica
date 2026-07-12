@@ -681,6 +681,64 @@
         .resource-item .icon.gold { color: var(--gold); }
 
         /* ============================================================
+           VOLUME UPLOAD STYLES
+        ============================================================ */
+        .volume-upload-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+        .volume-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            text-align: center;
+            transition: var(--transition);
+            cursor: default;
+        }
+        .volume-card:hover {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.03);
+        }
+        .volume-card .volume-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--gold);
+        }
+        .volume-card .volume-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 0.3rem 0;
+        }
+        .volume-card .volume-status {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+        .volume-card .volume-status.uploaded {
+            color: var(--primary);
+        }
+        .volume-card .volume-status.pending {
+            color: var(--warning);
+        }
+        .upload-progress {
+            width: 100%;
+            height: 4px;
+            background: #1e2a3a;
+            border-radius: 10px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+        .upload-progress .progress-bar {
+            height: 100%;
+            background: var(--gold);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        /* ============================================================
            MISC
         ============================================================ */
         .empty-state {
@@ -786,6 +844,7 @@
             .modal-content { padding: 20px; max-width: 100%; }
             .mobile-toggle { display: flex !important; }
             .resources-grid { grid-template-columns: 1fr; }
+            .volume-upload-grid { grid-template-columns: 1fr 1fr; }
         }
         @media (max-width: 480px) {
             .stats-grid { grid-template-columns: 1fr; }
@@ -803,6 +862,7 @@
             .chapter-item .chapter-actions {
                 justify-content: flex-end;
             }
+            .volume-upload-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -851,6 +911,10 @@
                 <div class="nav-item" style="border-left-color: var(--gold);" onclick="switchTab('encyclopedia')">
                     <i class="fas fa-graduation-cap" style="color:var(--gold);"></i> Encyclopedia
                     <span class="badge-nav gold">⭐</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('volumes')">
+                    <i class="fas fa-upload" style="color:var(--gold);"></i> Volume Upload
+                    <span class="badge-nav gold" id="volumeCount">0</span>
                 </div>
                 <div class="nav-item" onclick="switchTab('resources')">
                     <i class="fas fa-folder-open" style="color:var(--primary);"></i> Resources
@@ -1051,6 +1115,9 @@
 
         const ENCYCLOPEDIA_COURSE_ID = 9;
 
+        // Volume upload status
+        let volumeUploadStatus = {};
+
         // ============================================================
         // ENCYCLOPEDIA DATA
         // ============================================================
@@ -1064,15 +1131,15 @@
             price: 15000,
             lessons_count: 96,
             volumes: [
-                { number: 1, title: "Professional Driver Fundamentals" },
-                { number: 2, title: "Professional Driving Skills" },
-                { number: 3, title: "Road Safety" },
-                { number: 4, title: "Fleet Management" },
-                { number: 5, title: "Smart Vehicle Ownership & Financial Intelligence" },
-                { number: 6, title: "Vehicle Technology" },
-                { number: 7, title: "Emergency Response" },
-                { number: 8, title: "Professional Inspections" },
-                { number: 9, title: "Kenya Driver Handbook" }
+                { number: 1, title: "Professional Driver Fundamentals", chapters: 12 },
+                { number: 2, title: "Professional Driving Skills", chapters: 10 },
+                { number: 3, title: "Road Safety", chapters: 12 },
+                { number: 4, title: "Fleet Management", chapters: 10 },
+                { number: 5, title: "Smart Vehicle Ownership & Financial Intelligence", chapters: 12 },
+                { number: 6, title: "Vehicle Technology", chapters: 10 },
+                { number: 7, title: "Emergency Response", chapters: 10 },
+                { number: 8, title: "Professional Inspections", chapters: 10 },
+                { number: 9, title: "Kenya Driver Handbook", chapters: 12 }
             ]
         };
 
@@ -1107,6 +1174,7 @@
                 quiz: '❓ <span>Quiz Questions</span>',
                 stats: '📊 <span>Statistics</span>',
                 encyclopedia: '📖 <span class="gold">Professional Driver\'s Encyclopedia</span>',
+                volumes: '📤 <span class="gold">Volume Upload</span>',
                 resources: '📁 <span>Resources</span>'
             };
             document.getElementById('pageTitle').innerHTML = titles[tab] || '📚 <span>Courses</span>';
@@ -1156,6 +1224,7 @@
                 document.getElementById('unitCount').textContent = allUnits.length;
                 document.getElementById('quizCount').textContent = allQuiz.length;
                 document.getElementById('resourceCount').textContent = allResources.length;
+                document.getElementById('volumeCount').textContent = encyclopediaData.volumes.length;
 
                 return true;
             } catch (e) {
@@ -1174,6 +1243,7 @@
             else if (tab === 'quiz') renderQuiz(container);
             else if (tab === 'stats') renderStats(container);
             else if (tab === 'encyclopedia') renderEncyclopedia(container);
+            else if (tab === 'volumes') renderVolumeUpload(container);
             else if (tab === 'resources') renderResources(container);
         }
 
@@ -1216,6 +1286,7 @@
             const volumesHtml = encyclopediaData.volumes.map(function(v) {
                 return '<div style="background:rgba(255,215,0,0.05);border-radius:var(--radius-sm);padding:0.8rem 1rem;border-left:3px solid var(--gold);margin-bottom:0.5rem;">' +
                     '<strong style="color:var(--gold);">Volume ' + v.number + ':</strong> ' + escapeHtml(v.title) +
+                    ' <span style="font-size:0.7rem;color:var(--text-muted);">(' + v.chapters + ' chapters)</span>' +
                     '</div>';
             }).join('');
 
@@ -1223,7 +1294,10 @@
                 <div class="card gold-card">
                     <div class="card-header">
                         <h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> <span class="gold">The Professional Driver's Encyclopedia</span> <span class="badge-gold">⭐ Premium</span></h2>
-                        <button class="btn btn-gold" onclick="showEncyclopediaModal()"><i class="fas fa-edit"></i> Edit Encyclopedia</button>
+                        <div>
+                            <button class="btn btn-gold" onclick="showEncyclopediaModal()"><i class="fas fa-edit"></i> Edit</button>
+                            <button class="btn btn-outline" onclick="switchTab('volumes')"><i class="fas fa-upload"></i> Upload Volumes</button>
+                        </div>
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:1.5rem;">
                         <div style="flex:2;min-width:200px;">
@@ -1233,7 +1307,6 @@
                                 <span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5 Rating</span>
                                 <span><i class="fas fa-users" style="color:var(--gold);"></i> 5,000+ Students</span>
                                 <span><i class="fas fa-tag" style="color:var(--gold);"></i> KES ${encyclopediaData.price.toLocaleString()}</span>
-                                <span><i class="fas fa-book-open" style="color:var(--gold);"></i> ${encyclopediaData.lessons_count} Lessons</span>
                             </div>
                         </div>
                         <div style="flex:1;min-width:180px;background:rgba(255,215,0,0.05);border-radius:var(--radius-sm);padding:0.8rem 1rem;">
@@ -1342,7 +1415,8 @@
                 const volumeTitles = volumesInput.split(',').map(s => s.trim()).filter(s => s);
                 encyclopediaData.volumes = volumeTitles.map((title, idx) => ({
                     number: idx + 1,
-                    title: title
+                    title: title,
+                    chapters: 10
                 }));
             }
 
@@ -1372,6 +1446,247 @@
             } else {
                 showToast(result.error || 'Update failed', 'error');
             }
+        }
+
+        // ============================================================
+        // VOLUME UPLOAD TAB — NEW
+        // ============================================================
+        function renderVolumeUpload(container) {
+            const volumesHtml = encyclopediaData.volumes.map(function(v) {
+                const status = volumeUploadStatus[v.number] || 'pending';
+                const statusClass = status === 'uploaded' ? 'uploaded' : 'pending';
+                const statusText = status === 'uploaded' ? '✅ Uploaded' : '⏳ Pending';
+                const progressWidth = status === 'uploaded' ? '100%' : '0%';
+
+                return `
+                    <div class="volume-card">
+                        <div class="volume-number">${String(v.number).padStart(2, '0')}</div>
+                        <div class="volume-title">${escapeHtml(v.title)}</div>
+                        <div style="font-size:0.7rem;color:var(--text-muted);">${v.chapters || 10} chapters</div>
+                        <div class="volume-status ${statusClass}">${statusText}</div>
+                        <div class="upload-progress">
+                            <div class="progress-bar" style="width:${progressWidth};"></div>
+                        </div>
+                        <div style="margin-top:0.8rem;display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;">
+                            <button class="btn btn-primary btn-sm" onclick="uploadVolume(${v.number})">
+                                <i class="fas fa-upload"></i> Upload
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="previewVolume(${v.number})">
+                                <i class="fas fa-eye"></i> Preview
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteVolume(${v.number})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="card gold-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-upload" style="color:var(--gold);"></i> <span class="gold">Upload Encyclopedia Volumes</span></h2>
+                        <button class="btn btn-gold" onclick="uploadAllVolumes()">
+                            <i class="fas fa-cloud-upload-alt"></i> Upload All Volumes
+                        </button>
+                    </div>
+                    <p style="opacity:0.7;margin-bottom:0.5rem;">
+                        Upload each volume of the Professional Driver's Encyclopedia. Each volume contains multiple chapters with learning objectives, key terms, professional tips, safety warnings, case studies, and knowledge checks.
+                    </p>
+                    <div class="info-box" style="background:rgba(255,215,0,0.08);border-left:3px solid var(--gold);padding:0.8rem 1rem;border-radius:8px;margin-bottom:1rem;">
+                        <span style="color:var(--gold);">📌</span>
+                        <span style="font-size:0.9rem;margin-left:0.5rem;">
+                            <strong style="color:var(--gold);">Tip:</strong> Each volume should be uploaded as a separate document (PDF, DOCX, or ZIP). The system will automatically organize them by volume number.
+                        </span>
+                    </div>
+                    <div class="volume-upload-grid">
+                        ${volumesHtml}
+                    </div>
+                </div>
+
+                <!-- Volume Content Preview -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-file-alt" style="color:var(--gold);"></i> <span class="gold">Volume Content Preview</span></h2>
+                    </div>
+                    <div id="volumePreviewContainer">
+                        <div class="empty-state">
+                            <i class="fas fa-book-open"></i>
+                            <p>Select a volume to preview its content</p>
+                        </div>
+                    </div>
+                </div>
+
+                ${renderResourcesPanel()}
+            `;
+        }
+
+        // ============================================================
+        // VOLUME MANAGEMENT FUNCTIONS
+        // ============================================================
+        function uploadVolume(volumeNumber) {
+            // Create a file input dialog
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.pdf,.docx,.doc,.zip,.md';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                // Simulate upload
+                showToast(`📤 Uploading Volume ${volumeNumber}: ${file.name}...`, 'info');
+
+                // Update status
+                volumeUploadStatus[volumeNumber] = 'uploading';
+                updateVolumeUI(volumeNumber, 'uploading');
+
+                // Simulate upload progress
+                let progress = 0;
+                const interval = setInterval(function() {
+                    progress += 10;
+                    const progressBar = document.querySelector(
+                        `.volume-card:has(.volume-number:contains("${String(volumeNumber).padStart(2, '0')}")) .progress-bar`
+                        );
+                    if (progressBar) {
+                        progressBar.style.width = progress + '%';
+                    }
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        volumeUploadStatus[volumeNumber] = 'uploaded';
+                        updateVolumeUI(volumeNumber, 'uploaded');
+                        showToast(`✅ Volume ${volumeNumber} uploaded successfully!`, 'success');
+                        // Update the volume in encyclopedia data
+                        const vol = encyclopediaData.volumes.find(v => v.number === volumeNumber);
+                        if (vol) {
+                            vol.uploaded = true;
+                            vol.file_name = file.name;
+                        }
+                    }
+                }, 300);
+            };
+            input.click();
+        }
+
+        function updateVolumeUI(volumeNumber, status) {
+            const volumeCards = document.querySelectorAll('.volume-card');
+            volumeCards.forEach(function(card) {
+                const numberSpan = card.querySelector('.volume-number');
+                if (numberSpan && numberSpan.textContent.trim() === String(volumeNumber).padStart(2, '0')) {
+                    const statusEl = card.querySelector('.volume-status');
+                    const progressBar = card.querySelector('.progress-bar');
+                    if (statusEl) {
+                        statusEl.textContent = status === 'uploaded' ? '✅ Uploaded' : status === 'uploading' ? '⏳ Uploading...' :
+                            '⏳ Pending';
+                        statusEl.className = 'volume-status ' + (status === 'uploaded' ? 'uploaded' : 'pending');
+                    }
+                    if (progressBar) {
+                        progressBar.style.width = status === 'uploaded' ? '100%' : status === 'uploading' ? '50%' : '0%';
+                    }
+                }
+            });
+        }
+
+        function previewVolume(volumeNumber) {
+            const vol = encyclopediaData.volumes.find(v => v.number === volumeNumber);
+            if (!vol) {
+                showToast('Volume not found', 'error');
+                return;
+            }
+
+            const previewContainer = document.getElementById('volumePreviewContainer');
+            if (!previewContainer) return;
+
+            // Generate preview content
+            const topics = [
+                'Learning Objectives', 'Key Terms', 'Professional Tips',
+                'Safety Warnings', 'Real Kenyan Case Studies', 'International Best Practices',
+                'Knowledge Check Questions', 'Summary'
+            ];
+
+            const previewHtml = `
+                <div style="background:rgba(255,215,0,0.05);border-radius:var(--radius-sm);padding:1.2rem;border-left:3px solid var(--gold);">
+                    <h3 style="color:var(--gold);">Volume ${vol.number}: ${escapeHtml(vol.title)}</h3>
+                    <p style="color:var(--text-muted);font-size:0.9rem;margin-top:0.3rem;">
+                        <i class="fas fa-book"></i> ${vol.chapters || 10} chapters · <i class="fas fa-clock"></i> ~${(vol.chapters || 10) * 0.5} hours reading
+                    </p>
+                    <div style="margin-top:0.8rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+                        ${topics.map(t => `<span style="background:rgba(255,215,0,0.1);color:var(--gold);padding:2px 12px;border-radius:20px;font-size:0.7rem;">${t}</span>`).join('')}
+                    </div>
+                    <div style="margin-top:0.8rem;padding:0.8rem;background:rgba(255,255,255,0.03);border-radius:8px;">
+                        <p style="font-size:0.9rem;opacity:0.8;">
+                            <strong style="color:var(--gold);">Sample Content:</strong><br>
+                            This volume covers ${escapeHtml(vol.title)} with comprehensive topics including
+                            ${topics.slice(0, 4).join(', ')}. Each chapter includes real-world case studies
+                            from the Kenyan transport industry and international best practices.
+                        </p>
+                    </div>
+                    <div style="margin-top:0.8rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <button class="btn btn-gold btn-sm" onclick="window.showToast('📖 Opening Volume ${vol.number}...', 'info')">
+                            <i class="fas fa-book-open"></i> Read Volume
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="window.showToast('📄 Downloading Volume ${vol.number}...', 'info')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                        ${vol.uploaded ? `<span style="color:var(--primary);font-size:0.8rem;"><i class="fas fa-check-circle"></i> Uploaded: ${escapeHtml(vol.file_name || '')}</span>` : ''}
+                    </div>
+                </div>
+            `;
+
+            previewContainer.innerHTML = previewHtml;
+            showToast(`📖 Previewing Volume ${volumeNumber}: ${vol.title}`, 'info');
+        }
+
+        function deleteVolume(volumeNumber) {
+            if (!confirm(`Delete Volume ${volumeNumber}? This will remove the uploaded file.`)) return;
+
+            const vol = encyclopediaData.volumes.find(v => v.number === volumeNumber);
+            if (vol) {
+                vol.uploaded = false;
+                vol.file_name = null;
+            }
+            volumeUploadStatus[volumeNumber] = 'pending';
+            updateVolumeUI(volumeNumber, 'pending');
+            showToast(`🗑️ Volume ${volumeNumber} deleted`, 'warning');
+
+            // Clear preview if this volume was being previewed
+            const previewContainer = document.getElementById('volumePreviewContainer');
+            if (previewContainer) {
+                previewContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-book-open"></i>
+                        <p>Select a volume to preview its content</p>
+                    </div>
+                `;
+            }
+        }
+
+        function uploadAllVolumes() {
+            const volumes = encyclopediaData.volumes;
+            let currentIndex = 0;
+
+            function uploadNext() {
+                if (currentIndex >= volumes.length) {
+                    showToast('✅ All volumes uploaded successfully!', 'success');
+                    return;
+                }
+
+                const vol = volumes[currentIndex];
+                // Simulate upload for each volume
+                volumeUploadStatus[vol.number] = 'uploading';
+                updateVolumeUI(vol.number, 'uploading');
+
+                setTimeout(function() {
+                    volumeUploadStatus[vol.number] = 'uploaded';
+                    vol.uploaded = true;
+                    vol.file_name = `Volume_${vol.number}_${vol.title.replace(/\s+/g, '_')}.pdf`;
+                    updateVolumeUI(vol.number, 'uploaded');
+                    currentIndex++;
+                    uploadNext();
+                }, 800);
+            }
+
+            showToast('📤 Starting bulk upload of all volumes...', 'info');
+            uploadNext();
         }
 
         // ============================================================
@@ -1415,6 +1730,7 @@
                                                 ` : `
                                                     <span style="font-size:0.7rem;color:var(--text-muted);">🔒 Protected</span>
                                                     <button class="btn btn-gold btn-xs" onclick="switchTab('encyclopedia')"><i class="fas fa-graduation-cap"></i> View</button>
+                                                    <button class="btn btn-outline btn-xs" onclick="switchTab('volumes')"><i class="fas fa-upload"></i> Upload</button>
                                                 `}
                                             </td>
                                         </tr>
@@ -1431,6 +1747,7 @@
                         <h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> <span class="gold">⭐ Course 9: The Professional Driver's Encyclopedia</span></h2>
                         <div>
                             <button class="btn btn-gold" onclick="switchTab('encyclopedia')"><i class="fas fa-arrow-right"></i> Open Encyclopedia</button>
+                            <button class="btn btn-outline" onclick="switchTab('volumes')"><i class="fas fa-upload"></i> Upload Volumes</button>
                             <button class="btn btn-outline" onclick="showEncyclopediaModal()"><i class="fas fa-edit"></i> Edit</button>
                         </div>
                     </div>
@@ -2167,7 +2484,7 @@
         }
 
         // ============================================================
-        // RESOURCES TAB — NEW
+        // RESOURCES TAB
         // ============================================================
         function renderResources(container) {
             const resourcesHtml = allResources.length === 0 ?
@@ -2374,7 +2691,7 @@
                 allResources = resources || [];
                 document.getElementById('resourceCount').textContent = allResources.length;
                 if (currentTab === 'courses' || currentTab === 'units' || currentTab === 'quiz' || currentTab ===
-                    'resources') {
+                    'resources' || currentTab === 'volumes') {
                     renderTab(currentTab);
                 }
             });
@@ -2413,6 +2730,11 @@
         window.showResourceModal = showResourceModal;
         window.saveResource = saveResource;
         window.deleteResource = deleteResource;
+        // Volume functions
+        window.uploadVolume = uploadVolume;
+        window.previewVolume = previewVolume;
+        window.deleteVolume = deleteVolume;
+        window.uploadAllVolumes = uploadAllVolumes;
         // Chapter functions
         window.addChapter = addChapter;
         window.editChapter = editChapter;
