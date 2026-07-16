@@ -4,18 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=yes" />
     <title>MEI DRIVE AFRICA | Professional Driver Training</title>
-    <!-- PWA Manifest -->
+    
+    <!-- ===== PWA MANIFEST ===== -->
     <link rel="manifest" href="/manifest.json" />
-    <!-- Apple touch icon (optional but good) -->
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <meta name="theme-color" content="#0a192f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
-    <!-- ===== FAVICON ===== -->
+    <!-- ===== FAVICON with fallback ===== -->
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGrSURBVHgB7VdLjsIwDDWNQOyKD5WwQd2wZ8EOsStnUWBYMEhQqX8lKvXpJGrlpZN2Ho6dxBOw2Ww2my/AJNurZdl/jmFd1zZ5yI+ygk+UD8d2yfL5gB8gWdd1+jAMoP0fSpIkhCFx1es5v/+yEOi67hCGIYwgiqKk67oX+AjGcRwf8CfwwjRNs5hhaZpmL8gFEo7j+C+P44CZ/6wsy08ulzAMQwjDMN+CIHhGm9frBZqm2R3H8ZeWZT0mSfJGlmUx+GEYhjeoG0IhHMcJqqpKMQxjuJPlF7Isy5FyHMffwzCMw3EcYBjG/zHGkGVZMAxD0DRtMQzDv+M4fgUhboL2lUIIMRLFccxtNpsN6SNZliVMCBGGIee2YZp1BBsFQRAy9nK5RM/nU3H7y+VyS9M0h8MhYYJhGMLv9wu2+QUi0ul0QlnTNB+M8ZcofRiGlIqi4LIsUz4ej5zf7/cTTiRJQtfrlc+Y+Q+hmWlZlhTOsvnFGIu+70PEfTweVItzHMdxFEUR3e93evr7/ULZ7/dLqZqm4XQ6hWma0vF4/DcAEdlRg+2X/IIAAAAASUVORK5CYII=" />
     <link rel="shortcut icon" href="#" />
 
+    <!-- ===== PWA ICON FALLBACK (inline SVG) ===== -->
+    <link rel="icon" type="image/png" sizes="192x192" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Crect width='192' height='192' fill='%230a192f' rx='36'/%3E%3Ctext x='96' y='108' font-family='Arial' font-size='60' font-weight='bold' text-anchor='middle' fill='%2300ff88'%3EMDA%3C/text%3E%3C/svg%3E" />
+    <link rel="icon" type="image/png" sizes="512x512" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Crect width='512' height='512' fill='%230a192f' rx='64'/%3E%3Ctext x='256' y='280' font-family='Arial' font-size='160' font-weight='bold' text-anchor='middle' fill='%2300ff88'%3EMDA%3C/text%3E%3C/svg%3E" />
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- ===== SUPABASE - Single instance ===== -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js">
     </script>
     <script src="supabase.js">
@@ -122,7 +130,7 @@
             gap: 0.4rem;
         }
 
-        /* ---- LOGO (from first file) ---- */
+        /* ---- LOGO ---- */
         .logo {
             font-size: 1.15rem;
             font-weight: 800;
@@ -966,6 +974,52 @@
                 transform: rotate(360deg);
             }
         }
+
+        /* ===== PWA INSTALL BANNER ===== */
+        .pwa-install-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(13, 33, 55, 0.95);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border);
+            padding: 12px 16px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 900;
+            flex-wrap: wrap;
+        }
+        .pwa-install-banner.show {
+            display: flex;
+        }
+        .pwa-install-banner .banner-text {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+        .pwa-install-banner .banner-text i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        .pwa-install-banner .banner-actions {
+            display: flex;
+            gap: 8px;
+        }
+        @media (max-width: 600px) {
+            .pwa-install-banner {
+                flex-direction: column;
+                text-align: center;
+                padding: 12px;
+            }
+            .pwa-install-banner .banner-actions {
+                width: 100%;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>
@@ -977,13 +1031,24 @@
         <div class="orb" style="width:200px;height:200px;top:55%;left:25%;animation-delay:8s;"></div>
     </div>
 
+    <!-- ===== PWA INSTALL BANNER ===== -->
+    <div class="pwa-install-banner" id="pwaInstallBanner">
+        <div class="banner-text">
+            <i class="fas fa-mobile-alt"></i>
+            <span>Install <strong>MEI DRIVE AFRICA</strong> for offline access and faster loading</span>
+        </div>
+        <div class="banner-actions">
+            <button class="btn btn-primary btn-sm" id="pwaInstallBtn">📲 Install App</button>
+            <button class="btn btn-outline btn-sm" onclick="document.getElementById('pwaInstallBanner').classList.remove('show')">✕</button>
+        </div>
+    </div>
+
     <!-- ===== APP ===== -->
     <div id="app">
 
         <!-- ===== NAVBAR ===== -->
         <nav class="navbar" id="navbar">
             <div class="nav-container">
-                <!-- LOGO — from first file -->
                 <div class="logo" onclick="window.navigateTo('home')">
                     <div class="logo-icon">M</div>
                     <span class="brand-name">
@@ -1036,6 +1101,47 @@
     <!-- ===== MAIN APPLICATION SCRIPT ===== -->
     <!-- ============================================================ -->
     <script>
+        // ============================================
+        // SUPABASE - SINGLE INSTANCE (fixes the warning)
+        // ============================================
+        if (!window._supabaseClient && typeof window.supabase !== 'undefined') {
+            var sbUrl = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
+            var sbKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+            window._supabaseClient = window.supabase.createClient(sbUrl, sbKey);
+            window.supabaseClient = window._supabaseClient;
+            console.log('✅ Supabase client initialized (single instance)');
+        } else if (window._supabaseClient) {
+            window.supabaseClient = window._supabaseClient;
+        }
+
+        // ============================================
+        // PWA INSTALL HANDLER
+        // ============================================
+        var deferredPrompt;
+        window.addEventListener('beforeinstallprompt', function(e) {
+            e.preventDefault();
+            deferredPrompt = e;
+            document.getElementById('pwaInstallBanner').classList.add('show');
+        });
+
+        document.getElementById('pwaInstallBtn').addEventListener('click', function() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(function(choiceResult) {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                        document.getElementById('pwaInstallBanner').classList.remove('show');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        });
+
+        window.addEventListener('appinstalled', function() {
+            console.log('PWA installed successfully');
+            document.getElementById('pwaInstallBanner').classList.remove('show');
+        });
+
         // ============================================
         // MEI DRIVE AFRICA — PROFESSIONAL APP
         // ============================================
@@ -2053,16 +2159,6 @@
                 return;
             }
 
-            // Setup Supabase client for volumes
-            if (window.supabase) {
-                var sbUrl = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-                var sbKey =
-                    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
-                try {
-                    window.supabaseClient = window.supabase.createClient(sbUrl, sbKey);
-                } catch (e) { console.warn('Supabase client init error:', e); }
-            }
-
             await loadData();
             await loadUploadedVolumes();
             renderPage(location.hash.slice(1) || 'home');
@@ -2080,10 +2176,10 @@
             if ('serviceWorker' in navigator) {
                 navigator.serviceWorker.register('/service-worker.js')
                     .then(function(reg) {
-                        console.log('Service Worker registered successfully.');
+                        console.log('✅ Service Worker registered successfully.');
                     })
                     .catch(function(err) {
-                        console.warn('Service Worker registration failed:', err);
+                        console.warn('⚠️ Service Worker registration failed:', err);
                     });
             }
         }
