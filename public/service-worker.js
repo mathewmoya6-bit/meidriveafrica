@@ -12,7 +12,7 @@ const STATIC_ASSETS = [
   '/icons/icon-512.png'
 ];
 
-// External resources to cache (optional)
+// External resources to cache
 const EXTERNAL_ASSETS = [
   'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
@@ -67,14 +67,18 @@ self.addEventListener('activate', (event) => {
 });
 
 // ============================================
-// FETCH - Offline-first strategy with network fallback
+// FETCH - Offline-first strategy
 // ============================================
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
   // Skip cross-origin requests except CDN resources
-  if (url.origin !== self.location.origin && !url.origin.includes('cdnjs.cloudflare.com') && !url.origin.includes('fonts.googleapis.com') && !url.origin.includes('fonts.gstatic.com') && !url.origin.includes('supabase.co')) {
+  if (url.origin !== self.location.origin && 
+      !url.origin.includes('cdnjs.cloudflare.com') && 
+      !url.origin.includes('fonts.googleapis.com') && 
+      !url.origin.includes('fonts.gstatic.com') && 
+      !url.origin.includes('supabase.co')) {
     return;
   }
 
@@ -86,7 +90,6 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(request)
       .then((cachedResponse) => {
-        // Return cached response if available
         if (cachedResponse) {
           console.log('[Service Worker] Serving from cache:', request.url);
           
@@ -98,17 +101,15 @@ self.addEventListener('fetch', (event) => {
           return cachedResponse;
         }
 
-        // Network fallback
         console.log('[Service Worker] Fetching from network:', request.url);
         return fetchAndCache(request);
       })
       .catch((error) => {
         console.error('[Service Worker] Fetch failed:', error);
         
-        // Return offline fallback for HTML pages
         if (request.headers.get('accept').includes('text/html')) {
           return caches.match('/offline.html') || new Response(
-            '<html><body><h1>You are offline</h1><p>Please check your internet connection.</p></body></html>',
+            '<html><body><h1>🚗 You are offline</h1><p>Please check your internet connection to continue learning.</p></body></html>',
             {
               status: 503,
               statusText: 'Service Unavailable',
@@ -129,12 +130,10 @@ self.addEventListener('fetch', (event) => {
 // HELPERS
 // ============================================
 
-// Fetch and cache a request
 async function fetchAndCache(request) {
   try {
     const networkResponse = await fetch(request);
     
-    // Only cache successful responses
     if (networkResponse.status === 200) {
       const cache = await caches.open(CACHE_NAME);
       cache.put(request, networkResponse.clone());
@@ -148,12 +147,12 @@ async function fetchAndCache(request) {
 }
 
 // ============================================
-// PUSH NOTIFICATIONS (optional)
+// PUSH NOTIFICATIONS
 // ============================================
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
   const title = data.title || 'MEI DRIVE AFRICA';
-  const body = data.body || 'New update available!';
+  const body = data.body || '📚 New training material available!';
   const icon = data.icon || '/icons/icon-192.png';
   
   event.waitUntil(
@@ -180,13 +179,11 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     clients.matchAll({ type: 'window' })
       .then((clientList) => {
-        // If a window is already open, focus it
         for (const client of clientList) {
           if (client.url === url && 'focus' in client) {
             return client.focus();
           }
         }
-        // Otherwise, open a new window
         if (clients.openWindow) {
           return clients.openWindow(url);
         }
