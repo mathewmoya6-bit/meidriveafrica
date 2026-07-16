@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a192f;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0d2137;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00ff88;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#00cc66;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="192" height="192" rx="36" ry="36" fill="url(#bg)"/>
+  
+  <!-- Border glow -->
+  <rect x="4" y="4" width="184" height="184" rx="32" ry="32" fill="none" stroke="#00ff88" stroke-width="2" stroke-opacity="0.3"/>
+  
+  <!-- MDA Text -->
+  <text x="96" y="78" font-family="Arial, sans-serif" font-size="52" font-weight="900" text-anchor="middle" fill="url(#grad)" letter-spacing="2">
+    MDA
+  </text>
+  
+  <!-- DRIVE AFRICA -->
+  <text x="96" y="108" font-family="Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" fill="#ffffff" letter-spacing="1">
+    DRIVE AFRICA
+  </text>
+  
+  <!-- Tagline -->
+  <text x="96" y="135" font-family="Arial, sans-serif" font-size="7" font-weight="400" text-anchor="middle" fill="#a0b3d9" letter-spacing="0.5">
+    PRACTICE DAILY. REVISE SMARTER.
+  </text>
+  
+  <!-- NTSA Badge -->
+  <rect x="66" y="148" width="60" height="14" rx="4" fill="none" stroke="#ffd700" stroke-width="1" stroke-opacity="0.5"/>
+  <text x="96" y="159" font-family="Arial, sans-serif" font-size="7" font-weight="600" text-anchor="middle" fill="#ffd700" letter-spacing="0.5">
+    NTSA PREP
+  </text>
+  
+  <!-- Bottom decorative line -->
+  <line x1="40" y1="175" x2="152" y2="175" stroke="#00ff88" stroke-width="1" stroke-opacity="0.2"/>
+</svg>
