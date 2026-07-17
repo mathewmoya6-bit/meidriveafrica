@@ -190,8 +190,6 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
-            line-height: 1;
-            white-space: nowrap;
         }
         .nav-links button:hover {
             background: rgba(0, 255, 136, 0.08);
@@ -200,12 +198,6 @@
         .nav-links button.active {
             background: rgba(0, 255, 136, 0.14);
             color: var(--primary);
-        }
-        #authButtons {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-left: 4px;
         }
 
         /* ---- MOBILE MENU ---- */
@@ -217,8 +209,6 @@
             padding: 4px 6px;
             border-radius: 8px;
             transition: 0.2s;
-            align-items: center;
-            justify-content: center;
         }
         .mobile-menu:hover {
             background: rgba(0, 255, 136, 0.08);
@@ -234,13 +224,10 @@
             transition: 0.3s;
             display: inline-flex;
             align-items: center;
-            justify-content: center;
             gap: 8px;
             font-size: 0.85rem;
             font-family: inherit;
             letter-spacing: 0.2px;
-            line-height: 1;
-            white-space: nowrap;
         }
         .btn-primary {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
@@ -270,7 +257,7 @@
             box-shadow: 0 8px 28px rgba(255, 215, 0, 0.35);
         }
         .btn-sm {
-            padding: 7px 16px;
+            padding: 6px 14px;
             font-size: 0.75rem;
         }
         .btn-lg {
@@ -294,8 +281,6 @@
             text-align: center;
             padding: 110px 16px 50px;
             position: relative;
-            max-width: 900px;
-            margin: 0 auto;
         }
         .hero-badge {
             display: inline-flex;
@@ -335,7 +320,6 @@
             line-height: 1.15;
             margin-bottom: 0.8rem;
             letter-spacing: -1px;
-            text-wrap: balance;
         }
         .hero h1 .highlight {
             color: var(--primary);
@@ -354,7 +338,6 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            align-items: center;
             gap: 0.8rem;
         }
 
@@ -363,29 +346,20 @@
             background: var(--bg-card);
             backdrop-filter: blur(10px);
             border: 1px solid var(--border);
-            padding: 1.4rem 1.5rem;
+            padding: 1.2rem 1.5rem;
             display: flex;
             justify-content: space-around;
-            align-items: center;
             flex-wrap: wrap;
             gap: 1.2rem;
             text-align: center;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2rem;
             border-radius: var(--radius);
-        }
-        .stat-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-            min-width: 100px;
         }
         .stat-item h3 {
             font-size: 1.8rem;
             font-weight: 800;
             color: var(--primary);
             letter-spacing: -0.5px;
-            line-height: 1.1;
         }
         .stat-item h3.gold {
             color: var(--gold);
@@ -401,7 +375,7 @@
             text-align: center;
             font-size: 1.8rem;
             font-weight: 800;
-            margin: 2.5rem 0 0.6rem;
+            margin: 2rem 0 1.2rem;
             letter-spacing: -0.5px;
         }
         .section-title span {
@@ -414,9 +388,8 @@
             text-align: center;
             color: var(--text-muted);
             max-width: 600px;
-            margin: 0 auto 1.8rem;
+            margin: -0.5rem auto 1.8rem;
             font-size: 0.95rem;
-            line-height: 1.7;
         }
 
         /* ===== GRID & CARDS ===== */
@@ -425,7 +398,6 @@
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: 1.4rem;
             margin: 1.5rem 0;
-            align-items: stretch;
         }
         .card {
             background: var(--bg-card);
@@ -436,10 +408,6 @@
             transition: 0.3s;
             cursor: pointer;
             position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            height: 100%;
         }
         .card:hover {
             border-color: var(--primary);
@@ -462,35 +430,26 @@
         .card h3 {
             font-size: 1.05rem;
             font-weight: 700;
-            margin: 0.6rem 0 0.2rem;
+            margin-bottom: 0.2rem;
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 6px;
-            width: 100%;
+            gap: 4px;
         }
         .card p {
             font-size: 0.88rem;
             opacity: 0.7;
             line-height: 1.6;
             margin: 0.2rem 0 0.4rem;
-            width: 100%;
         }
         .course-price {
             font-size: 1.15rem;
             font-weight: 800;
             color: var(--primary);
-            margin: 0.4rem 0;
+            margin: 0.3rem 0;
         }
         .course-price.gold {
             color: var(--gold);
-        }
-        .card > .btn {
-            width: 100%;
-            margin-top: auto;
-        }
-        .card > .progress-section {
-            width: 100%;
         }
 
         .badge {
@@ -499,10 +458,10 @@
             color: var(--primary);
             font-size: 0.6rem;
             font-weight: 600;
-            padding: 3px 10px;
+            padding: 2px 10px;
             border-radius: 50px;
+            margin-left: 4px;
             letter-spacing: 0.3px;
-            line-height: 1.4;
         }
         .badge-gold {
             background: rgba(255, 215, 0, 0.15);
@@ -512,26 +471,22 @@
             background: rgba(255, 71, 87, 0.15);
             color: #ff4757;
             font-size: 0.6rem;
-            padding: 3px 10px;
+            padding: 2px 8px;
             border-radius: 50px;
+            margin-left: 4px;
             font-weight: 600;
-            line-height: 1.4;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
         }
 
         /* ===== PROGRESS ===== */
         .progress-section {
-            margin: 0.8rem 0 0.8rem;
+            margin: 0.6rem 0 0.6rem;
         }
         .progress-label {
             display: flex;
             justify-content: space-between;
-            align-items: center;
             font-size: 0.7rem;
             color: var(--text-muted);
-            margin-bottom: 5px;
+            margin-bottom: 3px;
             font-weight: 500;
         }
         .progress-bar-small {
@@ -556,10 +511,8 @@
             gap: 0.8rem;
             font-size: 0.7rem;
             color: var(--text-muted);
-            margin-top: 0.4rem;
+            margin-top: 0.2rem;
             flex-wrap: wrap;
-            align-items: center;
-            width: 100%;
         }
         .quiz-stats span {
             display: flex;
@@ -577,11 +530,11 @@
             border: 1px solid rgba(255, 215, 0, 0.20);
             border-radius: var(--radius);
             padding: 1.6rem 2rem;
-            margin: 1.5rem 0 2.5rem;
+            margin: 1.5rem 0 2rem;
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 1.4rem;
+            gap: 1.2rem;
             transition: 0.3s;
             cursor: pointer;
         }
@@ -594,12 +547,10 @@
             font-size: 2.8rem;
             color: var(--gold);
             flex-shrink: 0;
-            width: 64px;
-            text-align: center;
         }
         .enc-hero .enc-body {
             flex: 1;
-            min-width: 220px;
+            min-width: 180px;
         }
         .enc-hero .enc-body h3 {
             font-size: 1.2rem;
@@ -612,25 +563,15 @@
         .enc-hero .enc-body p {
             opacity: 0.7;
             font-size: 0.9rem;
-            margin-top: 4px;
-            line-height: 1.6;
+            margin-top: 2px;
         }
         .enc-hero .enc-meta {
             display: flex;
-            gap: 1.2rem;
+            gap: 1rem;
             flex-wrap: wrap;
-            align-items: center;
             font-size: 0.75rem;
             color: var(--text-muted);
-            margin-top: 8px;
-        }
-        .enc-hero .enc-meta span {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .enc-hero > .btn {
-            flex-shrink: 0;
+            margin-top: 4px;
         }
 
         /* ===== VOLUME GRID ===== */
@@ -639,7 +580,6 @@
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             gap: 1rem;
             margin: 1rem 0;
-            align-items: stretch;
         }
         .volume-card {
             background: rgba(13, 33, 55, 0.6);
@@ -651,9 +591,6 @@
             transition: 0.3s;
             cursor: pointer;
             position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
         }
         .volume-card:hover {
             border-color: var(--gold);
@@ -670,20 +607,12 @@
         .volume-card .vol-title {
             font-size: 0.85rem;
             font-weight: 600;
-            margin: 0.3rem 0 0.2rem;
+            margin: 0.2rem 0 0.1rem;
             color: #fff;
-            min-height: 2.4em;
-            display: flex;
-            align-items: center;
-            justify-content: center;
         }
         .volume-card .vol-meta {
             font-size: 0.7rem;
             color: var(--text-muted);
-        }
-        .volume-card .btn {
-            margin-top: auto;
-            width: 100%;
         }
         .volume-card .available-badge {
             position: absolute;
@@ -692,7 +621,7 @@
             background: rgba(0, 255, 136, 0.12);
             color: var(--primary);
             font-size: 0.55rem;
-            padding: 3px 10px;
+            padding: 2px 10px;
             border-radius: 50px;
             font-weight: 600;
         }
@@ -707,10 +636,6 @@
             border: 1px solid var(--border);
             transition: 0.2s;
             font-size: 0.92rem;
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            line-height: 1.5;
         }
         .quiz-option:hover {
             border-color: var(--primary);
@@ -727,15 +652,12 @@
         .quiz-nav-buttons {
             display: flex;
             justify-content: space-between;
-            align-items: center;
             gap: 0.8rem;
             margin-top: 1rem;
             flex-wrap: wrap;
         }
         .quiz-image {
             max-width: 100%;
-            width: 100%;
-            display: block;
             border-radius: 12px;
             margin-bottom: 14px;
             border: 1px solid rgba(0, 255, 136, 0.10);
@@ -755,7 +677,6 @@
             font-size: 13px;
             min-height: 70px;
             margin-bottom: 14px;
-            text-align: center;
         }
 
         /* ===== TOAST ===== */
@@ -766,23 +687,19 @@
             z-index: 1100;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
             max-width: 360px;
         }
         .toast {
             background: #0d2137;
             border-left: 4px solid var(--primary);
-            padding: 12px 18px;
+            padding: 10px 18px;
             border-radius: 12px;
             animation: slideIn 0.3s ease;
             box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
             font-size: 0.85rem;
             backdrop-filter: blur(8px);
             border: 1px solid var(--border);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            line-height: 1.5;
         }
         @keyframes slideIn {
             from {
@@ -821,15 +738,6 @@
             width: 100%;
             border: 1px solid var(--primary);
             box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-        }
-        .modal-content h2,
-        .payment-card h2 {
-            text-align: center;
-            margin-bottom: 0.4rem;
-        }
-        .modal-content input,
-        .payment-card input {
-            display: block;
         }
         .payment-card .mpesa-logo {
             font-size: 2.8rem;
@@ -885,14 +793,13 @@
         .user-badge {
             background: rgba(0, 255, 136, 0.12);
             border-radius: 40px;
-            padding: 5px 14px;
+            padding: 4px 14px;
             display: inline-flex;
             align-items: center;
             gap: 6px;
             font-size: 0.75rem;
             font-weight: 500;
             color: var(--primary);
-            line-height: 1.4;
         }
 
         @keyframes fadeIn {
@@ -944,20 +851,13 @@
                 display: flex;
             }
             .mobile-menu {
-                display: flex;
+                display: block;
             }
             .nav-links button {
-                padding: 10px 14px;
+                padding: 8px 14px;
                 font-size: 0.9rem;
                 text-align: left;
                 border-radius: 10px;
-            }
-            #authButtons {
-                flex-direction: column;
-                align-items: stretch;
-                margin-left: 0;
-                margin-top: 4px;
-                gap: 6px;
             }
             .hero {
                 padding: 100px 12px 30px;
@@ -974,8 +874,8 @@
             }
             .stats-bar {
                 flex-direction: column;
-                gap: 1rem;
-                padding: 1.2rem;
+                gap: 0.8rem;
+                padding: 1rem;
             }
             .stat-item h3 {
                 font-size: 1.4rem;
@@ -996,21 +896,12 @@
                 padding: 1.4rem;
             }
             .enc-hero {
-                padding: 1.4rem 1.2rem;
+                padding: 1.2rem 1.2rem;
                 flex-direction: column;
                 text-align: center;
             }
-            .enc-hero .enc-body {
-                text-align: center;
-            }
-            .enc-hero .enc-meta {
-                justify-content: center;
-            }
             .enc-hero .enc-icon {
                 font-size: 2.2rem;
-            }
-            .enc-hero > .btn {
-                width: 100%;
             }
             .volume-grid {
                 grid-template-columns: 1fr 1fr;
@@ -1021,12 +912,11 @@
             .toast-container {
                 bottom: 16px;
                 right: 16px;
-                left: 16px;
-                max-width: none;
+                max-width: 300px;
             }
             .toast {
                 font-size: 0.8rem;
-                padding: 10px 14px;
+                padding: 8px 14px;
             }
             #page-content {
                 padding-top: 80px;
@@ -1117,7 +1007,6 @@
         }
         .pwa-install-banner .banner-actions {
             display: flex;
-            align-items: center;
             gap: 8px;
         }
         @media (max-width: 600px) {
@@ -1154,11 +1043,6 @@
             font-size: 1.1rem;
             opacity: 0.8;
             margin: 0.6rem 0 1rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
         }
         .knowledge-hero .tagline {
             font-size: 0.95rem;
@@ -1178,12 +1062,11 @@
         .knowledge-section h2 {
             font-size: 1.5rem;
             font-weight: 700;
-            margin-bottom: 1rem;
+            margin-bottom: 0.8rem;
             letter-spacing: -0.3px;
             color: var(--primary);
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            border-bottom: 1px solid rgba(0,255,136,0.1);
+            padding-bottom: 0.4rem;
         }
         .knowledge-section h2 .gold {
             color: var(--gold);
@@ -1191,32 +1074,36 @@
         .knowledge-section h3 {
             font-size: 1.1rem;
             font-weight: 600;
-            margin: 1.2rem 0 0.4rem;
+            margin: 1rem 0 0.4rem;
             color: #e0e8f0;
         }
         .knowledge-section p {
-            opacity: 0.8;
+            opacity: 0.85;
             line-height: 1.8;
-            margin-bottom: 0.8rem;
+            margin-bottom: 0.6rem;
         }
         .knowledge-section ul {
             list-style: none;
             padding: 0;
             display: flex;
             flex-wrap: wrap;
-            gap: 0.7rem 1.4rem;
-            margin: 0.6rem 0 0.8rem;
+            gap: 0.4rem 0.8rem;
+            margin: 0.4rem 0 0.6rem;
         }
         .knowledge-section ul li {
             opacity: 0.8;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
+            background: rgba(0,255,136,0.04);
+            padding: 2px 10px 2px 6px;
+            border-radius: 20px;
+            border: 1px solid rgba(0,255,136,0.06);
         }
         .knowledge-section ul li i {
             color: var(--primary);
-            font-size: 0.8rem;
+            font-size: 0.7rem;
         }
         .knowledge-section .value-grid {
             display: grid;
@@ -1227,14 +1114,9 @@
         .knowledge-section .value-grid .value-item {
             background: rgba(0, 0, 0, 0.2);
             border-radius: 12px;
-            padding: 1rem;
+            padding: 0.8rem 1rem;
             text-align: center;
             border: 1px solid rgba(0, 255, 136, 0.06);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
         }
         .knowledge-section .value-grid .value-item strong {
             display: block;
@@ -1244,25 +1126,19 @@
         .knowledge-section .value-grid .value-item span {
             font-size: 0.8rem;
             opacity: 0.7;
-            line-height: 1.5;
         }
         .pillar-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
             gap: 0.8rem;
             margin: 0.6rem 0 1rem;
-            align-items: stretch;
         }
         .pillar-grid .pillar {
             background: rgba(0, 0, 0, 0.2);
             border-radius: 12px;
-            padding: 1rem;
+            padding: 0.8rem 1rem;
             text-align: center;
             border: 1px solid rgba(0, 255, 136, 0.06);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
         }
         .pillar-grid .pillar i {
             color: var(--gold);
@@ -1278,35 +1154,20 @@
         .pillar-grid .pillar span {
             font-size: 0.75rem;
             opacity: 0.7;
-            line-height: 1.5;
         }
         .topic-tag {
             display: inline-block;
             background: rgba(0, 255, 136, 0.06);
             border: 1px solid rgba(0, 255, 136, 0.10);
             border-radius: 50px;
-            padding: 5px 14px;
+            padding: 4px 14px;
             font-size: 0.8rem;
-            margin: 0.25rem 0.25rem 0.25rem 0;
+            margin: 0.2rem 0.2rem;
             opacity: 0.8;
         }
-        @media (max-width: 768px) {
-            .knowledge-hero h1 {
-                font-size: 1.6rem;
-            }
-            .knowledge-section {
-                padding: 1.2rem 1rem;
-            }
-            .knowledge-section .value-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .pillar-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
 
-        /* ===== HOME KNOWLEDGE SNIPPET ===== */
-        .home-knowledge-snippet {
+        /* ===== HOME KNOWLEDGE SNIPPET (full content) ===== */
+        .home-knowledge-full {
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: var(--radius);
@@ -1315,63 +1176,146 @@
             backdrop-filter: blur(8px);
             transition: 0.3s;
         }
-        .home-knowledge-snippet:hover {
+        .home-knowledge-full:hover {
             border-color: var(--gold);
             box-shadow: 0 8px 32px rgba(255, 215, 0, 0.05);
         }
-        .home-knowledge-snippet .snippet-header {
+        .home-knowledge-full .snippet-header {
             display: flex;
             align-items: center;
             gap: 12px;
             flex-wrap: wrap;
+            margin-bottom: 0.6rem;
         }
-        .home-knowledge-snippet .snippet-header i {
+        .home-knowledge-full .snippet-header i {
             font-size: 2rem;
             color: var(--gold);
         }
-        .home-knowledge-snippet .snippet-header h3 {
-            font-size: 1.2rem;
+        .home-knowledge-full .snippet-header h3 {
+            font-size: 1.3rem;
             font-weight: 700;
             color: var(--gold);
         }
-        .home-knowledge-snippet .snippet-body {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin-top: 1rem;
+        .home-knowledge-full .snippet-header span {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            margin-left: auto;
         }
-        .home-knowledge-snippet .snippet-body .snippet-item {
+        .home-knowledge-full .snippet-intro {
+            opacity: 0.8;
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+        .home-knowledge-full .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.6rem;
+            margin: 0.8rem 0;
+        }
+        .home-knowledge-full .category-grid .cat-item {
             background: rgba(0, 0, 0, 0.2);
-            border-radius: 12px;
-            padding: 0.9rem 1rem;
+            border-radius: 10px;
+            padding: 0.6rem 0.8rem;
             border: 1px solid rgba(255, 215, 0, 0.06);
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            font-size: 0.85rem;
+            transition: 0.2s;
         }
-        .home-knowledge-snippet .snippet-body .snippet-item i {
-            color: var(--primary);
-            font-size: 1.1rem;
-            width: 24px;
-            text-align: center;
-            flex-shrink: 0;
+        .home-knowledge-full .category-grid .cat-item:hover {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.04);
         }
-        .home-knowledge-snippet .snippet-body .snippet-item span {
+        .home-knowledge-full .category-grid .cat-item i {
+            color: var(--gold);
             font-size: 0.9rem;
-            opacity: 0.8;
-            line-height: 1.5;
+            width: 20px;
+            text-align: center;
         }
-        .home-knowledge-snippet .snippet-footer {
-            margin-top: 1.2rem;
-            text-align: right;
+        .home-knowledge-full .category-grid .cat-item span {
+            opacity: 0.85;
+        }
+        .home-knowledge-full .snippet-footer {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.6rem;
+            flex-wrap: wrap;
         }
         @media (max-width: 768px) {
-            .home-knowledge-snippet .snippet-body {
+            .home-knowledge-full .category-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .home-knowledge-full .snippet-header span {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+        @media (max-width: 480px) {
+            .home-knowledge-full .category-grid {
                 grid-template-columns: 1fr;
             }
-            .home-knowledge-snippet .snippet-footer {
-                text-align: center;
-            }
+        }
+
+        /* Knowledge Centre detailed category cards */
+        .kc-category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        .kc-category-card {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 14px;
+            padding: 1rem 1.2rem;
+            border: 1px solid rgba(255, 215, 0, 0.08);
+            transition: 0.2s;
+            cursor: default;
+        }
+        .kc-category-card:hover {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.03);
+        }
+        .kc-category-card h4 {
+            color: var(--gold);
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .kc-category-card h4 i {
+            font-size: 0.9rem;
+        }
+        .kc-category-card p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 0.3rem;
+        }
+        .kc-category-card .topic-count {
+            font-size: 0.7rem;
+            opacity: 0.5;
+        }
+        .kc-category-card ul {
+            list-style: none;
+            padding: 0;
+            margin: 0.3rem 0 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.2rem 0.5rem;
+        }
+        .kc-category-card ul li {
+            font-size: 0.7rem;
+            opacity: 0.6;
+            display: inline;
+        }
+        .kc-category-card ul li::after {
+            content: "·";
+            margin-left: 0.4rem;
+        }
+        .kc-category-card ul li:last-child::after {
+            content: "";
         }
     </style>
 </head>
@@ -1982,17 +1926,17 @@
             document.getElementById('page-content').innerHTML =
                 '<div class="container" style="padding-top:90px;max-width:1000px;">' +
                 '<div class="card gold-card" style="border-color:var(--gold);">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.8rem;width:100%;">' +
-                '<h2 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> ' +
+                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">' +
+                '<h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> ' +
                 escapeHtml(encyclopediaData.name) +
                 ' <span class="badge badge-gold">⭐ Premium</span></h2>' +
-                '<div style="display:flex;gap:8px;">' +
+                '<div>' +
                 '<button class="btn btn-outline btn-sm" onclick="window.refreshVolumes()"><i class="fas fa-sync-alt"></i> Refresh</button>' +
                 '<button class="btn btn-outline btn-sm" onclick="window.navigateTo(\'courses\')"><i class="fas fa-arrow-left"></i> Back</button>' +
                 '</div>' +
                 '</div>' +
-                '<p style="margin:0.8rem 0;opacity:0.8;width:100%;">' + escapeHtml(encyclopediaData.description) + '</p>' +
-                '<div style="display:flex;gap:1.2rem;flex-wrap:wrap;align-items:center;font-size:0.8rem;color:var(--text-muted);width:100%;">' +
+                '<p style="margin:0.5rem 0;opacity:0.8;">' + escapeHtml(encyclopediaData.description) + '</p>' +
+                '<div style="display:flex;gap:1.2rem;flex-wrap:wrap;font-size:0.8rem;color:var(--text-muted);">' +
                 '<span><i class="fas fa-book"></i> 9 Volumes</span>' +
                 '<span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' +
                 '<span><i class="fas fa-users"></i> 5,000+ students</span>' +
@@ -2006,12 +1950,12 @@
                 '<div class="progress-bar-small"><div class="progress-fill gold" style="width:' + progress +
                 '%;"></div></div>' +
                 '</div>' +
-                '<div style="background:rgba(255,215,0,0.06);border-left:3px solid var(--gold);padding:0.9rem 1rem;border-radius:8px;margin:0.6rem 0;display:flex;align-items:center;gap:10px;width:100%;">' +
+                '<div style="background:rgba(255,215,0,0.06);border-left:3px solid var(--gold);padding:0.8rem 1rem;border-radius:8px;margin:0.6rem 0;">' +
                 '<span style="font-size:1.1rem;">📚</span>' +
-                '<span style="font-size:0.9rem;"><strong style="color:var(--gold);">The Complete Professional Driver\'s Encyclopedia</strong> — Click any volume to view its full content.</span>' +
+                '<span style="font-size:0.9rem;margin-left:0.5rem;"><strong style="color:var(--gold);">The Complete Professional Driver\'s Encyclopedia</strong> — Click any volume to view its full content.</span>' +
                 '</div>' +
-                '<div style="margin:1.2rem 0;width:100%;">' +
-                '<h3 style="color:var(--gold);margin-bottom:0.8rem;">📚 All Volumes</h3>' +
+                '<div style="margin:1.2rem 0;">' +
+                '<h3 style="color:var(--gold);margin-bottom:0.6rem;">📚 All Volumes</h3>' +
                 '<div class="volume-grid">' + volumeCardsHtml + '</div>' +
                 '</div>' +
                 '</div>' +
@@ -2033,14 +1977,12 @@
             modal.id = 'volumeDetailModal';
             modal.innerHTML =
                 '<div class="modal-content" style="max-width:700px;border-color:var(--gold);max-height:90vh;overflow-y:auto;">' +
-                '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">' +
-                '<h2 style="color:var(--gold);text-align:left;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">Volume ' + vol.number + ': ' + escapeHtml(vol.title) +
+                '<button style="float:right;background:none;border:none;color:var(--text-muted);font-size:1.6rem;cursor:pointer;" onclick="window.closeVolumeDetail()">&times;</button>' +
+                '<h2 style="color:var(--gold);">Volume ' + vol.number + ': ' + escapeHtml(vol.title) +
                 ' <span class="badge ' + (hasContent ? 'badge-gold' : '') + '" style="background:' + (hasContent ?
                     'rgba(0,255,136,0.15)' : 'rgba(255,165,2,0.15)') + ';color:' + (hasContent ? 'var(--primary)' :
                     '#ffa502') + ';">' + statusText + '</span></h2>' +
-                '<button style="background:none;border:none;color:var(--text-muted);font-size:1.6rem;cursor:pointer;line-height:1;flex-shrink:0;" onclick="window.closeVolumeDetail()">&times;</button>' +
-                '</div>' +
-                '<p style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;">' + vol.chapters + ' chapters</p>' +
+                '<p style="color:var(--text-muted);font-size:0.85rem;">' + vol.chapters + ' chapters</p>' +
                 '<div style="margin-top:0.8rem;background:rgba(0,0,0,0.2);border-radius:12px;padding:1rem;max-height:55vh;overflow-y:auto;white-space:pre-wrap;font-size:0.92rem;line-height:1.8;color:#e0e8f0;">' +
                 escapeHtml(content) +
                 '</div>' +
@@ -2074,21 +2016,21 @@
                 var courseName = quizCourse ? quizCourse.name : '📚 QUIZ BANK';
                 document.getElementById('page-content').innerHTML =
                     '<div class="container" style="padding-top:100px;max-width:600px;">' +
-                    '<div class="card" style="text-align:center;padding:40px 20px;align-items:center;">' +
+                    '<div class="card" style="text-align:center;padding:40px 20px;">' +
                     '<i class="fas fa-lock" style="font-size:3rem;color:#ff4757;margin-bottom:1rem;"></i>' +
-                    '<h2 style="justify-content:center;width:100%;">🔒 Quiz Bank Locked</h2>' +
-                    '<p style="margin:1rem 0;color:var(--text-muted);width:100%;">' +
+                    '<h2>🔒 Quiz Bank Locked</h2>' +
+                    '<p style="margin:1rem 0;color:var(--text-muted);">' +
                     'You need to enroll in the <strong>' + escapeHtml(courseName) +
                     '</strong> course to access 1000+ NTSA-style exam questions.' +
                     '</p>' +
-                    '<div style="font-size:1.2rem;color:var(--primary);margin:0.5rem 0;width:100%;">' +
+                    '<div style="font-size:1.2rem;color:var(--primary);margin:0.5rem 0;">' +
                     (quizCourse && quizCourse.price === 0 ? 'FREE' : 'KES ' + (quizCourse ? quizCourse.price
                         .toLocaleString() : '0')) +
                     '</div>' +
-                    '<button class="btn btn-primary" style="width:100%;" onclick="window.enrollCourse(' + QUIZ_COURSE_ID + ')">' +
+                    '<button class="btn btn-primary" onclick="window.enrollCourse(' + QUIZ_COURSE_ID + ')">' +
                     '<i class="fas fa-graduation-cap"></i> Enroll Now' +
                     '</button>' +
-                    '<button class="btn btn-outline" style="margin-top:0.6rem;width:100%;" onclick="window.navigateTo(\'courses\')">' +
+                    '<button class="btn btn-outline" style="margin-top:0.5rem;" onclick="window.navigateTo(\'courses\')">' +
                     '<i class="fas fa-arrow-left"></i> Browse Courses' +
                     '</button>' +
                     '</div></div>';
@@ -2132,15 +2074,15 @@
                 var timeElapsed = getQuizTimeElapsed();
                 document.getElementById('page-content').innerHTML =
                     '<div class="container" style="padding-top:100px;max-width:800px;">' +
-                    '<div class="card" style="text-align:center;align-items:center;">' +
-                    '<h2 style="width:100%;">🎉 Quiz Complete!</h2>' +
-                    '<p style="font-size:1.1rem;width:100%;">Score: <strong>' + quizState.score + '</strong> / ' + quizState
+                    '<div class="card" style="text-align:center;">' +
+                    '<h2>🎉 Quiz Complete!</h2>' +
+                    '<p style="font-size:1.1rem;">Score: <strong>' + quizState.score + '</strong> / ' + quizState
                     .questions.length + ' (' + percent + '%)</p>' +
-                    '<div class="progress-bar-small" style="margin:0.8rem auto;max-width:300px;width:100%;"><div class="progress-fill" style="width:' +
+                    '<div class="progress-bar-small" style="margin:0.8rem auto;max-width:300px;"><div class="progress-fill" style="width:' +
                     percent + '%;"></div></div>' +
-                    '<p style="margin-top:0.4rem;width:100%;">⏱️ Time: ' + timeElapsed + '</p>' +
-                    '<button class="btn btn-primary" style="width:100%;margin-top:0.6rem;" onclick="window.resetQuiz()">Restart Quiz</button>' +
-                    '<button class="btn btn-outline" style="width:100%;margin-top:0.6rem;" onclick="window.navigateTo(\'home\')">Back Home</button>' +
+                    '<p style="margin-top:0.4rem;">⏱️ Time: ' + timeElapsed + '</p>' +
+                    '<button class="btn btn-primary" onclick="window.resetQuiz()">Restart Quiz</button>' +
+                    '<button class="btn btn-outline" onclick="window.navigateTo(\'home\')">Back Home</button>' +
                     '</div></div>';
                 return;
             }
@@ -2168,13 +2110,11 @@
             if (hasAnswered) {
                 var isCorrect = quizState.userAnswers[quizState.currentIndex] === q.correct;
                 answeredHtml =
-                    '<div style="margin-top:0.8rem;padding:0.9rem;background:rgba(0,255,136,0.08);border-radius:12px;width:100%;">' +
-                    '<div style="display:flex;align-items:center;gap:6px;">' +
+                    '<div style="margin-top:0.8rem;padding:0.8rem;background:rgba(0,255,136,0.08);border-radius:12px;">' +
                     '<i class="fas ' + (isCorrect ? 'fa-check-circle' : 'fa-times-circle') + '" style="color:' + (
                         isCorrect ? 'var(--primary)' : '#ff4757') + ';"></i> ' +
                     '<strong>' + (isCorrect ? 'Correct!' : 'Incorrect') + '</strong>' +
-                    '</div>' +
-                    '<p style="margin-top:6px;font-size:0.88rem;opacity:0.85;">' + escapeHtml(q.explanation) +
+                    '<p style="margin-top:4px;font-size:0.88rem;opacity:0.85;">' + escapeHtml(q.explanation) +
                     '</p>' +
                     '<div class="quiz-nav-buttons">' +
                     '<button class="btn btn-outline btn-sm" onclick="window.previousQuestion()">Previous</button>' +
@@ -2182,21 +2122,21 @@
                     '</div></div>';
             } else {
                 answeredHtml =
-                    '<p style="margin-top:0.8rem;text-align:center;font-size:0.85rem;opacity:0.7;width:100%;"><i class="fas fa-hand-pointer"></i> Click an option to answer</p>';
+                    '<p style="margin-top:0.8rem;text-align:center;font-size:0.85rem;opacity:0.7;"><i class="fas fa-hand-pointer"></i> Click an option to answer</p>';
             }
 
             document.getElementById('page-content').innerHTML =
                 '<div class="container" style="padding-top:90px;max-width:800px;">' +
                 '<div class="card">' +
-                '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.4rem;font-size:0.8rem;color:var(--text-muted);width:100%;">' +
+                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.3rem;font-size:0.8rem;color:var(--text-muted);">' +
                 '<span>' + escapeHtml(q.category || '') + '</span>' +
                 '<span>' + (quizState.currentIndex + 1) + '/' + quizState.questions.length + '</span>' +
                 '<span>⏱️ ' + timeElapsed + '</span>' +
                 '</div>' +
                 imageHtml +
-                '<h3 style="margin:0.8rem 0;font-size:1.1rem;line-height:1.5;width:100%;">' + escapeHtml(q.question) +
+                '<h3 style="margin:0.8rem 0;font-size:1.1rem;line-height:1.5;">' + escapeHtml(q.question) +
                 '</h3>' +
-                '<div style="width:100%;">' + optionsHtml + '</div>' +
+                '<div>' + optionsHtml + '</div>' +
                 answeredHtml +
                 '</div></div>';
         }
@@ -2237,47 +2177,53 @@
         }
 
         // ============================================
-        // KNOWLEDGE CENTRE
+        // KNOWLEDGE CENTRE (detailed with all categories)
         // ============================================
         function renderKnowledge() {
-            var topics = [
-                "Understanding road risks", "Safe driving techniques", "Defensive driving",
-                "Bicycle safety", "Motorcycle safety", "Child passenger safety",
-                "Vehicle maintenance", "Tyre safety", "Fuel-efficient driving",
-                "Driving in rain and poor visibility", "Night driving", "Highway driving",
-                "Fatigue management", "Distraction-free driving", "Alcohol and drug impairment",
-                "First aid for road users", "Emergency preparedness", "School transport safety",
-                "Fleet safety management"
+            // Full category data from the user's request
+            var categories = [
+                { id: 1, name: "Road Safety", icon: "fa-shield-alt", desc: "Making Every Journey Safer",
+                    topics: ["Introduction to Road Safety", "Road User Responsibilities", "Understanding Road Risks", "Causes of Road Crashes", "Speed Management", "Safe Following Distance", "Safe Overtaking", "Intersections and Junction Safety", "Roundabout Safety", "Road Courtesy", "Road Rage Prevention", "Sharing the Road", "Safe Parking", "Driving in Traffic", "Safe Rural Driving", "Highway Safety", "Expressway Driving", "Work Zone Safety", "Railway Crossing Safety", "Bridge Safety", "Tunnel Safety", "Road Construction Zones", "School Zones", "Residential Areas", "Urban Driving", "Safe Journey Planning", "Road Safety Tips for Families", "Understanding Crash Prevention", "Road Safety Myths", "Safe Holiday Travel", "Daily Road Safety Checklist"] },
+                { id: 2, name: "Driver Education", icon: "fa-graduation-cap", desc: "Building Knowledge Before Driving",
+                    topics: ["Introduction to Driving", "Vehicle Controls", "Preparing to Drive", "Driver Responsibilities", "Understanding Driving Licences", "Learner Driver Guide", "Driving Test Preparation", "Understanding Vehicle Instruments", "Mirror Adjustment", "Correct Seating Position", "Safe Steering Techniques", "Gear Changing", "Hill Starts", "Reverse Driving", "Parking Techniques", "Hazard Perception", "Safe Decision Making", "Understanding Driver Behaviour", "Common Driving Mistakes", "Becoming a Lifelong Safe Driver"] },
+                { id: 3, name: "Defensive Driving", icon: "fa-eye", desc: "Predict. Prepare. Prevent.",
+                    topics: ["Principles of Defensive Driving", "Scanning the Road Ahead", "Managing Blind Spots", "Maintaining Escape Routes", "Safe Following Distances", "Reading Traffic Behaviour", "Anticipating Hazards", "Defensive Driving in Cities", "Defensive Driving on Highways", "Driving Around Heavy Vehicles", "Avoiding Aggressive Drivers", "Managing Fatigue", "Avoiding Distractions", "Managing Stress While Driving", "Emergency Manoeuvres", "Crash Avoidance Techniques", "Driving During Emergencies", "Professional Defensive Driving"] },
+                { id: 4, name: "Bicycle Safety", icon: "fa-bicycle", desc: "Protecting Every Cyclist",
+                    topics: ["Choosing the Right Bicycle", "Helmet Safety", "Bicycle Inspection", "Bicycle Maintenance", "Road Positioning", "Hand Signals", "Night Cycling", "Cycling in Traffic", "Children and Cycling", "Electric Bicycles", "Bicycle Laws", "Cycling During Rain", "Group Cycling", "Safe Bicycle Parking", "Visibility for Cyclists", "Cycling Around Heavy Vehicles"] },
+                { id: 5, name: "Motorcycle Safety", icon: "fa-motorcycle", desc: "Ride Smart Every Time",
+                    topics: ["Choosing the Right Motorcycle", "Helmet Selection", "Protective Riding Gear", "Motorcycle Controls", "Pre-Ride Inspection", "Cornering Techniques", "Braking Safely", "Riding in Traffic", "Passenger Safety", "Lane Positioning", "Night Riding", "Rain Riding", "Motorcycle Maintenance", "Tyre Safety", "Group Riding", "Long Distance Riding", "Commercial Motorcycle Safety"] },
+                { id: 6, name: "Pedestrian Safety", icon: "fa-walking", desc: "Every Step Matters",
+                    topics: ["Walking Safely", "Using Crosswalks", "Children as Pedestrians", "Older Pedestrians", "Walking at Night", "Distracted Walking", "Walking Near Schools", "Walking in Rural Areas", "Walking Along Highways", "Pedestrian Visibility", "Public Transport Safety", "Crossing Busy Roads"] },
+                { id: 7, name: "School Transport Safety", icon: "fa-school", desc: "Protecting Every Child",
+                    topics: ["School Bus Safety", "School Van Safety", "Driver Responsibilities", "Passenger Management", "Safe Boarding", "Safe Alighting", "Emergency Evacuation", "Daily Vehicle Inspection", "Seat Belt Safety", "Managing Student Behaviour", "School Safety Policies", "Parent Responsibilities", "School Transport Regulations"] },
+                { id: 8, name: "Vehicle Maintenance", icon: "fa-tools", desc: "Keeping Vehicles Roadworthy",
+                    topics: ["Daily Inspection", "Weekly Inspection", "Monthly Inspection", "Engine Oil", "Cooling System", "Battery Maintenance", "Brake System", "Tyres", "Wheel Alignment", "Suspension", "Steering System", "Lighting System", "Windscreen Care", "Air Filters", "Fuel System", "Transmission", "Exhaust System", "Preventive Maintenance", "Vehicle Service Schedule", "Preparing for Long Trips"] },
+                { id: 9, name: "Vehicle Technology", icon: "fa-microchip", desc: "Understanding Modern Vehicles",
+                    topics: ["Engine Basics", "Transmission Systems", "ABS", "Electronic Stability Control", "Traction Control", "Cruise Control", "Parking Sensors", "Reverse Cameras", "Dash Cameras", "Adaptive Cruise Control", "Lane Assist", "Blind Spot Monitoring", "Automatic Emergency Braking", "Connected Vehicles", "Vehicle Diagnostics", "Vehicle Warning Lights", "Future Vehicle Technology"] },
+                { id: 10, name: "Electric Vehicles", icon: "fa-charging-station", desc: "The Future of Mobility",
+                    topics: ["Introduction to EVs", "Battery Technology", "Charging Methods", "Charging Safety", "Home Charging", "Public Charging", "Driving an EV", "Battery Care", "Regenerative Braking", "Range Management", "EV Maintenance", "EV Safety", "Hybrid Vehicles", "Plug-in Hybrids", "EV Myths", "Future of Electric Mobility"] },
+                { id: 11, name: "Fleet Safety", icon: "fa-truck", desc: "Managing Safer Fleets",
+                    topics: ["Fleet Risk Management", "Fleet Policies", "Driver Selection", "Driver Training", "Vehicle Inspection", "Fleet Maintenance", "Journey Planning", "Fuel Management", "Incident Reporting", "Fleet Analytics", "Telematics", "Fatigue Management", "Commercial Vehicle Safety", "Safety Audits", "Fleet Performance"] },
+                { id: 12, name: "Professional Drivers", icon: "fa-id-card", desc: "Excellence Behind the Wheel",
+                    topics: ["Professional Standards", "Customer Service", "Defensive Driving", "Commercial Vehicle Inspection", "Driving Hours", "Fatigue Management", "Load Security", "Passenger Safety", "Emergency Procedures", "Professional Ethics", "Health and Wellness", "Continuous Learning"] },
+                { id: 13, name: "Emergency Preparedness", icon: "fa-ambulance", desc: "Be Ready Before It Happens",
+                    topics: ["Roadside Emergencies", "Vehicle Breakdown", "Flat Tyre Safety", "Fire Emergencies", "Flood Safety", "Accident Response", "First Aid Basics", "Emergency Equipment", "Emergency Contacts", "Vehicle Recovery", "Incident Reporting", "Travel Emergency Kit"] },
+                { id: 14, name: "Road Signs & Highway Code", icon: "fa-road", desc: "Understanding the Rules of the Road",
+                    topics: ["Regulatory Signs", "Warning Signs", "Information Signs", "Road Markings", "Traffic Signals", "Police Hand Signals", "Speed Limits", "Right of Way", "Parking Rules", "Overtaking Rules", "Roundabouts", "Pedestrian Crossings", "Motorway Rules", "School Zones", "Frequently Asked Highway Code Questions", "Practice Quizzes"] },
+                { id: 15, name: "Road Safety Research", icon: "fa-chart-bar", desc: "Data Driving Better Decisions",
+                    topics: ["Road Crash Statistics", "Human Factors", "Vehicle Safety Studies", "Infrastructure Safety", "Behavioural Research", "Young Driver Risk", "Motorcycle Research", "Pedestrian Studies", "Cyclist Safety", "School Transport Research", "Fleet Safety Research"] }
             ];
 
-            var topicsHtml = topics.map(function(t) {
-                return '<span class="topic-tag">' + escapeHtml(t) + '</span>';
-            }).join('');
-
-            var pillars = [
-                { icon: 'fa-graduation-cap', title: 'Education', desc: 'Knowledge empowers people to recognise hazards, make better decisions, and develop lifelong safe driving habits.' },
-                { icon: 'fa-shield-alt', title: 'Prevention', desc: 'Most crashes can be prevented through proper planning, regular vehicle maintenance, compliance with traffic laws, and responsible behaviour.' },
-                { icon: 'fa-handshake', title: 'Responsibility', desc: 'Every road user has a duty to protect not only themselves but also others sharing the road.' },
-                { icon: 'fa-tools', title: 'Preparedness', desc: 'Knowing how to inspect a vehicle, respond to emergencies, and anticipate hazards significantly reduces risk.' },
-                { icon: 'fa-sync-alt', title: 'Continuous Learning', desc: 'Road safety evolves with new vehicle technologies, infrastructure, and regulations. Every driver should continue learning throughout their driving career.' }
-            ];
-
-            var pillarsHtml = pillars.map(function(p) {
-                return '<div class="pillar"><i class="fas ' + p.icon + '"></i><strong>' + p.title +
-                    '</strong><span>' + p.desc + '</span></div>';
-            }).join('');
-
-            var values = [
-                { title: 'Safety', desc: 'Human life is our highest priority.' },
-                { title: 'Integrity', desc: 'We provide accurate, practical, and trustworthy information.' },
-                { title: 'Professionalism', desc: 'We maintain the highest standards in training and public education.' },
-                { title: 'Innovation', desc: 'Technology should make roads safer and transport smarter.' },
-                { title: 'Community', desc: 'Road safety is a shared responsibility.' }
-            ];
-
-            var valuesHtml = values.map(function(v) {
-                return '<div class="value-item"><strong>' + v.title + '</strong><span>' + v.desc +
-                    '</span></div>';
+            var categoryCardsHtml = categories.map(function(cat) {
+                var topicList = cat.topics.slice(0, 5).map(function(t) {
+                    return '<li>' + escapeHtml(t) + '</li>';
+                }).join('');
+                return '<div class="kc-category-card">' +
+                    '<h4><i class="fas ' + cat.icon + '"></i> ' + escapeHtml(cat.name) + '</h4>' +
+                    '<p>' + escapeHtml(cat.desc) + '</p>' +
+                    '<ul>' + topicList + '</ul>' +
+                    '<span class="topic-count">' + cat.topics.length + ' topics</span>' +
+                    '</div>';
             }).join('');
 
             document.getElementById('page-content').innerHTML =
@@ -2287,97 +2233,14 @@
                 '<div class="knowledge-hero">' +
                 '<h1>MEI DRIVE AFRICA <span class="gold">KNOWLEDGE CENTRE</span></h1>' +
                 '<div class="sub"><i class="fas fa-book-open" style="color:var(--gold);"></i> Learn. Drive. Ride. Arrive Safely.</div>' +
-                '<p class="tagline">Welcome to the Mei Drive Africa Knowledge Centre, your trusted source of practical road safety information, driver education, vehicle care guidance, and mobility solutions. Our goal is to empower every road user with the knowledge and skills needed to make safer decisions on the road.</p>' +
-                '<p style="margin-top:0.8rem;opacity:0.7;font-size:0.95rem;">Whether you are a learner driver, experienced motorist, motorcyclist, cyclist, pedestrian, fleet manager, or transport professional, this resource provides reliable guidance based on road safety best practices and practical experience.</p>' +
-                '<div style="margin-top:1rem;font-size:0.95rem;font-weight:600;color:var(--gold);">At Mei Drive Africa, we believe that every safe journey begins with knowledge.</div>' +
+                '<p class="tagline">The Mei Drive Africa Knowledge Centre provides practical, evidence-based information on road safety, driver education, vehicle care, and responsible mobility. Our resources are designed for learner drivers, experienced motorists, motorcycle riders, cyclists, pedestrians, fleet managers, schools, transport operators, and anyone committed to making roads safer.</p>' +
                 '</div>' +
 
-                // About
+                // All Categories
                 '<div class="knowledge-section">' +
-                '<h2><i class="fas fa-info-circle" style="color:var(--gold);"></i> About Mei Drive Africa</h2>' +
-                '<p>Mei Drive Africa is a road safety, driver education, and mobility organization dedicated to improving road safety across Kenya and Africa through education, technology, professional training, and public awareness.</p>' +
-                '<p>We work with individuals, schools, businesses, fleet operators, transport organizations, and communities to promote responsible road use and reduce preventable road crashes.</p>' +
-                '<p>Our programmes focus on helping road users develop the knowledge, attitudes, and practical skills required to travel safely.</p>' +
-                '<h3>Our areas of expertise include:</h3>' +
-                '<ul>' +
-                '<li><i class="fas fa-check-circle"></i> Driver Education</li>' +
-                '<li><i class="fas fa-check-circle"></i> Road Safety Awareness</li>' +
-                '<li><i class="fas fa-check-circle"></i> Defensive Driving</li>' +
-                '<li><i class="fas fa-check-circle"></i> Fleet Safety Management</li>' +
-                '<li><i class="fas fa-check-circle"></i> School Transport Safety</li>' +
-                '<li><i class="fas fa-check-circle"></i> Motorcycle Safety</li>' +
-                '<li><i class="fas fa-check-circle"></i> Bicycle Safety</li>' +
-                '<li><i class="fas fa-check-circle"></i> Pedestrian Safety</li>' +
-                '<li><i class="fas fa-check-circle"></i> Vehicle Maintenance Education</li>' +
-                '<li><i class="fas fa-check-circle"></i> Digital Road Safety Resources</li>' +
-                '</ul>' +
-                '</div>' +
-
-                // Vision & Mission
-                '<div class="knowledge-section">' +
-                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.8rem;">' +
-                '<div><h2 style="color:var(--gold);font-size:1.3rem;"><i class="fas fa-eye"></i> Our Vision</h2><p>To create safer roads across Africa through education, innovation, and responsible mobility.</p></div>' +
-                '<div><h2 style="color:var(--primary);font-size:1.3rem;"><i class="fas fa-bullseye"></i> Our Mission</h2><p>To reduce road crashes by providing practical education, trusted information, professional training, and technology-driven mobility solutions that improve road user behaviour and vehicle safety.</p></div>' +
-                '</div>' +
-                '</div>' +
-
-                // Core Values
-                '<div class="knowledge-section">' +
-                '<h2><i class="fas fa-star" style="color:var(--gold);"></i> Our Core Values</h2>' +
-                '<div class="value-grid">' + valuesHtml + '</div>' +
-                '</div>' +
-
-                // Why Road Safety Matters
-                '<div class="knowledge-section">' +
-                '<h2><i class="fas fa-exclamation-triangle" style="color:var(--gold);"></i> Why Road Safety Matters</h2>' +
-                '<p>Road crashes remain one of the leading causes of death and serious injury worldwide. Behind every statistic is a family affected by loss, injury, or financial hardship.</p>' +
-                '<p>Most road crashes are preventable. Safe road use depends on informed decisions, responsible behaviour, properly maintained vehicles, and respect for other road users.</p>' +
-                '<p>Whether you are walking, cycling, riding a motorcycle, driving a private vehicle, or operating public transport, every decision you make contributes to the safety of everyone using the road.</p>' +
-                '<p>Road safety is not solely the responsibility of governments or law enforcement agencies. It is a shared commitment involving drivers, passengers, cyclists, pedestrians, schools, employers, transport operators, and communities.</p>' +
-                '<p style="font-weight:600;color:var(--gold);">By improving road safety awareness and encouraging responsible behaviour, we can help save lives and build a safer transport culture across Africa.</p>' +
-                '</div>' +
-
-                // Approach
-                '<div class="knowledge-section">' +
-                '<h2><i class="fas fa-route" style="color:var(--gold);"></i> Our Approach to Road Safety</h2>' +
-                '<p>Mei Drive Africa promotes a comprehensive approach based on five key pillars:</p>' +
-                '<div class="pillar-grid">' + pillarsHtml + '</div>' +
-                '</div>' +
-
-                // Audience
-                '<div class="knowledge-section">' +
-                '<h2><i class="fas fa-users" style="color:var(--gold);"></i> Who This Knowledge Centre Is For</h2>' +
-                '<p>Our resources are designed for:</p>' +
-                '<ul>' +
-                '<li><i class="fas fa-check-circle"></i> Learner Drivers</li><li><i class="fas fa-check-circle"></i> Newly Licensed Drivers</li><li><i class="fas fa-check-circle"></i> Experienced Drivers</li>' +
-                '<li><i class="fas fa-check-circle"></i> Professional Drivers</li><li><i class="fas fa-check-circle"></i> Motorcycle Riders</li><li><i class="fas fa-check-circle"></i> Cyclists</li>' +
-                '<li><i class="fas fa-check-circle"></i> Pedestrians</li><li><i class="fas fa-check-circle"></i> Parents and Guardians</li><li><i class="fas fa-check-circle"></i> Driving Schools</li>' +
-                '<li><i class="fas fa-check-circle"></i> Fleet Managers</li><li><i class="fas fa-check-circle"></i> Transport Companies</li><li><i class="fas fa-check-circle"></i> Schools and Colleges</li>' +
-                '<li><i class="fas fa-check-circle"></i> Corporate Organisations</li><li><i class="fas fa-check-circle"></i> Government Institutions</li>' +
-                '</ul>' +
-                '</div>' +
-
-                // Topics
-                '<div class="knowledge-section">' +
-                '<h2><i class="fas fa-book" style="color:var(--gold);"></i> What You Will Learn</h2>' +
-                '<p>The Mei Drive Africa Knowledge Centre covers practical topics such as:</p>' +
-                '<div style="margin:0.8rem 0;">' + topicsHtml + '</div>' +
-                '<p style="margin-top:0.8rem;">Each article is designed to provide clear, practical guidance that can be applied immediately.</p>' +
-                '</div>' +
-
-                // Commitment
-                '<div class="knowledge-section">' +
-                '<h2><i class="fas fa-hand-heart" style="color:var(--gold);"></i> Our Commitment</h2>' +
-                '<p>Mei Drive Africa is committed to promoting a culture where every road user values safety, respects traffic laws, and understands their responsibility to others.</p>' +
-                '<p>We continuously develop educational resources, training programmes, and digital learning tools to help individuals and organisations improve road safety standards.</p>' +
-                '<p>Our commitment extends beyond drivers. We support all road users because safer roads benefit everyone.</p>' +
-                '</div>' +
-
-                // Collaboration
-                '<div class="knowledge-section">' +
-                '<h2><i class="fas fa-handshake" style="color:var(--gold);"></i> Working Together for Safer Roads</h2>' +
-                '<p>Road safety is achieved through collaboration.</p>' +
-                '<p>We encourage partnerships with relevant stakeholders. Together, we can reduce preventable road crashes, improve road user behaviour, and build a safer future for generations to come.</p>' +
+                '<h2><i class="fas fa-folder-open" style="color:var(--gold);"></i> All Categories</h2>' +
+                '<p>Browse our comprehensive library of road safety and driver education topics.</p>' +
+                '<div class="kc-category-grid">' + categoryCardsHtml + '</div>' +
                 '</div>' +
 
                 '</div>';
@@ -2415,24 +2278,35 @@
                     '</div>';
             }
 
-            // Knowledge Centre Snippet
-            var knowledgeSnippet = `
-                <div class="home-knowledge-snippet">
+            // Full Knowledge Centre Content on Home
+            var knowledgeFull = `
+                <div class="home-knowledge-full">
                     <div class="snippet-header">
                         <i class="fas fa-graduation-cap"></i>
                         <h3>📚 MEI DRIVE AFRICA KNOWLEDGE CENTRE</h3>
-                        <span style="font-size:0.8rem;opacity:0.6;margin-left:auto;">Learn. Drive. Ride. Arrive Safely.</span>
+                        <span>Learn. Drive. Ride. Arrive Safely.</span>
                     </div>
-                    <p style="opacity:0.8;margin:0.6rem 0 0.2rem;">Your trusted source of practical road safety information, driver education, vehicle care guidance, and mobility solutions.</p>
-                    <div class="snippet-body">
-                        <div class="snippet-item"><i class="fas fa-users"></i><span>For learner drivers, experienced motorists, cyclists, pedestrians &amp; fleet managers</span></div>
-                        <div class="snippet-item"><i class="fas fa-shield-alt"></i><span>Our Vision: Safer roads across Africa through education &amp; innovation</span></div>
-                        <div class="snippet-item"><i class="fas fa-book-open"></i><span>Topics: Defensive driving, vehicle maintenance, fatigue management &amp; more</span></div>
-                        <div class="snippet-item"><i class="fas fa-handshake"></i><span>Road safety is a shared responsibility — we all play a part</span></div>
+                    <p class="snippet-intro">The Mei Drive Africa Knowledge Centre provides practical, evidence-based information on road safety, driver education, vehicle care, and responsible mobility. Our resources are designed for learner drivers, experienced motorists, motorcycle riders, cyclists, pedestrians, fleet managers, schools, transport operators, and anyone committed to making roads safer.</p>
+                    <div class="category-grid">
+                        <div class="cat-item"><i class="fas fa-shield-alt"></i><span>Road Safety</span></div>
+                        <div class="cat-item"><i class="fas fa-graduation-cap"></i><span>Driver Education</span></div>
+                        <div class="cat-item"><i class="fas fa-eye"></i><span>Defensive Driving</span></div>
+                        <div class="cat-item"><i class="fas fa-bicycle"></i><span>Bicycle Safety</span></div>
+                        <div class="cat-item"><i class="fas fa-motorcycle"></i><span>Motorcycle Safety</span></div>
+                        <div class="cat-item"><i class="fas fa-walking"></i><span>Pedestrian Safety</span></div>
+                        <div class="cat-item"><i class="fas fa-school"></i><span>School Transport Safety</span></div>
+                        <div class="cat-item"><i class="fas fa-tools"></i><span>Vehicle Maintenance</span></div>
+                        <div class="cat-item"><i class="fas fa-microchip"></i><span>Vehicle Technology</span></div>
+                        <div class="cat-item"><i class="fas fa-charging-station"></i><span>Electric Vehicles</span></div>
+                        <div class="cat-item"><i class="fas fa-truck"></i><span>Fleet Safety</span></div>
+                        <div class="cat-item"><i class="fas fa-id-card"></i><span>Professional Drivers</span></div>
+                        <div class="cat-item"><i class="fas fa-ambulance"></i><span>Emergency Preparedness</span></div>
+                        <div class="cat-item"><i class="fas fa-road"></i><span>Road Signs & Highway Code</span></div>
+                        <div class="cat-item"><i class="fas fa-chart-bar"></i><span>Road Safety Research</span></div>
                     </div>
                     <div class="snippet-footer">
                         <button class="btn btn-gold btn-sm" onclick="window.navigateTo('knowledge')">
-                            Explore Knowledge Centre <i class="fas fa-arrow-right"></i>
+                            Explore Full Knowledge Centre <i class="fas fa-arrow-right"></i>
                         </button>
                     </div>
                 </div>
@@ -2502,8 +2376,8 @@
                 '<div class="stat-item"><h3>' + quizQuestions.length + '+</h3><p>Quiz Questions</p></div>' +
                 '<div class="stat-item"><h3>' + totalModules + '</h3><p>Training Modules</p></div>' +
                 '</div>' +
-                // Knowledge Centre Snippet
-                knowledgeSnippet +
+                // Full Knowledge Centre on Home
+                knowledgeFull +
                 '<h2 class="section-title">📚 The Professional Driver\'s <span class="gold">Encyclopedia</span></h2>' +
                 encHtml +
                 '<h2 class="section-title">Our <span>Courses</span></h2>' +
@@ -2543,7 +2417,7 @@
                     '<i class="fas ' + c.icon + '" style="font-size:2rem;color:' + iconColor + ';"></i>' +
                     '<h3>' + escapeHtml(c.short_name) + badgeHtml + lockHtml + '</h3>' +
                     '<p>' + escapeHtml(c.description || '') + '</p>' +
-                    '<div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;font-size:0.7rem;color:var(--text-muted);margin:0.2rem 0;width:100%;">' +
+                    '<div style="display:flex;gap:1rem;flex-wrap:wrap;font-size:0.7rem;color:var(--text-muted);margin:0.2rem 0;">' +
                     (isEnc ?
                         '<span><i class="fas fa-book"></i> 9 Volumes</span><span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' :
                         '<span><i class="fas fa-book"></i> ' + (c.lessons_count || 10) +
@@ -2622,7 +2496,7 @@
 
             if (myCourses.length === 0) {
                 coursesHtml =
-                    '<div class="card" style="text-align:center;align-items:center;"><i class="fas fa-shopping-cart" style="font-size:2.5rem;color:var(--primary);"></i><h3 style="justify-content:center;width:100%;">No Courses Yet</h3><button class="btn btn-primary" style="width:100%;" onclick="window.navigateTo(\'courses\')">Browse Courses</button></div>';
+                    '<div class="card" style="text-align:center;"><i class="fas fa-shopping-cart" style="font-size:2.5rem;color:var(--primary);"></i><h3>No Courses Yet</h3><button class="btn btn-primary" onclick="window.navigateTo(\'courses\')">Browse Courses</button></div>';
             }
 
             document.getElementById('page-content').innerHTML =
@@ -2635,7 +2509,7 @@
                     '🔒') + '</h3><p>Quiz Score ' + (hasQuizAccess() ? '' : '(Locked)') + '</p></div>' +
                 '<div class="stat-item"><h3>' + courses.length + '</h3><p>Available Courses</p></div>' +
                 '</div>' +
-                '<h2 style="font-size:1.2rem;margin:1.5rem 0 1rem;display:flex;align-items:center;gap:8px;"><i class="fas fa-book-open"></i> My Courses</h2>' +
+                '<h2 style="font-size:1.2rem;margin:1rem 0;"><i class="fas fa-book-open"></i> My Courses</h2>' +
                 '<div class="grid">' + coursesHtml + '</div>' +
                 '</div></div>';
         }
@@ -2691,7 +2565,7 @@
         async function init() {
             if (!MEI) {
                 document.getElementById('page-content').innerHTML =
-                    '<div class="container" style="padding-top:120px;"><div class="card" style="text-align:center;align-items:center;"><i class="fas fa-exclamation-triangle" style="font-size:3rem;color:#ffa502;"></i><h2 style="justify-content:center;width:100%;">Configuration Error</h2><p style="width:100%;">MEIDrive API not loaded. Please ensure supabase.js is loaded correctly.</p><button class="btn btn-primary" style="width:100%;" onclick="location.reload()">Retry</button></div></div>';
+                    '<div class="container" style="padding-top:120px;"><div class="card" style="text-align:center;"><i class="fas fa-exclamation-triangle" style="font-size:3rem;color:#ffa502;"></i><h2>Configuration Error</h2><p>MEIDrive API not loaded. Please ensure supabase.js is loaded correctly.</p><button class="btn btn-primary" onclick="location.reload()">Retry</button></div></div>';
                 return;
             }
 
