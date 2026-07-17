@@ -276,100 +276,6 @@
             padding: 0 20px;
         }
 
-        /* ===== HERO ===== */
-        .hero {
-            text-align: center;
-            padding: 110px 16px 50px;
-            position: relative;
-        }
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(0, 255, 136, 0.10);
-            border: 1px solid var(--border);
-            border-radius: 50px;
-            padding: 4px 16px 4px 8px;
-            font-size: 0.75rem;
-            color: var(--primary);
-            margin-bottom: 1.2rem;
-            font-weight: 500;
-        }
-        .hero-badge .dot {
-            width: 8px;
-            height: 8px;
-            background: var(--primary);
-            border-radius: 50%;
-            animation: pulse-dot 2s infinite;
-        }
-        @keyframes pulse-dot {
-            0%,
-            100% {
-                opacity: 1;
-                transform: scale(1);
-            }
-            50% {
-                opacity: 0.5;
-                transform: scale(0.8);
-            }
-        }
-
-        .hero h1 {
-            font-size: 2.8rem;
-            font-weight: 900;
-            line-height: 1.15;
-            margin-bottom: 0.8rem;
-            letter-spacing: -1px;
-        }
-        .hero h1 .highlight {
-            color: var(--primary);
-        }
-        .hero h1 .gold {
-            color: var(--gold);
-        }
-        .hero p {
-            font-size: 1.05rem;
-            opacity: 0.8;
-            max-width: 620px;
-            margin: 0 auto 1.6rem;
-            line-height: 1.7;
-        }
-        .hero-actions {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 0.8rem;
-        }
-
-        /* ===== STATS BAR ===== */
-        .stats-bar {
-            background: var(--bg-card);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--border);
-            padding: 1.2rem 1.5rem;
-            display: flex;
-            justify-content: space-around;
-            flex-wrap: wrap;
-            gap: 1.2rem;
-            text-align: center;
-            margin-bottom: 2rem;
-            border-radius: var(--radius);
-        }
-        .stat-item h3 {
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: var(--primary);
-            letter-spacing: -0.5px;
-        }
-        .stat-item h3.gold {
-            color: var(--gold);
-        }
-        .stat-item p {
-            font-size: 0.8rem;
-            opacity: 0.6;
-            font-weight: 500;
-        }
-
         /* ===== SECTION TITLES ===== */
         .section-title {
             text-align: center;
@@ -859,26 +765,9 @@
                 text-align: left;
                 border-radius: 10px;
             }
-            .hero {
-                padding: 100px 12px 30px;
-            }
-            .hero h1 {
-                font-size: 2rem;
-            }
-            .hero p {
-                font-size: 0.92rem;
-            }
             .grid {
                 grid-template-columns: 1fr;
                 gap: 1rem;
-            }
-            .stats-bar {
-                flex-direction: column;
-                gap: 0.8rem;
-                padding: 1rem;
-            }
-            .stat-item h3 {
-                font-size: 1.4rem;
             }
             .section-title {
                 font-size: 1.4rem;
@@ -926,9 +815,6 @@
         @media (max-width: 420px) {
             .volume-grid {
                 grid-template-columns: 1fr;
-            }
-            .hero h1 {
-                font-size: 1.6rem;
             }
         }
 
@@ -1155,167 +1041,140 @@
             font-size: 0.75rem;
             opacity: 0.7;
         }
-        .topic-tag {
-            display: inline-block;
-            background: rgba(0, 255, 136, 0.06);
-            border: 1px solid rgba(0, 255, 136, 0.10);
-            border-radius: 50px;
-            padding: 4px 14px;
-            font-size: 0.8rem;
-            margin: 0.2rem 0.2rem;
-            opacity: 0.8;
-        }
 
-        /* ===== HOME KNOWLEDGE SNIPPET (full content) ===== */
-        .home-knowledge-full {
+        /* ===== HOME ABOUT SECTION ===== */
+        .home-about-section {
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: var(--radius);
-            padding: 1.8rem 2rem;
+            padding: 2rem 2rem;
             margin: 1.5rem 0 2.5rem;
             backdrop-filter: blur(8px);
             transition: 0.3s;
         }
-        .home-knowledge-full:hover {
-            border-color: var(--gold);
-            box-shadow: 0 8px 32px rgba(255, 215, 0, 0.05);
+        .home-about-section:hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 32px rgba(0, 255, 136, 0.04);
         }
-        .home-knowledge-full .snippet-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
+        .home-about-section h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            letter-spacing: -0.3px;
+            color: var(--primary);
+        }
+        .home-about-section h2 .gold {
+            color: var(--gold);
+        }
+        .home-about-section p {
+            opacity: 0.85;
+            line-height: 1.8;
             margin-bottom: 0.6rem;
         }
-        .home-knowledge-full .snippet-header i {
-            font-size: 2rem;
-            color: var(--gold);
-        }
-        .home-knowledge-full .snippet-header h3 {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: var(--gold);
-        }
-        .home-knowledge-full .snippet-header span {
-            font-size: 0.85rem;
-            opacity: 0.6;
-            margin-left: auto;
-        }
-        .home-knowledge-full .snippet-intro {
-            opacity: 0.8;
-            margin-bottom: 1rem;
-            line-height: 1.7;
-        }
-        .home-knowledge-full .category-grid {
+        .home-about-section .about-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 0.6rem;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
             margin: 0.8rem 0;
         }
-        .home-knowledge-full .category-grid .cat-item {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 10px;
-            padding: 0.6rem 0.8rem;
-            border: 1px solid rgba(255, 215, 0, 0.06);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.85rem;
-            transition: 0.2s;
+        .home-about-section .about-grid .about-item {
+            background: rgba(0,0,0,0.15);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            border: 1px solid rgba(0,255,136,0.06);
         }
-        .home-knowledge-full .category-grid .cat-item:hover {
-            border-color: var(--gold);
-            background: rgba(255, 215, 0, 0.04);
-        }
-        .home-knowledge-full .category-grid .cat-item i {
-            color: var(--gold);
-            font-size: 0.9rem;
-            width: 20px;
-            text-align: center;
-        }
-        .home-knowledge-full .category-grid .cat-item span {
-            opacity: 0.85;
-        }
-        .home-knowledge-full .snippet-footer {
-            margin-top: 1rem;
-            display: flex;
-            justify-content: flex-end;
-            gap: 0.6rem;
-            flex-wrap: wrap;
-        }
-        @media (max-width: 768px) {
-            .home-knowledge-full .category-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .home-knowledge-full .snippet-header span {
-                margin-left: 0;
-                width: 100%;
-            }
-        }
-        @media (max-width: 480px) {
-            .home-knowledge-full .category-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Knowledge Centre detailed category cards */
-        .kc-category-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 1rem;
-            margin: 1rem 0;
-        }
-        .kc-category-card {
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 14px;
-            padding: 1rem 1.2rem;
-            border: 1px solid rgba(255, 215, 0, 0.08);
-            transition: 0.2s;
-            cursor: default;
-        }
-        .kc-category-card:hover {
-            border-color: var(--gold);
-            background: rgba(255, 215, 0, 0.03);
-        }
-        .kc-category-card h4 {
+        .home-about-section .about-grid .about-item h4 {
             color: var(--gold);
             font-size: 1rem;
             margin-bottom: 0.2rem;
-            display: flex;
-            align-items: center;
-            gap: 6px;
         }
-        .kc-category-card h4 i {
-            font-size: 0.9rem;
-        }
-        .kc-category-card p {
-            font-size: 0.8rem;
+        .home-about-section .about-grid .about-item p {
+            font-size: 0.85rem;
             opacity: 0.7;
-            margin-bottom: 0.3rem;
+            margin-bottom: 0;
         }
-        .kc-category-card .topic-count {
-            font-size: 0.7rem;
-            opacity: 0.5;
+        .home-about-section .pillar-grid-home {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 0.6rem;
+            margin: 0.6rem 0 0.8rem;
         }
-        .kc-category-card ul {
-            list-style: none;
-            padding: 0;
-            margin: 0.3rem 0 0;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.2rem 0.5rem;
+        .home-about-section .pillar-grid-home .pillar-home {
+            background: rgba(0,0,0,0.15);
+            border-radius: 10px;
+            padding: 0.6rem 0.8rem;
+            text-align: center;
+            border: 1px solid rgba(0,255,136,0.06);
         }
-        .kc-category-card ul li {
+        .home-about-section .pillar-grid-home .pillar-home i {
+            color: var(--gold);
+            font-size: 1rem;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .home-about-section .pillar-grid-home .pillar-home strong {
+            display: block;
+            font-size: 0.85rem;
+            color: #e0e8f0;
+        }
+        .home-about-section .pillar-grid-home .pillar-home span {
             font-size: 0.7rem;
             opacity: 0.6;
-            display: inline;
         }
-        .kc-category-card ul li::after {
-            content: "·";
-            margin-left: 0.4rem;
+        .home-about-section .expertise-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem 0.8rem;
+            margin: 0.4rem 0 0.6rem;
         }
-        .kc-category-card ul li:last-child::after {
-            content: "";
+        .home-about-section .expertise-list .exp-tag {
+            background: rgba(0,255,136,0.06);
+            border: 1px solid rgba(0,255,136,0.08);
+            border-radius: 50px;
+            padding: 2px 14px;
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        .home-about-section .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 0.6rem;
+            margin: 0.4rem 0 0.6rem;
+        }
+        .home-about-section .values-grid .value-item {
+            background: rgba(0,0,0,0.15);
+            border-radius: 10px;
+            padding: 0.6rem 0.8rem;
+            text-align: center;
+            border: 1px solid rgba(0,255,136,0.06);
+        }
+        .home-about-section .values-grid .value-item strong {
+            display: block;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+        .home-about-section .values-grid .value-item span {
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+        @media (max-width: 768px) {
+            .home-about-section .about-grid {
+                grid-template-columns: 1fr;
+            }
+            .home-about-section .values-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .home-about-section .pillar-grid-home {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 480px) {
+            .home-about-section .values-grid {
+                grid-template-columns: 1fr;
+            }
+            .home-about-section .pillar-grid-home {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -2247,142 +2106,81 @@
         }
 
         // ============================================
-        // PAGE RENDERERS
+        // HOME PAGE — ONLY ABOUT MEI DRIVE AFRICA CONTENT
         // ============================================
         function renderHome() {
-            var totalModules = courses.reduce(function(sum, c) { return sum + (c.lessons_count || 0); }, 0);
-            var freeCount = courses.filter(function(c) { return c.price === 0; }).length;
-            var quizScore = getQuizScore();
-            var quizAttempted = getQuizAttempted();
+            // Build the About section exactly as requested
+            var aboutHtml = `
+                <div class="home-about-section">
+                    <h2>About <span class="gold">Mei Drive Africa</span></h2>
+                    <p>Mei Drive Africa is a road safety, driver education, and mobility organization dedicated to improving road safety across Kenya and Africa through education, technology, professional training, and public awareness.</p>
+                    <p>We work with individuals, schools, businesses, fleet operators, transport organizations, and communities to promote responsible road use and reduce preventable road crashes.</p>
+                    <p>Our programmes focus on helping road users develop the knowledge, attitudes, and practical skills required to travel safely.</p>
 
-            // Encyclopedia Hero
-            var enc = courses.find(function(c) { return c.id === ENCYCLOPEDIA_COURSE_ID; });
-            var encHtml = '';
-            if (enc) {
-                encHtml =
-                    '<div class="enc-hero" onclick="window.viewCourse(' + enc.id + ')">' +
-                    '<div class="enc-icon"><i class="fas fa-graduation-cap"></i></div>' +
-                    '<div class="enc-body">' +
-                    '<h3>' + escapeHtml(enc.name) + ' <span class="badge badge-gold">⭐ Premium</span></h3>' +
-                    '<p>' + escapeHtml(enc.description.substring(0, 140)) + '…</p>' +
-                    '<div class="enc-meta">' +
-                    '<span><i class="fas fa-book"></i> 9 Volumes</span>' +
-                    '<span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5</span>' +
-                    '<span><i class="fas fa-users"></i> 5,000+ students</span>' +
-                    '</div>' +
-                    '</div>' +
-                    '<button class="btn ' + (isEnrolled(enc.id) ? 'btn-gold' : 'btn-primary') +
-                    '" onclick="event.stopPropagation(); window.viewCourse(' + enc.id + ')">' +
-                    (isEnrolled(enc.id) ? 'Open Encyclopedia' : 'Enroll Now') +
-                    '</button>' +
-                    '</div>';
-            }
+                    <h3 style="color:var(--gold);margin-top:1rem;">Our areas of expertise include:</h3>
+                    <div class="expertise-list">
+                        <span class="exp-tag">Driver Education</span>
+                        <span class="exp-tag">Road Safety Awareness</span>
+                        <span class="exp-tag">Defensive Driving</span>
+                        <span class="exp-tag">Fleet Safety Management</span>
+                        <span class="exp-tag">School Transport Safety</span>
+                        <span class="exp-tag">Motorcycle Safety</span>
+                        <span class="exp-tag">Bicycle Safety</span>
+                        <span class="exp-tag">Pedestrian Safety</span>
+                        <span class="exp-tag">Vehicle Maintenance Education</span>
+                        <span class="exp-tag">Digital Road Safety Resources</span>
+                    </div>
 
-            // Full Knowledge Centre Content on Home
-            var knowledgeFull = `
-                <div class="home-knowledge-full">
-                    <div class="snippet-header">
-                        <i class="fas fa-graduation-cap"></i>
-                        <h3>📚 MEI DRIVE AFRICA KNOWLEDGE CENTRE</h3>
-                        <span>Learn. Drive. Ride. Arrive Safely.</span>
+                    <div class="about-grid">
+                        <div class="about-item">
+                            <h4><i class="fas fa-eye" style="color:var(--gold);"></i> Our Vision</h4>
+                            <p>To create safer roads across Africa through education, innovation, and responsible mobility.</p>
+                        </div>
+                        <div class="about-item">
+                            <h4><i class="fas fa-bullseye" style="color:var(--primary);"></i> Our Mission</h4>
+                            <p>To reduce road crashes by providing practical education, trusted information, professional training, and technology-driven mobility solutions that improve road user behaviour and vehicle safety.</p>
+                        </div>
                     </div>
-                    <p class="snippet-intro">The Mei Drive Africa Knowledge Centre provides practical, evidence-based information on road safety, driver education, vehicle care, and responsible mobility. Our resources are designed for learner drivers, experienced motorists, motorcycle riders, cyclists, pedestrians, fleet managers, schools, transport operators, and anyone committed to making roads safer.</p>
-                    <div class="category-grid">
-                        <div class="cat-item"><i class="fas fa-shield-alt"></i><span>Road Safety</span></div>
-                        <div class="cat-item"><i class="fas fa-graduation-cap"></i><span>Driver Education</span></div>
-                        <div class="cat-item"><i class="fas fa-eye"></i><span>Defensive Driving</span></div>
-                        <div class="cat-item"><i class="fas fa-bicycle"></i><span>Bicycle Safety</span></div>
-                        <div class="cat-item"><i class="fas fa-motorcycle"></i><span>Motorcycle Safety</span></div>
-                        <div class="cat-item"><i class="fas fa-walking"></i><span>Pedestrian Safety</span></div>
-                        <div class="cat-item"><i class="fas fa-school"></i><span>School Transport Safety</span></div>
-                        <div class="cat-item"><i class="fas fa-tools"></i><span>Vehicle Maintenance</span></div>
-                        <div class="cat-item"><i class="fas fa-microchip"></i><span>Vehicle Technology</span></div>
-                        <div class="cat-item"><i class="fas fa-charging-station"></i><span>Electric Vehicles</span></div>
-                        <div class="cat-item"><i class="fas fa-truck"></i><span>Fleet Safety</span></div>
-                        <div class="cat-item"><i class="fas fa-id-card"></i><span>Professional Drivers</span></div>
-                        <div class="cat-item"><i class="fas fa-ambulance"></i><span>Emergency Preparedness</span></div>
-                        <div class="cat-item"><i class="fas fa-road"></i><span>Road Signs & Highway Code</span></div>
-                        <div class="cat-item"><i class="fas fa-chart-bar"></i><span>Road Safety Research</span></div>
+
+                    <h3 style="color:var(--gold);margin-top:1rem;">Our Core Values</h3>
+                    <div class="values-grid">
+                        <div class="value-item"><strong>Safety</strong><span>Human life is our highest priority.</span></div>
+                        <div class="value-item"><strong>Integrity</strong><span>We provide accurate, practical, and trustworthy information.</span></div>
+                        <div class="value-item"><strong>Professionalism</strong><span>We maintain the highest standards in training and public education.</span></div>
+                        <div class="value-item"><strong>Innovation</strong><span>Technology should make roads safer and transport smarter.</span></div>
+                        <div class="value-item"><strong>Community</strong><span>Road safety is a shared responsibility requiring cooperation among individuals, institutions, and governments.</span></div>
                     </div>
-                    <div class="snippet-footer">
-                        <button class="btn btn-gold btn-sm" onclick="window.navigateTo('knowledge')">
-                            Explore Full Knowledge Centre <i class="fas fa-arrow-right"></i>
-                        </button>
+
+                    <h3 style="color:var(--gold);margin-top:1.2rem;">Why Road Safety Matters</h3>
+                    <p>Road crashes remain one of the leading causes of death and serious injury worldwide. Behind every statistic is a family affected by loss, injury, or financial hardship.</p>
+                    <p>Most road crashes are preventable. Safe road use depends on informed decisions, responsible behaviour, properly maintained vehicles, and respect for other road users.</p>
+                    <p>Whether you are walking, cycling, riding a motorcycle, driving a private vehicle, or operating public transport, every decision you make contributes to the safety of everyone using the road.</p>
+                    <p>Road safety is not solely the responsibility of governments or law enforcement agencies. It is a shared commitment involving drivers, passengers, cyclists, pedestrians, schools, employers, transport operators, and communities.</p>
+                    <p style="font-weight:600;color:var(--gold);">By improving road safety awareness and encouraging responsible behaviour, we can help save lives and build a safer transport culture across Africa.</p>
+
+                    <h3 style="color:var(--gold);margin-top:1.2rem;">Our Approach to Road Safety</h3>
+                    <p>Mei Drive Africa promotes a comprehensive approach based on five key pillars:</p>
+                    <div class="pillar-grid-home">
+                        <div class="pillar-home"><i class="fas fa-graduation-cap"></i><strong>Education</strong><span>Knowledge empowers people to recognise hazards, make better decisions, and develop lifelong safe driving habits.</span></div>
+                        <div class="pillar-home"><i class="fas fa-shield-alt"></i><strong>Prevention</strong><span>Most crashes can be prevented through proper planning, regular vehicle maintenance, compliance with traffic laws, and responsible behaviour.</span></div>
+                        <div class="pillar-home"><i class="fas fa-handshake"></i><strong>Responsibility</strong><span>Every road user has a duty to protect not only themselves but also others sharing the road.</span></div>
+                        <div class="pillar-home"><i class="fas fa-tools"></i><strong>Preparedness</strong><span>Knowing how to inspect a vehicle, respond to emergencies, and anticipate hazards significantly reduces risk.</span></div>
+                        <div class="pillar-home"><i class="fas fa-sync-alt"></i><strong>Continuous Learning</strong><span>Road safety evolves with new vehicle technologies, infrastructure, and regulations. Every driver should continue learning throughout their driving career.</span></div>
                     </div>
                 </div>
             `;
 
-            var coursesHtml = courses.slice(0, 4).map(function(c) {
-                var isQuiz = c.id === QUIZ_COURSE_ID;
-                var isEnc = c.id === ENCYCLOPEDIA_COURSE_ID;
-                var progress = userProgress[c.id] || 0;
-                var quizDisplay = '';
-                if (isQuiz && hasQuizAccess()) {
-                    quizDisplay = '<div class="quiz-stats">' +
-                        '<span><i class="fas fa-check-circle" style="color:var(--primary);"></i> Score: <span class="score-value">' +
-                        quizScore + '</span></span>' +
-                        '<span><i class="fas fa-clock"></i> ' + quizAttempted + '/' + quizQuestions.length +
-                        ' attempted</span>' +
-                        '</div>';
-                }
-                var badgeHtml = isEnc ? '<span class="badge badge-gold">⭐ Premium</span>' :
-                    (isEnrolled(c.id) ? '<span class="badge">Enrolled</span>' : '');
-                var lockHtml = isQuiz && !isEnrolled(c.id) ?
-                    ' <span class="locked-badge"><i class="fas fa-lock"></i> Locked</span>' : '';
-                var iconColor = isEnc ? 'var(--gold)' : c.color;
-                var priceClass = isEnc ? 'course-price gold' : 'course-price';
-                var btnClass = isEnc ? 'btn btn-gold' : 'btn btn-primary';
-                var fillClass = isEnc ? 'progress-fill gold' : 'progress-fill';
-
-                return '<div class="card' + (isEnc ? ' gold-card' : '') + '" onclick="window.viewCourse(' + c.id +
-                    ')">' +
-                    '<i class="fas ' + c.icon + '" style="font-size:2rem;color:' + iconColor + ';"></i>' +
-                    '<h3>' + escapeHtml(c.short_name) + badgeHtml + lockHtml + '</h3>' +
-                    '<p>' + escapeHtml((c.description || '').substring(0, 120)) + '…</p>' +
-                    quizDisplay +
-                    '<div class="progress-section">' +
-                    '<div class="progress-label"><span>' + (isQuiz ? 'Quiz Progress' : 'Progress') +
-                    '</span><span>' + (isQuiz && hasQuizAccess() ? progress + '%' : '—') + '</span></div>' +
-                    '<div class="progress-bar-small"><div class="' + fillClass + '" style="width:' + (isQuiz &&
-                        hasQuizAccess() ? progress + '%' : '0%') + ';"></div></div>' +
-                    '</div>' +
-                    '<div class="' + priceClass + '">' + (c.price === 0 ? 'FREE' : 'KES ' + c.price.toLocaleString()) +
-                    '</div>' +
-                    '<button class="' + btnClass +
-                    '" onclick="event.stopPropagation(); window.enrollCourse(' + c.id + ')">' +
-                    (isEnrolled(c.id) ? 'Continue' : 'Enroll Now') +
-                    '</button>' +
-                    '</div>';
-            }).join('');
-
             document.getElementById('page-content').innerHTML =
-                '<div class="hero">' +
-                '<div class="hero-badge"><span class="dot"></span> Trusted by 5,000+ professional drivers</div>' +
-                '<h1>Practice Daily.<br><span class="highlight">Revise Smarter.</span> <span class="gold">Pass with Confidence.</span></h1>' +
-                '<p>Professional driver training with ' + courses.length +
-                ' comprehensive courses, the complete Professional Driver\'s Encyclopedia, and 1000+ NTSA-style exam questions.</p>' +
-                '<div class="hero-actions">' +
+                '<div class="container" style="padding-top:90px;max-width:1000px;">' +
+                '<div style="text-align:center;margin-bottom:0.5rem;">' +
+                '<h1 style="font-size:2.2rem;font-weight:900;">MEI DRIVE <span style="color:var(--primary);">AFRICA</span></h1>' +
+                '<p style="color:var(--text-muted);font-size:1.1rem;opacity:0.7;">Drive Safe, Arrive Alive</p>' +
+                '</div>' +
+                aboutHtml +
+                '<div style="text-align:center;margin:1.5rem 0 2rem;">' +
                 '<button class="btn btn-primary btn-lg" onclick="window.navigateTo(\'courses\')">🚀 Explore Courses</button>' +
-                '<button class="btn btn-gold btn-lg" onclick="window.viewCourse(' + ENCYCLOPEDIA_COURSE_ID +
-                ')"><i class="fas fa-book"></i> Encyclopedia</button>' +
-                '<button class="btn btn-outline btn-lg" onclick="window.navigateTo(\'knowledge\')"><i class="fas fa-graduation-cap"></i> Knowledge Centre</button>' +
+                '<button class="btn btn-gold btn-lg" style="margin-left:0.6rem;" onclick="window.navigateTo(\'knowledge\')"><i class="fas fa-graduation-cap"></i> Knowledge Centre</button>' +
                 '</div>' +
-                '</div>' +
-                '<div class="container">' +
-                '<div class="stats-bar">' +
-                '<div class="stat-item"><h3>' + courses.length + '</h3><p>Professional Courses</p></div>' +
-                '<div class="stat-item"><h3 class="gold">9</h3><p>Encyclopedia Volumes</p></div>' +
-                '<div class="stat-item"><h3>' + freeCount + '</h3><p>Free Courses</p></div>' +
-                '<div class="stat-item"><h3>' + quizQuestions.length + '+</h3><p>Quiz Questions</p></div>' +
-                '<div class="stat-item"><h3>' + totalModules + '</h3><p>Training Modules</p></div>' +
-                '</div>' +
-                // Full Knowledge Centre on Home
-                knowledgeFull +
-                '<h2 class="section-title">📚 The Professional Driver\'s <span class="gold">Encyclopedia</span></h2>' +
-                encHtml +
-                '<h2 class="section-title">Our <span>Courses</span></h2>' +
-                '<p class="section-subtitle">Choose from our comprehensive collection of driver training courses, designed to help you pass your exams and excel on the road.</p>' +
-                '<div class="grid">' + coursesHtml + '</div>' +
                 '</div>';
         }
 
