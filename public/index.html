@@ -1173,6 +1173,70 @@
                 grid-template-columns: 1fr 1fr;
             }
         }
+
+        /* ===== HOME KNOWLEDGE SNIPPET ===== */
+        .home-knowledge-snippet {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.8rem 2rem;
+            margin: 1.5rem 0 2.5rem;
+            backdrop-filter: blur(8px);
+            transition: 0.3s;
+        }
+        .home-knowledge-snippet:hover {
+            border-color: var(--gold);
+            box-shadow: 0 8px 32px rgba(255, 215, 0, 0.05);
+        }
+        .home-knowledge-snippet .snippet-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .home-knowledge-snippet .snippet-header i {
+            font-size: 2rem;
+            color: var(--gold);
+        }
+        .home-knowledge-snippet .snippet-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .home-knowledge-snippet .snippet-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 0.8rem;
+        }
+        .home-knowledge-snippet .snippet-body .snippet-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            border: 1px solid rgba(255, 215, 0, 0.06);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .home-knowledge-snippet .snippet-body .snippet-item i {
+            color: var(--primary);
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+        .home-knowledge-snippet .snippet-body .snippet-item span {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        .home-knowledge-snippet .snippet-footer {
+            margin-top: 1rem;
+            text-align: right;
+        }
+        @media (max-width: 768px) {
+            .home-knowledge-snippet .snippet-body {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -2211,6 +2275,29 @@
                     '</div>';
             }
 
+            // Knowledge Centre Snippet
+            var knowledgeSnippet = `
+                <div class="home-knowledge-snippet">
+                    <div class="snippet-header">
+                        <i class="fas fa-graduation-cap"></i>
+                        <h3>📚 MEI DRIVE AFRICA KNOWLEDGE CENTRE</h3>
+                        <span style="font-size:0.8rem;opacity:0.6;margin-left:auto;">Learn. Drive. Ride. Arrive Safely.</span>
+                    </div>
+                    <p style="opacity:0.8;margin:0.6rem 0 0.2rem;">Your trusted source of practical road safety information, driver education, vehicle care guidance, and mobility solutions.</p>
+                    <div class="snippet-body">
+                        <div class="snippet-item"><i class="fas fa-users"></i><span>For learner drivers, experienced motorists, cyclists, pedestrians &amp; fleet managers</span></div>
+                        <div class="snippet-item"><i class="fas fa-shield-alt"></i><span>Our Vision: Safer roads across Africa through education &amp; innovation</span></div>
+                        <div class="snippet-item"><i class="fas fa-book-open"></i><span>Topics: Defensive driving, vehicle maintenance, fatigue management &amp; more</span></div>
+                        <div class="snippet-item"><i class="fas fa-handshake"></i><span>Road safety is a shared responsibility — we all play a part</span></div>
+                    </div>
+                    <div class="snippet-footer">
+                        <button class="btn btn-gold btn-sm" onclick="window.navigateTo('knowledge')">
+                            Explore Knowledge Centre <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
             var coursesHtml = courses.slice(0, 4).map(function(c) {
                 var isQuiz = c.id === QUIZ_COURSE_ID;
                 var isEnc = c.id === ENCYCLOPEDIA_COURSE_ID;
@@ -2275,6 +2362,8 @@
                 '<div class="stat-item"><h3>' + quizQuestions.length + '+</h3><p>Quiz Questions</p></div>' +
                 '<div class="stat-item"><h3>' + totalModules + '</h3><p>Training Modules</p></div>' +
                 '</div>' +
+                // Knowledge Centre Snippet
+                knowledgeSnippet +
                 '<h2 class="section-title">📚 The Professional Driver\'s <span class="gold">Encyclopedia</span></h2>' +
                 encHtml +
                 '<h2 class="section-title">Our <span>Courses</span></h2>' +
