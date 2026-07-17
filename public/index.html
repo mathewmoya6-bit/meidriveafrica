@@ -1020,6 +1020,159 @@
                 justify-content: center;
             }
         }
+
+        /* ===== KNOWLEDGE CENTRE STYLES ===== */
+        .knowledge-hero {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2.5rem 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+        .knowledge-hero h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .knowledge-hero h1 .gold {
+            color: var(--gold);
+        }
+        .knowledge-hero .sub {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin: 0.6rem 0 1rem;
+        }
+        .knowledge-hero .tagline {
+            font-size: 0.95rem;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
+            opacity: 0.7;
+        }
+        .knowledge-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(8px);
+        }
+        .knowledge-section h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            letter-spacing: -0.3px;
+            color: var(--primary);
+        }
+        .knowledge-section h2 .gold {
+            color: var(--gold);
+        }
+        .knowledge-section h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 1.2rem 0 0.4rem;
+            color: #e0e8f0;
+        }
+        .knowledge-section p {
+            opacity: 0.8;
+            line-height: 1.8;
+            margin-bottom: 0.8rem;
+        }
+        .knowledge-section ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem 1.2rem;
+            margin: 0.6rem 0 0.8rem;
+        }
+        .knowledge-section ul li {
+            opacity: 0.8;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .knowledge-section ul li i {
+            color: var(--primary);
+            font-size: 0.8rem;
+        }
+        .knowledge-section .value-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 0.8rem;
+            margin: 0.6rem 0;
+        }
+        .knowledge-section .value-grid .value-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 136, 0.06);
+        }
+        .knowledge-section .value-grid .value-item strong {
+            display: block;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+        .knowledge-section .value-grid .value-item span {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        .pillar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 0.8rem;
+            margin: 0.6rem 0 1rem;
+        }
+        .pillar-grid .pillar {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 0.8rem 1rem;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 136, 0.06);
+        }
+        .pillar-grid .pillar i {
+            color: var(--gold);
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .pillar-grid .pillar strong {
+            display: block;
+            font-size: 0.9rem;
+            color: #e0e8f0;
+        }
+        .pillar-grid .pillar span {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+        .topic-tag {
+            display: inline-block;
+            background: rgba(0, 255, 136, 0.06);
+            border: 1px solid rgba(0, 255, 136, 0.10);
+            border-radius: 50px;
+            padding: 4px 14px;
+            font-size: 0.8rem;
+            margin: 0.2rem 0.2rem;
+            opacity: 0.8;
+        }
+        @media (max-width: 768px) {
+            .knowledge-hero h1 {
+                font-size: 1.6rem;
+            }
+            .knowledge-section {
+                padding: 1.2rem 1rem;
+            }
+            .knowledge-section .value-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .pillar-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1070,6 +1223,9 @@
                     </button>
                     <button id="navQuiz" onclick="window.navigateTo('quiz')">
                         <i class="fas fa-question-circle"></i> Quiz Bank
+                    </button>
+                    <button id="navKnowledge" onclick="window.navigateTo('knowledge')">
+                        <i class="fas fa-graduation-cap"></i> Knowledge Centre
                     </button>
                     <button id="navDashboard" onclick="window.navigateTo('dashboard')" style="display:none;">
                         <i class="fas fa-tachometer-alt"></i> Dashboard
@@ -1877,6 +2033,153 @@
         }
 
         // ============================================
+        // KNOWLEDGE CENTRE
+        // ============================================
+        function renderKnowledge() {
+            var topics = [
+                "Understanding road risks", "Safe driving techniques", "Defensive driving",
+                "Bicycle safety", "Motorcycle safety", "Child passenger safety",
+                "Vehicle maintenance", "Tyre safety", "Fuel-efficient driving",
+                "Driving in rain and poor visibility", "Night driving", "Highway driving",
+                "Fatigue management", "Distraction-free driving", "Alcohol and drug impairment",
+                "First aid for road users", "Emergency preparedness", "School transport safety",
+                "Fleet safety management"
+            ];
+
+            var topicsHtml = topics.map(function(t) {
+                return '<span class="topic-tag">' + escapeHtml(t) + '</span>';
+            }).join('');
+
+            var pillars = [
+                { icon: 'fa-graduation-cap', title: 'Education', desc: 'Knowledge empowers people to recognise hazards, make better decisions, and develop lifelong safe driving habits.' },
+                { icon: 'fa-shield-alt', title: 'Prevention', desc: 'Most crashes can be prevented through proper planning, regular vehicle maintenance, compliance with traffic laws, and responsible behaviour.' },
+                { icon: 'fa-handshake', title: 'Responsibility', desc: 'Every road user has a duty to protect not only themselves but also others sharing the road.' },
+                { icon: 'fa-tools', title: 'Preparedness', desc: 'Knowing how to inspect a vehicle, respond to emergencies, and anticipate hazards significantly reduces risk.' },
+                { icon: 'fa-sync-alt', title: 'Continuous Learning', desc: 'Road safety evolves with new vehicle technologies, infrastructure, and regulations. Every driver should continue learning throughout their driving career.' }
+            ];
+
+            var pillarsHtml = pillars.map(function(p) {
+                return '<div class="pillar"><i class="fas ' + p.icon + '"></i><strong>' + p.title +
+                    '</strong><span>' + p.desc + '</span></div>';
+            }).join('');
+
+            var values = [
+                { title: 'Safety', desc: 'Human life is our highest priority.' },
+                { title: 'Integrity', desc: 'We provide accurate, practical, and trustworthy information.' },
+                { title: 'Professionalism', desc: 'We maintain the highest standards in training and public education.' },
+                { title: 'Innovation', desc: 'Technology should make roads safer and transport smarter.' },
+                { title: 'Community', desc: 'Road safety is a shared responsibility.' }
+            ];
+
+            var valuesHtml = values.map(function(v) {
+                return '<div class="value-item"><strong>' + v.title + '</strong><span>' + v.desc +
+                    '</span></div>';
+            }).join('');
+
+            document.getElementById('page-content').innerHTML =
+                '<div class="container" style="padding-top:90px;max-width:1200px;">' +
+
+                // Hero
+                '<div class="knowledge-hero">' +
+                '<h1>MEI DRIVE AFRICA <span class="gold">KNOWLEDGE CENTRE</span></h1>' +
+                '<div class="sub"><i class="fas fa-book-open" style="color:var(--gold);"></i> Learn. Drive. Ride. Arrive Safely.</div>' +
+                '<p class="tagline">Welcome to the Mei Drive Africa Knowledge Centre, your trusted source of practical road safety information, driver education, vehicle care guidance, and mobility solutions. Our goal is to empower every road user with the knowledge and skills needed to make safer decisions on the road.</p>' +
+                '<p style="margin-top:0.8rem;opacity:0.7;font-size:0.95rem;">Whether you are a learner driver, experienced motorist, motorcyclist, cyclist, pedestrian, fleet manager, or transport professional, this resource provides reliable guidance based on road safety best practices and practical experience.</p>' +
+                '<div style="margin-top:1rem;font-size:0.95rem;font-weight:600;color:var(--gold);">At Mei Drive Africa, we believe that every safe journey begins with knowledge.</div>' +
+                '</div>' +
+
+                // About
+                '<div class="knowledge-section">' +
+                '<h2><i class="fas fa-info-circle" style="color:var(--gold);"></i> About Mei Drive Africa</h2>' +
+                '<p>Mei Drive Africa is a road safety, driver education, and mobility organization dedicated to improving road safety across Kenya and Africa through education, technology, professional training, and public awareness.</p>' +
+                '<p>We work with individuals, schools, businesses, fleet operators, transport organizations, and communities to promote responsible road use and reduce preventable road crashes.</p>' +
+                '<p>Our programmes focus on helping road users develop the knowledge, attitudes, and practical skills required to travel safely.</p>' +
+                '<h3>Our areas of expertise include:</h3>' +
+                '<ul>' +
+                '<li><i class="fas fa-check-circle"></i> Driver Education</li>' +
+                '<li><i class="fas fa-check-circle"></i> Road Safety Awareness</li>' +
+                '<li><i class="fas fa-check-circle"></i> Defensive Driving</li>' +
+                '<li><i class="fas fa-check-circle"></i> Fleet Safety Management</li>' +
+                '<li><i class="fas fa-check-circle"></i> School Transport Safety</li>' +
+                '<li><i class="fas fa-check-circle"></i> Motorcycle Safety</li>' +
+                '<li><i class="fas fa-check-circle"></i> Bicycle Safety</li>' +
+                '<li><i class="fas fa-check-circle"></i> Pedestrian Safety</li>' +
+                '<li><i class="fas fa-check-circle"></i> Vehicle Maintenance Education</li>' +
+                '<li><i class="fas fa-check-circle"></i> Digital Road Safety Resources</li>' +
+                '</ul>' +
+                '</div>' +
+
+                // Vision & Mission
+                '<div class="knowledge-section">' +
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">' +
+                '<div><h2 style="color:var(--gold);font-size:1.3rem;"><i class="fas fa-eye"></i> Our Vision</h2><p>To create safer roads across Africa through education, innovation, and responsible mobility.</p></div>' +
+                '<div><h2 style="color:var(--primary);font-size:1.3rem;"><i class="fas fa-bullseye"></i> Our Mission</h2><p>To reduce road crashes by providing practical education, trusted information, professional training, and technology-driven mobility solutions that improve road user behaviour and vehicle safety.</p></div>' +
+                '</div>' +
+                '</div>' +
+
+                // Core Values
+                '<div class="knowledge-section">' +
+                '<h2><i class="fas fa-star" style="color:var(--gold);"></i> Our Core Values</h2>' +
+                '<div class="value-grid">' + valuesHtml + '</div>' +
+                '</div>' +
+
+                // Why Road Safety Matters
+                '<div class="knowledge-section">' +
+                '<h2><i class="fas fa-exclamation-triangle" style="color:var(--gold);"></i> Why Road Safety Matters</h2>' +
+                '<p>Road crashes remain one of the leading causes of death and serious injury worldwide. Behind every statistic is a family affected by loss, injury, or financial hardship.</p>' +
+                '<p>Most road crashes are preventable. Safe road use depends on informed decisions, responsible behaviour, properly maintained vehicles, and respect for other road users.</p>' +
+                '<p>Whether you are walking, cycling, riding a motorcycle, driving a private vehicle, or operating public transport, every decision you make contributes to the safety of everyone using the road.</p>' +
+                '<p>Road safety is not solely the responsibility of governments or law enforcement agencies. It is a shared commitment involving drivers, passengers, cyclists, pedestrians, schools, employers, transport operators, and communities.</p>' +
+                '<p style="font-weight:600;color:var(--gold);">By improving road safety awareness and encouraging responsible behaviour, we can help save lives and build a safer transport culture across Africa.</p>' +
+                '</div>' +
+
+                // Approach
+                '<div class="knowledge-section">' +
+                '<h2><i class="fas fa-route" style="color:var(--gold);"></i> Our Approach to Road Safety</h2>' +
+                '<p>Mei Drive Africa promotes a comprehensive approach based on five key pillars:</p>' +
+                '<div class="pillar-grid">' + pillarsHtml + '</div>' +
+                '</div>' +
+
+                // Audience
+                '<div class="knowledge-section">' +
+                '<h2><i class="fas fa-users" style="color:var(--gold);"></i> Who This Knowledge Centre Is For</h2>' +
+                '<p>Our resources are designed for:</p>' +
+                '<ul>' +
+                '<li><i class="fas fa-check-circle"></i> Learner Drivers</li><li><i class="fas fa-check-circle"></i> Newly Licensed Drivers</li><li><i class="fas fa-check-circle"></i> Experienced Drivers</li>' +
+                '<li><i class="fas fa-check-circle"></i> Professional Drivers</li><li><i class="fas fa-check-circle"></i> Motorcycle Riders</li><li><i class="fas fa-check-circle"></i> Cyclists</li>' +
+                '<li><i class="fas fa-check-circle"></i> Pedestrians</li><li><i class="fas fa-check-circle"></i> Parents and Guardians</li><li><i class="fas fa-check-circle"></i> Driving Schools</li>' +
+                '<li><i class="fas fa-check-circle"></i> Fleet Managers</li><li><i class="fas fa-check-circle"></i> Transport Companies</li><li><i class="fas fa-check-circle"></i> Schools and Colleges</li>' +
+                '<li><i class="fas fa-check-circle"></i> Corporate Organisations</li><li><i class="fas fa-check-circle"></i> Government Institutions</li>' +
+                '</ul>' +
+                '</div>' +
+
+                // Topics
+                '<div class="knowledge-section">' +
+                '<h2><i class="fas fa-book" style="color:var(--gold);"></i> What You Will Learn</h2>' +
+                '<p>The Mei Drive Africa Knowledge Centre covers practical topics such as:</p>' +
+                '<div style="margin:0.8rem 0;">' + topicsHtml + '</div>' +
+                '<p style="margin-top:0.8rem;">Each article is designed to provide clear, practical guidance that can be applied immediately.</p>' +
+                '</div>' +
+
+                // Commitment
+                '<div class="knowledge-section">' +
+                '<h2><i class="fas fa-hand-heart" style="color:var(--gold);"></i> Our Commitment</h2>' +
+                '<p>Mei Drive Africa is committed to promoting a culture where every road user values safety, respects traffic laws, and understands their responsibility to others.</p>' +
+                '<p>We continuously develop educational resources, training programmes, and digital learning tools to help individuals and organisations improve road safety standards.</p>' +
+                '<p>Our commitment extends beyond drivers. We support all road users because safer roads benefit everyone.</p>' +
+                '</div>' +
+
+                // Collaboration
+                '<div class="knowledge-section">' +
+                '<h2><i class="fas fa-handshake" style="color:var(--gold);"></i> Working Together for Safer Roads</h2>' +
+                '<p>Road safety is achieved through collaboration.</p>' +
+                '<p>We encourage partnerships with relevant stakeholders. Together, we can reduce preventable road crashes, improve road user behaviour, and build a safer future for generations to come.</p>' +
+                '</div>' +
+
+                '</div>';
+        }
+
+        // ============================================
         // PAGE RENDERERS
         // ============================================
         function renderHome() {
@@ -1961,6 +2264,7 @@
                 '<button class="btn btn-primary btn-lg" onclick="window.navigateTo(\'courses\')">🚀 Explore Courses</button>' +
                 '<button class="btn btn-gold btn-lg" onclick="window.viewCourse(' + ENCYCLOPEDIA_COURSE_ID +
                 ')"><i class="fas fa-book"></i> Encyclopedia</button>' +
+                '<button class="btn btn-outline btn-lg" onclick="window.navigateTo(\'knowledge\')"><i class="fas fa-graduation-cap"></i> Knowledge Centre</button>' +
                 '</div>' +
                 '</div>' +
                 '<div class="container">' +
@@ -2118,17 +2422,20 @@
             else if (page === 'encyclopedia') {
                 await loadUploadedVolumes();
                 renderEncyclopedia();
-            } else renderHome();
+            } else if (page === 'knowledge') renderKnowledge();
+            else renderHome();
 
             document.querySelectorAll('.nav-links button').forEach(function(btn) { btn.classList.remove('active'); });
             var homeBtn = document.getElementById('navHome');
             var coursesBtn = document.getElementById('navCourses');
             var quizBtn = document.getElementById('navQuiz');
             var dashBtn = document.getElementById('navDashboard');
+            var knowledgeBtn = document.getElementById('navKnowledge');
             if (page === 'home' && homeBtn) homeBtn.classList.add('active');
             if (page === 'courses' && coursesBtn) coursesBtn.classList.add('active');
             if (page === 'quiz' && quizBtn) quizBtn.classList.add('active');
             if (page === 'dashboard' && dashBtn) dashBtn.classList.add('active');
+            if (page === 'knowledge' && knowledgeBtn) knowledgeBtn.classList.add('active');
             if (window.innerWidth <= 640) {
                 var links = document.getElementById('navLinks');
                 if (links) links.classList.remove('show');
