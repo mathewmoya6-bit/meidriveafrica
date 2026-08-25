@@ -1,33 +1,52 @@
-﻿const express = require('express');
-const cors = require('cors');
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import paymentRoutes from './routes/payments.js';
+
+dotenv.config();
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-app.use(cors());
+// CORS configuration
+app.use(cors({
+    origin: ['http://localhost:5500', 'http://127.0.0.1:5500', 'https://www.meidriveafrica.com'],
+    credentials: true
+}));
+
 app.use(express.json());
 
-app.get('/', (req, res) => {
-    res.json({ message: 'MEI DRIVE AFRICA API RUNNING' });
-});
-
+// Health check endpoint
 app.get('/api/health', (req, res) => {
-    res.json({ status: 'OK', timestamp: new Date().toISOString() });
+    res.json({
+        success: true,
+        status: 'OK',
+        message: 'MEI DRIVE AFRICA API is running',
+        environment: process.env.NODE_ENV || 'production',
+        timestamp: new Date().toISOString()
+    });
 });
 
-app.post('/api/auth/login', (req, res) => {
-    console.log('Login attempt:', req.body);
-    res.json({ success: true, message: 'Login successful' });
-});
+// M-Pesa routes
+app.use('/api/payments', paymentRoutes);
 
-app.post('/api/auth/register', (req, res) => {
-    console.log('Register attempt:', req.body);
-    res.json({ success: true, message: 'Registration successful' });
-});
-
-app.listen(PORT, '0.0.0.0', () => {
-    console.log('========================================');
-    console.log('SERVER IS RUNNING!');
-    console.log('http://localhost:' + PORT);
-    console.log('========================================');
+// Start server
+app.listen(PORT, () => {
+    console.log(`
+╔═══════════════════════════════════════════════════════════════════╗
+║                                                                   ║
+║     🚗 MEI DRIVE AFRICA - PRODUCTION BACKEND                     ║
+║                                                                   ║
+║     Status: ✅ RUNNING                                            ║
+║     Port: ${PORT}                                                   ║
+║     Environment: PRODUCTION                                       ║
+║     M-Pesa: LIVE MODE                                             ║
+║                                                                   ║
+║     Endpoints:                                                    ║
+║     • Health:  GET  /api/health                                   ║
+║     • M-Pesa:   GET  /api/payments/mpesa/test                     ║
+║     • Initiate: POST /api/payments/mpesa/initiate                 ║
+║                                                                   ║
+╚═══════════════════════════════════════════════════════════════════╝
+    `);
 });

@@ -1,0 +1,250 @@
+{
+  "document_title": "LEARNER Hub.docx22.docx",
+  "version": "1.0",
+  "created_date": "2026-05-24",
+  "image_manifest": {
+    "base_directory": "./assets/images/",
+    "total_images": 0,
+    "auto_detect": true,
+    "mapping": {}
+  },
+  "table_of_contents": [
+    "UNIT 1: INTRODUCTION TO DRIVING",
+    "UNIT 2: FUNDAMENTAL DRIVING RULES",
+    "UNIT 3: MODEL TOWN",
+    "UNIT 4: HUMAN FACTORS IN TRAFFIC",
+    "UNIT 5: VEHICLE CONSTRUCTIONS AND CONTROLS",
+    "UNIT 6: SELF - INSPECTION OF VEHICLE",
+    "UNIT 7: OBSERVATION",
+    "UNIT 8: VEHICLE CONTROL",
+    "UNIT 9: COMMUNICATION ON THE ROAD",
+    "UNIT 10: SPEED MANAGEMENT",
+    "UNIT 11: SPACE MANAGEMENT",
+    "UNIT 12: EMERGENCY MANOEUVRES",
+    "UNIT 13: SKID CONTROL AND RECOVERY",
+    "UNIT 14: ADVERSE DRIVING CONDITIONS",
+    "UNIT 15: PREVENTIVE MAINTENANCE",
+    "UNIT 16: CONDITIONS OF CARRIAGE",
+    "UNIT 17: HAZARDOUS MATERIALS",
+    "UNIT 18: EMERGENCY PROCEDURES",
+    "UNIT 19: WORK PLANNING",
+    "UNIT 20: CUSTOMER CARE",
+    "UNIT 21: THE EXAMINATION-1000 QUIZ BANK",
+    "TRAFFIC SIGNS",
+    "MODEL TOWN ILLUSTRATIONS"
+  ],
+  "units": [
+    {
+      "unit_id": 1,
+      "title": "INTRODUCTION TO DRIVING",
+      "content": "Motor vehicles are an important part of our day-to-day living and provide a means for people and goods to be transported from one location to another. The goal of driver training is ensure that you, as the driver, are equipped with the right knowledge of how to handle your vehicle and how to act appropriately when using the road. Most traffic accidents are caused by human error, however this can be easily prevented when the driver is adequately prepared for the traffic situation. This training also ensures that you are prepared with the necessary skills to provide safe and efficient transport services for goods and for passengers.",
+      "images": []
+    },
+    {
+      "unit_id": 2,
+      "title": "FUNDAMENTAL DRIVING RULES",
+      "content": "The road is governed by rules and regulations that ensure order is maintained on the roads at all times. These rules and regulations are derived from international, regional and Kenyan law. As a road user, you should be knowledgeable of these rules as it is the initial step in ensuring that you and other road users are safe on the road.",
+      "subsections": [
+        {
+          "heading": "The Traffic Act",
+          "content": "The Traffic Act sets out the laws that govern the use of roads and the expected conduct of road users. It also includes some of the penalties and fines for road users who do not abide by these laws."
+        },
+        {
+          "heading": "Highway Code",
+          "content": "The Highway Code is a set of information, advice, guides and mandatory rules for all road users in Kenya. It provides guidelines for animal, pedestrians, cyclists and motorcyclists. The purpose of the Highway Code is to promote safety, responsible behaviour and courtesy at all times."
+        },
+        {
+          "heading": "Use of the horn",
+          "content": [
+            "You may only use your car horn while your vehicle is moving and you need to warn other road users of your presence",
+            "Do not use the horn when you are stationary on the road",
+            "Do not use the horn aggressively even when the other road users are at fault",
+            "Do not use your horn at places where the 'No Hooting' sign has been placed",
+            "Do not use your horn and at designated areas where hooting is always prohibited e.g. hospitals and schools"
+          ]
+        },
+        {
+          "heading": "Give right-of-way",
+          "content": [
+            "Police cars",
+            "Emergency vehicles such as fire engines and ambulances sounding the siren or with flashing lights",
+            "The presidential motorcade",
+            "When asked to do so by a police officer or traffic marshall"
+          ]
+        },
+        {
+          "heading": "Pedestrian range",
+          "content": "You should not ride or drive in areas of the road designated for pedestrians and cyclists."
+        },
+        {
+          "heading": "Traffic Signs and Signals",
+          "content": "Traffic signs and signals are used to communicate on the road. There are two types of traffic signals; hand signals and light signals. Traffic signs are used to guide, provide information and warn all road users. Most signs fall within three broad categories: Triangle (Warning), Circle (Giving an order), Rectangle (Informing)."
+        }
+      ],
+      "images": []
+    },
+    {
+      "unit_id": 3,
+      "title": "MODEL TOWN",
+      "content": "The model town board is an example of a road network on a board. It is a simplified representation used to explain the types of roads found in major towns of Kenya and East Africa.",
+      "features": [
+        "One way traffic road",
+        "Two way traffic road",
+        "Roundabout",
+        "Parking zones",
+        "Yellow kerb",
+        "Pedestrian crossing",
+        "Stop sign",
+        "Give way sign",
+        "Exit from main road",
+        "Exit from controlled parking zone",
+        "Road markings -- arrows, reflectors, and delta marks etc."
+      ],
+      "subsections": [
+        {
+          "heading": "One Way Traffic Road (Dual Carriage Way)",
+          "content": "This is a road where all traffic vehicles move in one direction. A road with white continuous or broken lines dividing the lanes into equal parts. A white continuous line means no changing lanes or overtaking. A white dotted or broken lines means you can overtake or change lanes if the road is clear/safe. The central reserve separates one-way traffic road. In between the central reserve, there is an exit from the main road or U-turn.",
+          "images": [
+            {
+              "reference": "media/image13.png",
+              "caption": "Crossing allowed on one-way road",
+              "alt_text": "Diagram showing white broken lines allowing crossing on dual carriageway",
+              "position": "after_content"
+            },
+            {
+              "reference": "media/image14.png",
+              "caption": "Two-way road markings",
+              "alt_text": "Single carriageway with yellow center line",
+              "position": "after_content"
+            },
+            {
+              "reference": "media/image15.png",
+              "caption": "Road markings detail",
+              "alt_text": "Detailed road marking illustration",
+              "position": "after_content"
+            },
+            {
+              "reference": "media/image16.png",
+              "caption": "Road marking example",
+              "alt_text": "Example of road markings",
+              "position": "after_content"
+            }
+          ]
+        },
+        {
+          "heading": "Two Way Traffic Road/Single Carriageway",
+          "content": "This is a road where vehicles move in opposite direction. A road with single continuous or broken yellow line at the centre dividing the road into two equal parts. Yellow continuous line means you stick to your side or no overtaking. Yellow broken line means you can overtake if the road is clear.",
+          "images": [
+            {
+              "reference": "media/image17.png",
+              "caption": "Two-way traffic flow",
+              "alt_text": "Vehicles moving in opposite directions",
+              "position": "after_content"
+            },
+            {
+              "reference": "media/image18.png",
+              "caption": "Single carriageway",
+              "alt_text": "Single carriageway with yellow center line",
+              "position": "after_content"
+            },
+            {
+              "reference": "media/image20.png",
+              "caption": "Pedestrian crossing area",
+              "alt_text": "Marked pedestrian crossing on two-way road",
+              "position": "after_content"
+            }
+          ]
+        },
+        {
+          "heading": "Roundabout",
+          "content": "This is a meeting point of traffic where more than two roads meet at a point. The function of a roundabout is to facilitate the movement of vehicles in different directions without any obstruction or collision.",
+          "rules": [
+            "No stopping",
+            "No changing lanes",
+            "No parking",
+            "No overtaking",
+            "No waiting"
+          ],
+          "parts": [
+            "Traffic Island: Green part at the centre of the roundabout used to control the movement of the vehicles.",
+            "Innermost lane (Lane 4): It is the only lane that allows the driver to go round and make a full circle or a 360° angle from a four lane road.",
+            "Space (Lane 3, 2 and 1): Drives on these lanes are not allowed to make a full circle or a 360° angle."
+          ],
+          "common_mistakes": [
+            "Approaching the roundabout in wrong lane.",
+            "Leaving/exiting the roundabout in the wrong lane.",
+            "Changing lanes on the roundabout.",
+            "Incorrectly observing the traffic lights."
+          ],
+          "images": [
+            {
+              "reference": "media/image24.png",
+              "caption": "Roundabout diagram",
+              "alt_text": "Roundabout with lane markings",
+              "position": "after_rules"
+            }
+          ]
+        },
+        {
+          "heading": "Parking zones",
+          "types": [
+            {
+              "name": "Angle/ample/controlled parking zone",
+              "rules": [
+                "Strictly for small cars only (Saloon).",
+                "Park from the farthest end (far end).",
+                "Park by forward gear (direct).",
+                "Leave/exit by reverse."
+              ]
+            },
+            {
+              "name": "Flush/parallel/uncontrolled parking zone",
+              "rules": [
+                "All types of vehicles except tractors and trailers can park here.",
+                "It has an entry but you must leave space for the exit.",
+                "Park from the farthest end.",
+                "Park by reverse.",
+                "Leave/exit by forward (direct) driving."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Stop Sign",
+          "content": "It is a red in colour and is an eight-sided figure (octagon) with white letters. It is positioned at a junction when joining a two-way traffic road. Traffic or vehicles are required to stop and look right, left and right again and only proceed if the road is clear."
+        },
+        {
+          "heading": "Give Way/Yield Sign",
+          "content": "This is a red triangular shape with the apex facing downward. It has a white border. Vehicles are required to slow down or stop if necessary and then only proceed if it is safe."
+        },
+        {
+          "heading": "RULES OF THE MODEL TOWN BOARD",
+          "content": [
+            "Use the shortest and most correct route without using the parking",
+            "Use the longest and most correct route without using the parking",
+            "Only use the parking zone as a route as a last option (if there is no other route)"
+          ]
+        },
+        {
+          "heading": "Directions on a four-lane road when approaching a roundabout",
+          "lanes": {
+            "Lane 1": ["Stay on lane 1, Go straight, 0°", "Turn left at 90°"],
+            "Lane 2": ["Go straight only, 0°"],
+            "Lane 3": ["Stay on lane 3, go straight", "Turn right at 90°"],
+            "Lane 4": ["Turn right at 90°", "Come back at 180°", "Turn left 270°", "Go straight 360° after going round the roundabout clockwise direction"]
+          }
+        },
+        {
+          "heading": "Directions on a three-lane road when approaching the roundabout",
+          "note": "The system is (2, 1, 5)",
+          "lanes": {
+            "Lane 1": ["Go straight 0°", "Turn left at 90°"],
+            "Lane 2": ["Go straight only 0°"],
+            "Lane 3": ["Go straight 0°", "Turn right", "Turn right, stay on lane 3, enter on lane 4 at 90°", "Come back on lane 3, and enter 3 at 180°", "Turn left on lane 3, enter on lane 3 at 270° and then shift to lane 4 on the broken line"]
+          }
+        }
+      ],
+      "images": []
+    }
+  ]
+}

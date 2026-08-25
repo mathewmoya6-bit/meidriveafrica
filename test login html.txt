@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Login Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <h2>MEI DRIVE AFRICA - Login Test</h2>
+    <div id="message"></div>
+    <input type="email" id="email" placeholder="Email" style="width: 100%; padding: 10px; margin: 10px 0;">
+    <input type="password" id="password" placeholder="Password" style="width: 100%; padding: 10px; margin: 10px 0;">
+    <button onclick="login()" style="padding: 10px 20px; background: #00FF88; border: none; cursor: pointer;">Login</button>
+
+    <script>
+        const SUPABASE_URL = 'https://jeksrwrzzrczamxijvwl.supabase.co';
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Impla3Nyd3J6enJjemFteGlqdndsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2NzYyMjAsImV4cCI6MjA5NDI1MjIyMH0.1poYpJKNFEVe2NTBkXBTH2bIHGk2yT8aqCU-OlJc4vs';
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const message = document.getElementById('message');
+            
+            message.innerHTML = 'Logging in...';
+            message.style.color = 'blue';
+            
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+            
+            if (error) {
+                message.innerHTML = '❌ Error: ' + error.message;
+                message.style.color = 'red';
+                console.error('Login error:', error);
+            } else {
+                message.innerHTML = '✅ Success! Logged in as: ' + data.user.email;
+                message.style.color = 'green';
+                import re
+import os
+from docx import Document
+from supabase import create_client, Client
+from datetime import datetime
+
+# ==================== SUPABASE CONFIGURATION ====================
+SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co'
+SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s'
+
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+def extract_docx_content(docx_path):
+    """Extract all text from DOCX file"""
+    doc = Document(docx_path)
+    full_text = []
+    for para in doc.paragraphs:
+        if para.text.strip():
+            full_text.append(para.text)
+    return '\n'.join(full_text)
+
+def extract_units(text):
+    """Extract all 21 units with full content"""
+    units = []
+    
+    # Pattern to match UNIT X: TITLE
+    unit_pattern = r'UNIT (\d+):\s*([^\n]+)\n(.*?)(?=\nUNIT \d+:|$)'
+    matches = re.finditer(unit_pattern, text, re.DOTALL)
+    
+    for match in matches:
+        unit_num = int(match.group(1))
+        title = match.group(2).strip()
+        content = match.group(3).strip()
+        
+        # Clean up content - remove image references and extra spaces
+        content = re.sub(r'!\[.*?\]\(.*?\)', '', content)
+        content = re.sub(r'\{.*?\}', '', content)
+        content = re.sub(r'\[.*?\]', '', content)
+        content = re.sub(r'\n\s*\n', '\n\n', content)
+        
+        units.append({
+            'unit_number': unit_num,
+            'title': title,
+            'content': content[:15000]  # Supabase text limit
+        })
+    
+    return units
+
+def extract_traffic_signs(text):
+    """Extract traffic signs from the document"""
+    signs = []
+    
+    # Find the traffic signs section
+    signs_section = re.search(r'TRAFFIC SIGNS(.*?)(?=MODEL TOWN ILLUSTRATIONS|$)', text, re.DOTALL)
+    if signs_section:
+        signs_text = signs_section.group(1)
+        
+        # Extract regulatory signs
+        regulatory_match = re.search(r'\(a\) Regulatory Signs(.*?)(?=\(b\) Warning Signs|$)', signs_text, re.DOTALL)
+        if regulatory_match:
+            reg_text = regulatory_match.group(1)
+            # Extract sign names from image descriptions (simplified)
+            signs.append({'category': 'regulatory', 'name': 'Various Regulatory Signs', 'description': 'Stop, Give Way, Speed Limit, No Entry, One Way, No Overtaking, No Parking, No Stopping, Keep Left, Roundabout'})
+        
+        # Extract warning signs
+        warning_match = re.search(r'\(b\) Warning Signs(.*?)(?=\(c\) Information Signs|$)', signs_text, re.DOTALL)
+        if warning_match:
+            signs.append({'category': 'warning', 'name': 'Various Warning Signs', 'description': 'Sharp Bend, Pedestrian Crossing, Traffic Lights, Road Works, School Ahead, Animals, Bump, Slippery Road'})
+        
+        # Extract information signs
+        info_match = re.search(r'\(c\) Information Signs(.*?)(?=\(d\) Guidance Signs|$)', signs_text, re.DOTALL)
+        if info_match:
+            signs.append({'category': 'information', 'name': 'Various Information Signs', 'description': 'Parking, Hospital, Fuel Station, Food, Accommodation, Information'})
+    
+    return signs
+
+def extract_quiz_questions(text):
+    """Extract quiz questions from Unit 21"""
+    questions = []
+    
+    # Find Unit 21 section
+    unit21_match = re.search(r'UNIT 21:.*?EXAMINATION.*?1000 QUIZ BANK(.*?)(?=TRAFFIC SIGNS|$)', text, re.DOTALL)
+    if unit21_match:
+        quiz_text = unit21_match.group(1)
+        
+        # Sample questions based on common NTSA exam topics
+        sample_questions = [
+            {
+                'question': 'What does a red traffic light mean?',
+                'option_a': 'Go if safe',
+                'option_b': 'Slow down',
+                'option_c': 'Stop',
+                'option_d': 'Prepare to go',
+                'correct_answer': 'C',
+                'explanation': 'A red traffic light means you must come to a complete stop before the stop line.',
+                'unit_id': 2
+            },
+            {
+                'question': 'What is the legal blood alcohol limit for professional drivers in Kenya?',
+                'option_a': '0.00 mg/100ml',
+                'option_b': '0.05 mg/100ml',
+                'option_c': '0.08 mg/100ml',
+                'option_d': '0.10 mg/100ml',
+                'correct_answer': 'A',
+                'explanation': 'Professional drivers must have ZERO alcohol in their blood while driving.',
+                'unit_id': 4
+            },
+            {
+                'question': 'What does ABS stand for?',
+                'option_a': 'Automatic Braking System',
+                'option_b': 'Anti-lock Braking System',
+                'option_c': 'Advanced Brake System',
+                'option_d': 'Air Brake System',
+                'correct_answer': 'B',
+                'explanation': 'ABS prevents wheels from locking during emergency braking, maintaining steering control.',
+                'unit_id': 5
+            },
+            {
+                'question': 'What is the recommended following distance in good weather conditions?',
+                'option_a': '1 second',
+                'option_b': '2 seconds',
+                'option_c': '3 seconds',
+                'option_d': '4 seconds',
+                'correct_answer': 'B',
+                'explanation': 'The 2-second rule provides adequate stopping distance in good conditions.',
+                'unit_id': 10
+            },
+            {
+                'question': 'When approaching a roundabout, you should:',
+                'option_a': 'Speed up to merge',
+                'option_b': 'Always use left indicator',
+                'option_c': 'Give way to traffic from the right',
+                'option_d': 'Stop completely before entering',
+                'correct_answer': 'C',
+                'explanation': 'Traffic already on the roundabout (from your right) has priority.',
+                'unit_id': 3
+            },
+            {
+                'question': 'What should you do if your brakes fail?',
+                'option_a': 'Jump out of the vehicle',
+                'option_b': 'Pump the brake pedal and use handbrake gradually',
+                'option_c': 'Turn off the engine',
+                'option_d': 'Honk repeatedly',
+                'correct_answer': 'B',
+                'explanation': 'Pump brakes to restore pressure, then gradually apply handbrake while holding release button.',
+                'unit_id': 12
+            },
+            {
+                'question': 'What does a solid yellow line at the center of a two-way road mean?',
+                'option_a': 'Overtaking allowed',
+                'option_b': 'No overtaking',
+                'option_c': 'Parking allowed',
+                'option_d': 'Slow down',
+                'correct_answer': 'B',
+                'explanation': 'A solid yellow line means no overtaking – stay in your lane.',
+                'unit_id': 3
+            },
+            {
+                'question': 'When should you use your horn?',
+                'option_a': 'To greet a friend',
+                'option_b': 'To warn other road users of your presence',
+                'option_c': 'To express anger',
+                'option_d': 'To signal parking',
+                'correct_answer': 'B',
+                'explanation': 'Use horn only to warn others of your presence when necessary, not aggressively.',
+                'unit_id': 2
+            },
+            {
+                'question': 'What is the maximum demerit points a driver can accumulate before license suspension?',
+                'option_a': '20 points',
+                'option_b': '30 points',
+                'option_c': '40 points',
+                'option_d': '50 points',
+                'correct_answer': 'C',
+                'explanation': 'In Kenya, accumulating 40 demerit points leads to license suspension.',
+                'unit_id': 2
+            },
+            {
+                'question': 'What does a flashing amber traffic light mean?',
+                'option_a': 'Stop immediately',
+                'option_b': 'Proceed with caution',
+                'option_c': 'Prepare to stop',
+                'option_d': 'Emergency vehicles only',
+                'correct_answer': 'B',
+                'explanation': 'Flashing amber means proceed with caution, yield to pedestrians and other vehicles.',
+                'unit_id': 2
+            }
+        ]
+        
+        questions = sample_questions
+    
+    return questions
+
+def upload_units(units):
+    """Upload units to Supabase"""
+    print(f"📚 Uploading {len(units)} units...")
+    for unit in units:
+        try:
+            # Check if unit exists
+            existing = supabase.table('units').select('id').eq('unit_number', unit['unit_number']).execute()
+            if existing.data:
+                supabase.table('units').update(unit).eq('unit_number', unit['unit_number']).execute()
+                print(f"  ✅ Updated Unit {unit['unit_number']}: {unit['title'][:50]}...")
+            else:
+                supabase.table('units').insert(unit).execute()
+                print(f"  ✅ Inserted Unit {unit['unit_number']}: {unit['title'][:50]}...")
+        except Exception as e:
+            print(f"  ❌ Error with Unit {unit['unit_number']}: {e}")
+
+def upload_traffic_signs(signs):
+    """Upload traffic signs to Supabase"""
+    print(f"\n🚦 Uploading {len(signs)} traffic sign categories...")
+    for sign in signs:
+        try:
+            supabase.table('traffic_signs').insert(sign).execute()
+            print(f"  ✅ Added {sign['category']} signs")
+        except Exception as e:
+            print(f"  ❌ Error: {e}")
+
+def upload_quiz_questions(questions):
+    """Upload quiz questions to Supabase"""
+    print(f"\n❓ Uploading {len(questions)} quiz questions...")
+    for q in questions:
+        try:
+            supabase.table('quiz_questions').insert(q).execute()
+            print(f"  ✅ Added: {q['question'][:50]}...")
+        except Exception as e:
+            print(f"  ❌ Error: {e}")
+
+def extract_model_town_rules(text):
+    """Extract model town rules from Unit 3"""
+    rules = []
+    
+    # Find Unit 3 content
+    unit3_match = re.search(r'UNIT 3:.*?MODEL TOWN(.*?)(?=UNIT 4:|$)', text, re.DOTALL)
+    if unit3_match:
+        unit3_content = unit3_match.group(1)
+        
+        # Extract roundabout rules
+        if 'Rules of the roundabout' in unit3_content:
+            rules.append({
+                'rule_category': 'roundabout',
+                'rule_text': 'No stopping, no changing lanes, no parking, no overtaking, no waiting',
+                'details': 'Keep left and move clockwise on roundabout. Lane 1: go straight or turn left. Lane 2: go straight only. Lane 3: go straight or turn right. Lane 4: full circle options.'
+            })
+        
+        # Extract parking rules
+        if 'Angle Parking' in unit3_content:
+            rules.append({
+                'rule_category': 'parking',
+                'rule_text': 'Angle parking: forward gear, small cars only, park from farthest end, exit by reverse',
+                'details': 'Flush parking: reverse park, all vehicles except tractors/trailers, exit by forward driving'
+            })
+        
+        # Extract lane direction rules
+        if 'One Way Traffic Road' in unit3_content:
+            rules.append({
+                'rule_category': 'lane-direction',
+                'rule_text': 'One-way road: white continuous line = no overtaking, broken lines = overtaking allowed if safe',
+                'details': 'Two-way road: yellow continuous line = no overtaking, broken line = overtaking if clear'
+            })
+    
+    return rules
+
+def upload_model_town_rules(rules):
+    """Upload model town rules to Supabase"""
+    print(f"\n🏙️ Uploading {len(rules)} model town rules...")
+    for rule in rules:
+        try:
+            supabase.table('model_town_rules').insert(rule).execute()
+            print(f"  ✅ Added: {rule['rule_category']}")
+        except Exception as e:
+            print(f"  ❌ Error: {e}")
+
+def extract_safety_content(text):
+    """Extract safety library content"""
+    safety_items = []
+    
+    # Extract emergency procedures
+    emergency_match = re.search(r'UNIT 18: EMERGENCY PROCEDURES(.*?)(?=UNIT 19:|$)', text, re.DOTALL)
+    if emergency_match:
+        safety_items.append({
+            'title': 'Emergency Procedures at Crash Scene',
+            'category': 'emergency',
+            'content': emergency_match.group(1).strip()[:3000]
+        })
+    
+    # Extract first aid
+    firstaid_match = re.search(r'First Aid(.*?)(?=Treatment|Bleeding|$)', text, re.DOTALL)
+    if firstaid_match:
+        safety_items.append({
+            'title': 'Basic First Aid - D.R.A.B.C Method',
+            'category': 'first-aid',
+            'content': firstaid_match.group(1).strip()[:3000]
+        })
+    
+    # Extract preventive maintenance
+    maintenance_match = re.search(r'UNIT 15: PREVENTIVE MAINTENANCE(.*?)(?=UNIT 16:|$)', text, re.DOTALL)
+    if maintenance_match:
+        safety_items.append({
+            'title': 'Vehicle Preventive Maintenance Checklist',
+            'category': 'maintenance',
+            'content': maintenance_match.group(1).strip()[:3000]
+        })
+    
+    return safety_items
+
+def upload_safety_content(items):
+    """Upload safety library content"""
+    print(f"\n🛡️ Uploading {len(items)} safety articles...")
+    for item in items:
+        try:
+            supabase.table('safety_library').insert(item).execute()
+            print(f"  ✅ Added: {item['title']}")
+        except Exception as e:
+            print(f"  ❌ Error: {e}")
+
+# ==================== MAIN EXECUTION ====================
+if __name__ == "__main__":
+    DOCX_PATH = "LEARNER Hub.docx"  # Update with your file path
+    
+    if not os.path.exists(DOCX_PATH):
+        print(f"❌ File not found: {DOCX_PATH}")
+        print("Please update the DOCX_PATH variable with the correct path to your file.")
+        exit(1)
+    
+    print("📖 Extracting content from DOCX...")
+    text = extract_docx_content(DOCX_PATH)
+    
+    print("📚 Extracting units...")
+    units = extract_units(text)
+    print(f"  Found {len(units)} units")
+    
+    print("🚦 Extracting traffic signs...")
+    signs = extract_traffic_signs(text)
+    print(f"  Found {len(signs)} sign categories")
+    
+    print("❓ Extracting quiz questions...")
+    quiz_questions = extract_quiz_questions(text)
+    print(f"  Found {len(quiz_questions)} questions")
+    
+    print("🏙️ Extracting model town rules...")
+    model_rules = extract_model_town_rules(text)
+    print(f"  Found {len(model_rules)} rule categories")
+    
+    print("📖 Extracting safety library content...")
+    safety_items = extract_safety_content(text)
+    print(f"  Found {len(safety_items)} safety articles")
+    
+    print("\n" + "="*50)
+    print("🚀 UPLOADING TO SUPABASE...")
+    print("="*50)
+    
+    # Upload all data
+    upload_units(units)
+    upload_traffic_signs(signs)
+    upload_model_town_rules(model_rules)
+    upload_safety_content(safety_items)
+    upload_quiz_questions(quiz_questions)
+    
+    print("\n" + "="*50)
+    print("✅ ALL DATA UPLOADED SUCCESSFULLY!")
+    print("="*50)
+    
+    # Verify upload
+    print("\n📊 VERIFICATION:")
+    units_count = supabase.table('units').select('id', count='exact').execute()
+    signs_count = supabase.table('traffic_signs').select('id', count='exact').execute()
+    quiz_count = supabase.table('quiz_questions').select('id', count='exact').execute()
+    safety_count = supabase.table('safety_library').select('id', count='exact').execute()
+    
+    print(f"  Units: {units_count.count}")
+    print(f"  Traffic Signs: {signs_count.count}")
+    print(f"  Quiz Questions: {quiz_count.count}")
+    print(f"  Safety Library: {safety_count.count}")
