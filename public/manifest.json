@@ -1,36 +1,88 @@
-{
-  "name": "MEI DRIVE AFRICA - Professional Driver Training",
-  "short_name": "MEI DRIVE",
-  "description": "Professional driver training courses and exam preparation with 1000+ NTSA-style questions",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#0a192f",
-  "theme_color": "#0a192f",
-  "orientation": "portrait",
-  "categories": ["education", "training", "driving"],
-  "lang": "en",
-  "dir": "ltr",
-  "icons": [
-    {
-      "src": "/icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/icons/screenshot-1.png",
-      "sizes": "1080x1920",
-      "type": "image/png"
-    }
-  ],
-  "prefer_related_applications": false,
-  "related_applications": []
-}
+// ============================================
+// MEI DRIVE AFRICA — SERVICE WORKER
+// ============================================
+const CACHE_VERSION = 'mei-drive-v1';
+const STATIC_CACHE = CACHE_VERSION + '-static';
+
+// App-shell files to pre-cache. Add more of your own static assets here
+// (e.g. course-detail.html, supabase.js) if you want them available offline.
+const PRECACHE_URLS = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/apple-touch-icon.png'
+];
+
+// ---- INSTALL: pre-cache the app shell ----
+self.addEventListener('install', function (event) {
+  event.waitUntil(
+    caches.open(STATIC_CACHE).then(function (cache) {
+      return cache.addAll(PRECACHE_URLS);
+    }).then(function () {
+      return self.skipWaiting();
+    })
+  );
+});
+
+// ---- ACTIVATE: clean up old caches ----
+self.addEventListener('activate', function (event) {
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys
+          .filter(function (key) { return key.indexOf(CACHE_VERSION) !== 0; })
+          .map(function (key) { return caches.delete(key); })
+      );
+    }).then(function () {
+      return self.clients.claim();
+    })
+  );
+});
+
+// ---- FETCH strategy ----
+// - Never intercept Supabase / API / payment calls: always go to the network,
+//   so data, auth, and M-Pesa payments are always fresh and never served stale.
+// - For navigation requests (loading a page): network-first, falling back to
+//   the cached shell when offline.
+// - For other same-origin static assets: cache-first, falling back to network.
+self.addEventListener('fetch', function (event) {
+  var request = event.request;
+  var url = new URL(request.url);
+
+  if (request.method !== 'GET') return;
+
+  // Let Supabase / third-party API / CDN calls pass straight through.
+  var isThirdParty = url.origin !== self.location.origin;
+  var isApiLike = /supabase\.co|mpesa|api\./i.test(url.hostname);
+  if (isThirdParty || isApiLike) {
+    return; // do not call event.respondWith — browser handles it normally
+  }
+
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(function () {
+        return caches.match('/index.html');
+      })
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then(function (cached) {
+      if (cached) return cached;
+      return fetch(request).then(function (response) {
+        if (response && response.status === 200 && response.type === 'basic') {
+          var clone = response.clone();
+          caches.open(STATIC_CACHE).then(function (cache) {
+            cache.put(request, clone);
+          });
+        }
+        return response;
+      }).catch(function () {
+        // Nothing cached and offline — fail quietly for non-critical assets
+      });
+    })
+  );
+});
