@@ -1,77 +1,101 @@
-<<<<<<< HEAD
-# MEI Drive Africa — Backend
+# MEI DRIVE AFRICA — Mobile App Package
 
-Node/Express backend that handles M-Pesa STK Push payments for the MEI Drive Africa
-frontend, backed by Supabase for storage. Deployed on Render at
-`https://meidriveafrica-e0po.onrender.com`.
+This package turns your site into **two** kinds of mobile app:
 
-## What this does
+1. **PWA (installable web app)** — works today, no app store needed.
+2. **Native Android/iOS app** — via Capacitor, for the Play Store / App Store.
 
-- `POST /api/payments/mpesa/initiate` — triggers an STK push to the customer's phone,
-  stores a `pending` row in `payments`
-- `POST /api/payments/mpesa/callback` — Safaricom hits this when the customer
-  completes/cancels the prompt; updates the payment and creates the enrollment
-- `GET /api/payments/mpesa/status/:checkoutRequestId` — used by the frontend's polling
-  loop to check payment status
-- `POST /api/payments/mpesa/timeout`, `/result`, `/validation`, `/confirmation` —
-  auxiliary Daraja callback endpoints kept for completeness
+## What's in here
 
-The frontend's own Supabase calls (auth, listing courses/quiz questions, reading a
-user's own enrollments) go straight from the browser to Supabase using the anon key —
-this backend is only involved in the M-Pesa payment flow, which needs the service role
-key and the M-Pesa secrets, neither of which should ever reach the browser.
+```
+mei-drive-africa/
+├── index.html            ← your site, with PWA tags wired up
+├── manifest.json         ← PWA manifest (name, icons, colors)
+├── service-worker.js     ← offline caching (skips Supabase/API/payment calls)
+├── icons/                ← generated app icons (192, 512, maskable, apple-touch)
+├── www/                  ← copy of the above, this is what Capacitor wraps
+├── package.json          ← Capacitor dependencies
+├── capacitor.config.json ← native app config
+└── README.md             ← this file
+```
 
-## Setup
+**Important — one missing file:** your `index.html` loads `<script src="supabase.js">`.
+That file wasn't in what you pasted me, so copy your real `supabase.js` into
+the root folder **and** into `www/` before deploying, or the app will show
+"Configuration Error" on load.
 
-1. `npm install`
-2. Copy `.env.example` to `.env` and fill in real values **locally only** — never commit
-   `.env`.
-3. Run `schema.sql` in the Supabase SQL editor to create the `payments` and
-   `enrollments` tables.
-4. `npm run dev` (uses nodemon) or `npm start`.
+---
 
-## Deploying on Render
+## Part 1 — PWA (do this first, it's quick)
 
-1. Push this repo (without `.env`) to GitHub.
-2. New Web Service on Render → connect the repo.
-3. Build command: `npm install`. Start command: `npm start`.
-4. Add every variable from `.env.example` under Render's **Environment** tab —
-   this is where the real M-Pesa and Supabase secrets go, not in the repo.
-5. In the Safaricom Daraja portal, register the production callback/timeout/result
-   URLs pointing at your Render domain (they must match `MPESA_CALLBACK_URL` etc.
-   exactly, including `https://`).
+1. Upload the whole folder (`index.html`, `manifest.json`, `service-worker.js`,
+   `icons/`, plus your `supabase.js`) to your web host, keeping the same
+   folder structure (icons must stay at `/icons/...`).
+2. Visit the site on a phone. On Android/Chrome you'll see the "Install App"
+   banner already built into your page. On iPhone/Safari: Share → **Add to
+   Home Screen**.
+3. Once installed it opens full-screen (no browser bar), has your icon on the
+   home screen, and the service worker caches the app shell so it loads
+   instantly and works even with a flaky connection. Live data (courses,
+   quiz questions, auth, M-Pesa payments) still needs internet — only the
+   static shell is cached.
 
-## Rotate your M-Pesa credentials
+That's it — no app store review, no build step, updates go live the moment
+you re-upload `index.html`.
 
-Because the Consumer Key/Secret/Passkey were shared in a chat conversation, treat them
-as compromised: generate a new Consumer Key/Secret pair for this app in the Daraja
-portal, and only ever paste secrets into Render's environment variable UI or a local
-`.env` file that's gitignored — not into a chat or a committed file.
+---
 
-## Notes on the STK push flow
+## Part 2 — Native app (Play Store / App Store) via Capacitor
 
-- `AccountReference` is capped at 12 characters by Daraja, so this backend sends
-  `C<courseId>` — adjust `routes/payments.js` if you need a different reference scheme.
-- The callback endpoint always responds `200` immediately (Safaricom will hammer the
-  URL with retries otherwise) and does the actual DB work after responding.
-- `stkQuery` in `services/mpesaService.js` is available if you want to add a manual
-  "check with Safaricom directly" fallback instead of relying solely on the callback.
-=======
-# MEI DRIVE AFRICA 🚗
+This wraps your existing site in a real native app shell. You'll need
+Node.js installed locally (this can't be built inside this chat — Android
+Studio / Xcode aren't available here).
 
-NTSA-approved driver training platform in Kenya.
+### One-time setup
 
-## 🚀 Quick Start
-
-### Prerequisites
-- Supabase account (free tier works)
-- GitHub account
-- Netlify/Vercel account (for hosting)
-
-### Setup Instructions
-
-1. **Clone repository**
 ```bash
-git clone https://github.com/YOUR_USERNAME/mei-drive-africa.git
 cd mei-drive-africa
->>>>>>> 4380fed575cf85ff229da223ca3bbe410c51c88a
+npm install
+npx cap init "MEI DRIVE AFRICA" "africa.meidrive.app" --web-dir=www
+```
+(`cap init` will detect `capacitor.config.json` already exists — that's fine,
+say yes to reuse it.)
+
+### Add Android and/or iOS
+
+```bash
+npm install @capacitor/android @capacitor/ios
+npx cap add android   # requires Android Studio installed
+npx cap add ios        # requires Xcode, macOS only
+```
+
+### Every time you change your site
+
+```bash
+npx cap sync
+```
+This copies the latest `www/` files into the native projects.
+
+### Build & run
+
+```bash
+npx cap open android   # opens Android Studio → Run ▶ or Build > Generate Signed APK/AAB
+npx cap open ios       # opens Xcode → Run ▶ or Product > Archive
+```
+
+From Android Studio you build a signed `.aab` to upload to Google Play.
+From Xcode you archive and upload to App Store Connect.
+
+### Notes specific to your app
+
+- **M-Pesa payments & Supabase auth** need real internet — they'll work
+  fine in the native app since it's just your web content in a native
+  shell with full network access.
+- **App icon / splash screen**: the generated icons in `icons/` are simple
+  placeholders (green "M" on navy). Before submitting to app stores, run
+  them through [Capacitor Assets](https://capacitorjs.com/docs/guides/splash-screens-and-icons)
+  or design proper icon/splash assets — store reviewers can reject bare
+  placeholder art.
+- **App Store / Play Store accounts**: you'll need a Google Play Developer
+  account ($25 one-time) and/or Apple Developer account ($99/year) to
+  actually publish.
