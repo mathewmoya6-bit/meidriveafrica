@@ -217,6 +217,34 @@
       margin: 0.8rem 0 0.2rem;
     }
 
+    .note-box {
+      background: rgba(255, 215, 0, 0.05);
+      border-radius: 14px;
+      padding: 0.8rem 1.4rem;
+      border: 1px solid rgba(255, 215, 0, 0.12);
+      margin: 0.8rem 0 0.2rem;
+      font-size: 0.9rem;
+    }
+
+    .note-box strong { color: #ffd700; }
+
+    .btn-link {
+      display: inline-block;
+      margin-top: 0.6rem;
+      padding: 0.55rem 1.4rem;
+      border-radius: 40px;
+      background: rgba(0, 255, 136, 0.1);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      color: #00ff88 !important;
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .btn-link:hover {
+      background: rgba(0, 255, 136, 0.18);
+      border-color: #00ff88;
+    }
+
     /* ── footer ── */
     footer {
       text-align: center;
@@ -315,20 +343,22 @@
       <span>MEI DRIVE <span class="africa">AFRICA</span></span>
     </div>
     <h1>Privacy Policy</h1>
-    <div class="updated">📅 Last updated: August 28, 2026</div>
+    <div class="updated">📅 Last updated: September 1, 2026</div>
   </header>
 
   <!-- table of contents -->
   <div class="glass toc">
     <a href="#intro">1. Introduction</a><span>·</span>
     <a href="#info">2. Information</a><span>·</span>
-    <a href="#use">3. How we use</a><span>·</span>
-    <a href="#share">4. Sharing</a><span>·</span>
-    <a href="#storage">5. Storage</a><span>·</span>
-    <a href="#rights">6. Your rights</a><span>·</span>
-    <a href="#children">7. Children</a><span>·</span>
-    <a href="#changes">8. Changes</a><span>·</span>
-    <a href="#contact">9. Contact</a>
+    <a href="#permissions">3. Permissions</a><span>·</span>
+    <a href="#use">4. How we use</a><span>·</span>
+    <a href="#share">5. Sharing</a><span>·</span>
+    <a href="#storage">6. Storage &amp; Retention</a><span>·</span>
+    <a href="#deletion">7. Account Deletion</a><span>·</span>
+    <a href="#rights">8. Your rights</a><span>·</span>
+    <a href="#children">9. Children</a><span>·</span>
+    <a href="#changes">10. Changes</a><span>·</span>
+    <a href="#contact">11. Contact</a>
   </div>
 
   <!-- sections -->
@@ -343,7 +373,9 @@
     </p>
     <p>
       By using the Service, you agree to the collection and use of
-      information as described in this policy.
+      information as described in this policy. This policy applies to
+      the MEI Drive Africa website and to the MEI Drive Africa app as
+      distributed on Google Play and the App Store.
     </p>
   </section>
 
@@ -361,13 +393,42 @@
         scores, progress, and general app interaction data, used to
         power your dashboard and track learning progress.</li>
       <li><strong>Device and technical data:</strong> basic device
-        and browser information collected automatically for security
-        and to keep the app working correctly.</li>
+        and browser information (device model, OS version, app
+        version, general diagnostic/crash data) collected
+        automatically for security and to keep the app working
+        correctly.</li>
     </ul>
   </section>
 
+  <section id="permissions" class="glass">
+    <h2><span class="section-number">03</span> App Permissions</h2>
+    <p>
+      The MEI Drive Africa mobile app may request the following
+      device permissions. We only request what is needed for the
+      corresponding feature, and you can decline or later revoke any
+      permission in your device settings — the rest of the app will
+      continue to work.
+    </p>
+    <ul>
+      <li><strong>Camera / Photo library:</strong> only used if you
+        (or an admin) choose to upload a profile, course, or quiz
+        image.</li>
+      <li><strong>Storage:</strong> to save downloaded course
+        resources (PDFs, guides) for offline access.</li>
+      <li><strong>Notifications:</strong> to send course reminders,
+        progress updates, and important account notices. You can
+        disable these at any time in your device settings.</li>
+    </ul>
+    <div class="note-box">
+      <strong>Note to developer:</strong> confirm this list matches the
+      permissions actually declared in your app's manifest / Capacitor
+      config, and remove any that don't apply — Google Play's Data
+      Safety form is checked against what the app actually requests.
+    </div>
+  </section>
+
   <section id="use" class="glass">
-    <h2><span class="section-number">03</span> How We Use Your Information</h2>
+    <h2><span class="section-number">04</span> How We Use Your Information</h2>
     <ul>
       <li>To create and manage your account</li>
       <li>To process course enrollments and M-Pesa payments</li>
@@ -379,62 +440,121 @@
   </section>
 
   <section id="share" class="glass">
-    <h2><span class="section-number">04</span> How We Share Your Information</h2>
+    <h2><span class="section-number">05</span> How We Share Your Information</h2>
     <p>We do not sell your personal information. We share data only with:</p>
     <ul>
       <li><strong>Service providers</strong> that help us operate the
-        app, including our database provider (Supabase) for account
-        and course data, and M-Pesa/Safaricom for payment processing.</li>
+        app, including our database and storage provider (Supabase)
+        for account and course data, and M-Pesa/Safaricom for payment
+        processing.</li>
       <li><strong>Legal authorities</strong> where required by law.</li>
     </ul>
+    <p>
+      We do not currently use third-party advertising or ad-tracking
+      SDKs. If this changes, we will update this policy and our
+      Google Play Data Safety declaration accordingly.
+    </p>
+    <div class="note-box">
+      <strong>Note to developer:</strong> if you add analytics, crash
+      reporting, or ads later (Firebase Analytics, Crashlytics, AdMob,
+      etc.), add them here by name — Play Console requires every
+      third-party SDK that collects data to be disclosed.
+    </div>
   </section>
 
   <section id="storage" class="glass">
-    <h2><span class="section-number">05</span> Data Storage and Security</h2>
+    <h2><span class="section-number">06</span> Data Storage, Security &amp; Retention</h2>
     <p>
       Your data is stored securely using industry-standard practices
-      via our database provider. While we take reasonable steps to
-      protect your information, no method of transmission or storage
-      is 100% secure, and we cannot guarantee absolute security.
+      via our database provider (Supabase). While we take reasonable
+      steps to protect your information, no method of transmission or
+      storage is 100% secure, and we cannot guarantee absolute
+      security.
     </p>
     <div class="highlight-box">
-      <span class="dot"></span> We use encryption and access controls to protect your data.
+      <span class="dot"></span> We use encryption in transit and access controls to protect your data.
+    </div>
+    <p style="margin-top: 0.8rem;">
+      We retain your account and course data for as long as your
+      account is active. If you request account deletion (see below),
+      we delete or anonymize your personal data within 30 days,
+      except where we are required to retain certain records (e.g.
+      payment records) for legal or accounting purposes.
+    </p>
+  </section>
+
+  <section id="deletion" class="glass">
+    <h2><span class="section-number">07</span> Account &amp; Data Deletion</h2>
+    <p>
+      You can request deletion of your MEI Drive Africa account and
+      associated personal data at any time, whether or not you still
+      have the app installed.
+    </p>
+    <ul>
+      <li><strong>In-app:</strong> go to <em>Profile → Settings →
+        Delete Account</em>.</li>
+      <li><strong>Without the app:</strong> email
+        <a href="mailto:info@meidriveafrica.com?subject=Account%20Deletion%20Request">info@meidriveafrica.com</a>
+        with the subject "Account Deletion Request" from the email
+        address linked to your account.</li>
+    </ul>
+    <p>We will process deletion requests within 30 days. This removes:</p>
+    <ul>
+      <li>Your name, email, and profile information</li>
+      <li>Your course progress, quiz history, and enrollment records</li>
+    </ul>
+    <p>
+      We may retain minimal payment/transaction records where required
+      by Kenyan tax or financial regulations, even after account
+      deletion.
+    </p>
+    <div class="note-box">
+      <strong>Note to developer:</strong> Google Play requires this
+      section (or an equivalent web page) to be linked directly in
+      your Data Safety form. If there's no in-app "Delete Account"
+      option yet, either add one or remove that bullet above so the
+      policy matches reality.
     </div>
   </section>
 
   <section id="rights" class="glass">
-    <h2><span class="section-number">06</span> Your Rights and Choices</h2>
+    <h2><span class="section-number">08</span> Your Rights and Choices</h2>
     <ul>
       <li>You can access and update your account information at any time.</li>
-      <li>You can request deletion of your account and associated data by contacting us.</li>
-      <li>You can uninstall the app at any time to stop further data collection through it.</li>
+      <li>You can request a copy or deletion of your account and associated data as described in Section 7.</li>
+      <li>You can uninstall the app at any time to stop further data collection through it. Uninstalling does not automatically delete data already stored on our servers — use the deletion process above for that.</li>
+      <li>You can disable notification permissions at any time in your device settings.</li>
     </ul>
   </section>
 
   <section id="children" class="glass">
-    <h2><span class="section-number">07</span> Children's Privacy</h2>
+    <h2><span class="section-number">09</span> Children's Privacy</h2>
     <p>
-      The Service is intended for users capable of entering into
-      driver training and payment agreements. We do not knowingly
-      collect personal information from children under 13. If you
+      The Service is intended for users aged 13 and older who are
+      capable of entering into driver training and payment agreements.
+      We do not knowingly collect personal information from children
+      under 13, and the app is not directed at children. If you
       believe a child has provided us with personal information,
       please contact us so we can remove it.
     </p>
   </section>
 
   <section id="changes" class="glass">
-    <h2><span class="section-number">08</span> Changes to This Policy</h2>
+    <h2><span class="section-number">10</span> Changes to This Policy</h2>
     <p>
       We may update this Privacy Policy from time to time. Changes
       will be posted on this page with an updated "Last updated" date.
+      Material changes will also be communicated in-app or by email
+      where required.
     </p>
   </section>
 
   <section id="contact" class="glass">
-    <h2><span class="section-number">09</span> Contact Us</h2>
+    <h2><span class="section-number">11</span> Contact Us</h2>
     <p>
-      If you have questions about this Privacy Policy or how your
-      data is handled, contact us at:
+      If you have questions about this Privacy Policy, how your data
+      is handled, or wish to exercise any of the rights above, contact
+      us at:
     </p>
     <p style="margin-top: 0.6rem;">
       <strong>Email:</strong> <a href="mailto:info@meidriveafrica.com">info@meidriveafrica.com</a><br />
