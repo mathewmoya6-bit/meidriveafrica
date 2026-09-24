@@ -1,7 +1,7 @@
 {
   "appId": "africa.meidrive.app",
   "appName": "MEI DRIVE AFRICA",
-  "webDir": "www",
+  "webDir": "public",
   "bundledWebRuntime": false,
   "backgroundColor": "#0a192f",
   "server": {
