@@ -286,6 +286,11 @@
         .stat-value.gold {
             color: var(--gold);
         }
+        .stat-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
 
         /* ============================================================
            TABLE
@@ -905,6 +910,10 @@
                     <i class="fas fa-question-circle"></i> Quiz Questions
                     <span class="badge-nav" id="quizCount">0</span>
                 </div>
+                <div class="nav-item" data-tab="journal" onclick="switchTab('journal')">
+                    <i class="fas fa-newspaper"></i> Road Journal
+                    <span class="badge-nav" id="journalCount">0</span>
+                </div>
                 <div class="nav-item" data-tab="stats" onclick="switchTab('stats')">
                     <i class="fas fa-chart-pie"></i> Statistics
                 </div>
@@ -1008,6 +1017,10 @@
                 const { data } = await supabase.from('user_profiles').select('*');
                 return data || [];
             },
+            getAllJournalArticles: async () => {
+                const { data } = await supabase.from('journal_articles').select('*').order('id');
+                return data || [];
+            },
             addCourse: async (data, imageFile) => {
                 let image_url = null,
                     image_path = null;
@@ -1102,6 +1115,7 @@
         let allPayments = [];
         let allUsers = [];
         let allResources = [];
+        let allArticles = [];
 
         let unsubscribeCourses = null;
 
@@ -1109,6 +1123,7 @@
         let editingUnitId = null;
         let editingQuizId = null;
         let editingResourceId = null;
+        let editingArticleId = null;
 
         // Chapter management for units
         let unitChapters = [];
@@ -1172,6 +1187,7 @@
                 courses: '📚 <span>Courses</span>',
                 units: '📋 <span>Units / Lessons</span>',
                 quiz: '❓ <span>Quiz Questions</span>',
+                journal: '📰 <span>Road Journal</span>',
                 stats: '📊 <span>Statistics</span>',
                 encyclopedia: '📖 <span class="gold">Professional Driver\'s Encyclopedia</span>',
                 volumes: '📤 <span class="gold">Volume Upload</span>',
@@ -1188,14 +1204,15 @@
         // ============================================================
         async function loadAllData() {
             try {
-                const [courses, units, quiz, enrollments, payments, users, resources] = await Promise.all([
+                const [courses, units, quiz, enrollments, payments, users, resources, articles] = await Promise.all([
                     MEI.getAllCourses(),
                     supabase.from('units').select('*').order('course_id, unit_number'),
                     MEI.getAllQuizQuestions(),
                     MEI.getAllEnrollments(),
                     MEI.getAllPayments(),
                     MEI.getAllUsers(),
-                    supabase.from('resources').select('*').order('id')
+                    supabase.from('resources').select('*').order('id'),
+                    MEI.getAllJournalArticles()
                 ]);
 
                 let hasEncyclopedia = courses.some(c => c.id === ENCYCLOPEDIA_COURSE_ID);
@@ -1219,10 +1236,12 @@
                 allPayments = payments;
                 allUsers = users;
                 allResources = resources.data || [];
+                allArticles = articles;
 
                 document.getElementById('courseCount').textContent = allCourses.length;
                 document.getElementById('unitCount').textContent = allUnits.length;
                 document.getElementById('quizCount').textContent = allQuiz.length;
+                document.getElementById('journalCount').textContent = allArticles.length;
                 document.getElementById('resourceCount').textContent = allResources.length;
                 document.getElementById('volumeCount').textContent = encyclopediaData.volumes.length;
 
@@ -1241,6 +1260,7 @@
             if (tab === 'courses') renderCourses(container);
             else if (tab === 'units') renderUnits(container);
             else if (tab === 'quiz') renderQuiz(container);
+            else if (tab === 'journal') renderJournal(container);
             else if (tab === 'stats') renderStats(container);
             else if (tab === 'encyclopedia') renderEncyclopedia(container);
             else if (tab === 'volumes') renderVolumeUpload(container);
@@ -1538,4 +1558,1412 @@
 
                 // Update status
                 volumeUploadStatus[volumeNumber] = 'uploading';
-                updateVolumeUI(volumeNum
+                updateVolumeUI(volumeNumber, 'uploading');
+
+                // Simulate upload progress — FIXED: using data attribute instead of complex selector
+                let progress = 0;
+                const interval = setInterval(function() {
+                    progress += 10;
+                    // Find the volume card by data-volume attribute
+                    const volumeCard = document.querySelector(`.volume-card[data-volume="${volumeNumber}"]`);
+                    if (volumeCard) {
+                        const progressBar = volumeCard.querySelector('.progress-bar');
+                        if (progressBar) {
+                            progressBar.style.width = progress + '%';
+                        }
+                    }
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        volumeUploadStatus[volumeNumber] = 'uploaded';
+                        updateVolumeUI(volumeNumber, 'uploaded');
+                        showToast(`✅ Volume ${volumeNumber} uploaded successfully!`, 'success');
+                        // Update the volume in encyclopedia data
+                        const vol = encyclopediaData.volumes.find(v => v.number === volumeNumber);
+                        if (vol) {
+                            vol.uploaded = true;
+                            vol.file_name = file.name;
+                        }
+                    }
+                }, 300);
+            };
+            input.click();
+        }
+
+        function updateVolumeUI(volumeNumber, status) {
+            // FIXED: Using data-volume attribute instead of complex selector
+            const volumeCard = document.querySelector(`.volume-card[data-volume="${volumeNumber}"]`);
+            if (!volumeCard) return;
+
+            const statusEl = volumeCard.querySelector('.volume-status');
+            const progressBar = volumeCard.querySelector('.progress-bar');
+
+            if (statusEl) {
+                statusEl.textContent = status === 'uploaded' ? '✅ Uploaded' : status === 'uploading' ? '⏳ Uploading...' :
+                    '⏳ Pending';
+                statusEl.className = 'volume-status ' + (status === 'uploaded' ? 'uploaded' : 'pending');
+            }
+            if (progressBar) {
+                progressBar.style.width = status === 'uploaded' ? '100%' : status === 'uploading' ? '50%' : '0%';
+            }
+        }
+
+        function previewVolume(volumeNumber) {
+            const vol = encyclopediaData.volumes.find(v => v.number === volumeNumber);
+            if (!vol) {
+                showToast('Volume not found', 'error');
+                return;
+            }
+
+            const previewContainer = document.getElementById('volumePreviewContainer');
+            if (!previewContainer) return;
+
+            // Generate preview content
+            const topics = [
+                'Learning Objectives', 'Key Terms', 'Professional Tips',
+                'Safety Warnings', 'Real Kenyan Case Studies', 'International Best Practices',
+                'Knowledge Check Questions', 'Summary'
+            ];
+
+            const previewHtml = `
+                <div style="background:rgba(255,215,0,0.05);border-radius:var(--radius-sm);padding:1.2rem;border-left:3px solid var(--gold);">
+                    <h3 style="color:var(--gold);">Volume ${vol.number}: ${escapeHtml(vol.title)}</h3>
+                    <p style="color:var(--text-muted);font-size:0.9rem;margin-top:0.3rem;">
+                        <i class="fas fa-book"></i> ${vol.chapters || 10} chapters · <i class="fas fa-clock"></i> ~${(vol.chapters || 10) * 0.5} hours reading
+                    </p>
+                    <div style="margin-top:0.8rem;display:flex;flex-wrap:wrap;gap:0.4rem;">
+                        ${topics.map(t => `<span style="background:rgba(255,215,0,0.1);color:var(--gold);padding:2px 12px;border-radius:20px;font-size:0.7rem;">${t}</span>`).join('')}
+                    </div>
+                    <div style="margin-top:0.8rem;padding:0.8rem;background:rgba(255,255,255,0.03);border-radius:8px;">
+                        <p style="font-size:0.9rem;opacity:0.8;">
+                            <strong style="color:var(--gold);">Sample Content:</strong><br>
+                            This volume covers ${escapeHtml(vol.title)} with comprehensive topics including
+                            ${topics.slice(0, 4).join(', ')}. Each chapter includes real-world case studies
+                            from the Kenyan transport industry and international best practices.
+                        </p>
+                    </div>
+                    <div style="margin-top:0.8rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <button class="btn btn-gold btn-sm" onclick="window.showToast('📖 Opening Volume ${vol.number}...', 'info')">
+                            <i class="fas fa-book-open"></i> Read Volume
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="window.showToast('📄 Downloading Volume ${vol.number}...', 'info')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                        ${vol.uploaded ? `<span style="color:var(--primary);font-size:0.8rem;"><i class="fas fa-check-circle"></i> Uploaded: ${escapeHtml(vol.file_name || '')}</span>` : ''}
+                    </div>
+                </div>
+            `;
+
+            previewContainer.innerHTML = previewHtml;
+            showToast(`📖 Previewing Volume ${volumeNumber}: ${vol.title}`, 'info');
+        }
+
+        function deleteVolume(volumeNumber) {
+            if (!confirm(`Delete Volume ${volumeNumber}? This will remove the uploaded file.`)) return;
+
+            const vol = encyclopediaData.volumes.find(v => v.number === volumeNumber);
+            if (vol) {
+                vol.uploaded = false;
+                vol.file_name = null;
+            }
+            volumeUploadStatus[volumeNumber] = 'pending';
+            updateVolumeUI(volumeNumber, 'pending');
+            showToast(`🗑️ Volume ${volumeNumber} deleted`, 'warning');
+
+            // Clear preview if this volume was being previewed
+            const previewContainer = document.getElementById('volumePreviewContainer');
+            if (previewContainer) {
+                previewContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-book-open"></i>
+                        <p>Select a volume to preview its content</p>
+                    </div>
+                `;
+            }
+        }
+
+        function uploadAllVolumes() {
+            const volumes = encyclopediaData.volumes;
+            let currentIndex = 0;
+
+            function uploadNext() {
+                if (currentIndex >= volumes.length) {
+                    showToast('✅ All volumes uploaded successfully!', 'success');
+                    return;
+                }
+
+                const vol = volumes[currentIndex];
+                // Simulate upload for each volume
+                volumeUploadStatus[vol.number] = 'uploading';
+                updateVolumeUI(vol.number, 'uploading');
+
+                setTimeout(function() {
+                    volumeUploadStatus[vol.number] = 'uploaded';
+                    vol.uploaded = true;
+                    vol.file_name = `Volume_${vol.number}_${vol.title.replace(/\s+/g, '_')}.pdf`;
+                    updateVolumeUI(vol.number, 'uploaded');
+                    currentIndex++;
+                    uploadNext();
+                }, 800);
+            }
+
+            showToast('📤 Starting bulk upload of all volumes...', 'info');
+            uploadNext();
+        }
+
+        // ============================================================
+        // COURSES TAB
+        // ============================================================
+        function renderCourses(container) {
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-book-open"></i> All Courses</h2>
+                        <button class="btn btn-primary" onclick="showCourseModal()"><i class="fas fa-plus"></i> Add Course</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Image</th><th>Name</th><th>Price</th><th>Duration</th><th>Units</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                ${allCourses.length === 0 ? `<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i> No courses yet</td></tr>` :
+                                allCourses.map(c => {
+                                    const isEncyclopedia = c.id === ENCYCLOPEDIA_COURSE_ID;
+                                    const iconColor = isEncyclopedia ? 'var(--gold)' : 'var(--primary)';
+                                    const badgeHtml = isEncyclopedia ? '<span class="badge-gold">⭐ Premium</span>' : '';
+                                    const priceClass = isEncyclopedia ? 'text-gold fw-600' : 'text-primary fw-600';
+
+                                    return `
+                                        <tr>
+                                            <td>${c.id}</td>
+                                            <td>
+                                                ${c.image_url ? `<img src="${c.image_url}" class="thumb" alt="${c.name}" />` :
+                                                `<div class="img-placeholder"><i class="fas ${isEncyclopedia ? 'fa-graduation-cap' : 'fa-car'}" style="color:${iconColor};"></i></div>`}
+                                            </td>
+                                            <td><strong>${escapeHtml(c.short_name || c.name)}</strong> ${badgeHtml}</td>
+                                            <td class="${priceClass}">KES ${(c.price || 0).toLocaleString()}</td>
+                                            <td>${c.duration || '—'}</td>
+                                            <td>${c.lessons_count || 0}</td>
+                                            <td>
+                                                ${!isEncyclopedia ? `
+                                                    <button class="btn btn-warning btn-xs" onclick="showCourseModal(${c.id})"><i class="fas fa-edit"></i></button>
+                                                    <button class="btn btn-danger btn-xs" onclick="deleteCourse(${c.id})"><i class="fas fa-trash"></i></button>
+                                                ` : `
+                                                    <span style="font-size:0.7rem;color:var(--text-muted);">🔒 Protected</span>
+                                                    <button class="btn btn-gold btn-xs" onclick="switchTab('encyclopedia')"><i class="fas fa-graduation-cap"></i> View</button>
+                                                    <button class="btn btn-outline btn-xs" onclick="switchTab('volumes')"><i class="fas fa-upload"></i> Upload</button>
+                                                `}
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Encyclopedia Quick Access -->
+                <div class="card gold-card" style="border-color:rgba(255,215,0,0.3);">
+                    <div class="card-header">
+                        <h2><i class="fas fa-graduation-cap" style="color:var(--gold);"></i> <span class="gold">⭐ Course 9: The Professional Driver's Encyclopedia</span></h2>
+                        <div>
+                            <button class="btn btn-gold" onclick="switchTab('encyclopedia')"><i class="fas fa-arrow-right"></i> Open Encyclopedia</button>
+                            <button class="btn btn-outline" onclick="switchTab('volumes')"><i class="fas fa-upload"></i> Upload Volumes</button>
+                            <button class="btn btn-outline" onclick="showEncyclopediaModal()"><i class="fas fa-edit"></i> Edit</button>
+                        </div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:1.5rem;">
+                        <div style="flex:2;min-width:200px;">
+                            <p style="opacity:0.8;font-size:0.95rem;">${escapeHtml(encyclopediaData.description)}</p>
+                            <div style="display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:0.5rem;font-size:0.85rem;color:var(--text-muted);">
+                                <span><i class="fas fa-book" style="color:var(--gold);"></i> ${encyclopediaData.volumes.length} Volumes</span>
+                                <span><i class="fas fa-star" style="color:var(--gold);"></i> 4.9/5 Rating</span>
+                                <span><i class="fas fa-tag" style="color:var(--gold);"></i> KES ${encyclopediaData.price.toLocaleString()}</span>
+                            </div>
+                        </div>
+                        <div style="flex:1;min-width:180px;background:rgba(255,215,0,0.05);border-radius:var(--radius-sm);padding:0.8rem 1rem;">
+                            <div style="font-size:0.75rem;color:var(--text-muted);">📚 Volumes</div>
+                            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">
+                                ${encyclopediaData.volumes.map(v => `
+                                    <span style="background:rgba(255,215,0,0.12);color:var(--gold);padding:2px 10px;border-radius:20px;font-size:0.7rem;">Vol ${v.number}</span>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                ${renderResourcesPanel()}
+            `;
+        }
+
+        // ============================================================
+        // COURSE MODAL (Add / Edit)
+        // ============================================================
+        function showCourseModal(courseId = null) {
+            if (courseId === ENCYCLOPEDIA_COURSE_ID) {
+                showToast('Use the Encyclopedia editor instead', 'warning');
+                return;
+            }
+
+            editingCourseId = courseId;
+            const isEdit = !!courseId;
+            const course = isEdit ? allCourses.find(c => c.id === courseId) : null;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.id = 'courseModal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <button class="modal-close" onclick="closeModal('courseModal')">&times;</button>
+                    <h2><i class="fas ${isEdit ? 'fa-edit' : 'fa-plus-circle'}"></i> ${isEdit ? 'Edit' : 'Add'} Course</h2>
+                    <form id="courseForm" onsubmit="saveCourse(event)">
+                        <label class="required">Course Name</label>
+                        <input type="text" id="cf_name" value="${escapeHtml(course?.name || '')}" required />
+
+                        <label>Short Name (display)</label>
+                        <input type="text" id="cf_short" value="${escapeHtml(course?.short_name || '')}" placeholder="e.g. LEARNER HUB" />
+
+                        <label>Description</label>
+                        <textarea id="cf_desc" rows="3">${escapeHtml(course?.description || '')}</textarea>
+
+                        <label class="required">Price (KES)</label>
+                        <input type="number" id="cf_price" value="${course?.price || 0}" min="0" step="any" required />
+
+                        <label>Duration</label>
+                        <input type="text" id="cf_duration" value="${escapeHtml(course?.duration || '')}" placeholder="e.g. 8 weeks" />
+
+                        <label>Icon (Font Awesome class)</label>
+                        <input type="text" id="cf_icon" value="${escapeHtml(course?.icon || 'fa-car')}" placeholder="fa-car" />
+
+                        <label>Color (hex)</label>
+                        <input type="text" id="cf_color" value="${escapeHtml(course?.color || '#00ff88')}" placeholder="#00ff88" />
+
+                        <label>Lessons / Units Count</label>
+                        <input type="number" id="cf_lessons" value="${course?.lessons_count || 0}" min="0" />
+
+                        <label>Category</label>
+                        <input type="text" id="cf_category" value="${escapeHtml(course?.category || '')}" placeholder="e.g. Driver Training" />
+
+                        <label>Course Image</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="cf_image" accept="image/jpeg,image/png,image/webp,image/gif" />
+                            ${course?.image_url ? `<span class="current-image-label">Current: <img src="${course.image_url}" alt="current" /></span>` : ''}
+                        </div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Max 5MB, JPEG/PNG/WEBP/GIF</div>
+
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ${isEdit ? 'Update' : 'Create'}</button>
+                            <button type="button" class="btn btn-outline" onclick="closeModal('courseModal')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.getElementById('modalRoot').appendChild(modal);
+        }
+
+        async function saveCourse(e) {
+            e.preventDefault();
+            const id = editingCourseId;
+
+            if (id === ENCYCLOPEDIA_COURSE_ID) {
+                showToast('Use the Encyclopedia editor instead', 'warning');
+                return;
+            }
+
+            const name = document.getElementById('cf_name').value.trim();
+            const short_name = document.getElementById('cf_short').value.trim() || name;
+            const description = document.getElementById('cf_desc').value.trim();
+            const price = parseFloat(document.getElementById('cf_price').value) || 0;
+            const duration = document.getElementById('cf_duration').value.trim();
+            const icon = document.getElementById('cf_icon').value.trim() || 'fa-car';
+            const color = document.getElementById('cf_color').value.trim() || '#00ff88';
+            const lessons_count = parseInt(document.getElementById('cf_lessons').value) || 0;
+            const category = document.getElementById('cf_category').value.trim();
+            const fileInput = document.getElementById('cf_image');
+            const imageFile = fileInput?.files?.[0] || null;
+
+            if (!name) { showToast('Course name is required', 'error'); return; }
+
+            const data = { name, short_name, description, price, duration, icon, color, lessons_count, category };
+
+            let result;
+            if (id) {
+                result = await MEI.updateCourse(id, data, imageFile);
+            } else {
+                result = await MEI.addCourse(data, imageFile);
+            }
+
+            if (result.success) {
+                showToast(id ? '✅ Course updated!' : '✅ Course created!');
+                closeModal('courseModal');
+                await loadAllData();
+                renderTab(currentTab);
+            } else {
+                showToast(result.error || 'Operation failed', 'error');
+            }
+        }
+
+        async function deleteCourse(id) {
+            if (id === ENCYCLOPEDIA_COURSE_ID) {
+                showToast('The Encyclopedia cannot be deleted', 'warning');
+                return;
+            }
+            if (!confirm('Delete this course? This will also remove its units and associated images.')) return;
+            const result = await MEI.deleteCourse(id);
+            if (result.success) {
+                showToast('✅ Course deleted');
+                await loadAllData();
+                renderTab(currentTab);
+            } else {
+                showToast(result.error || 'Delete failed', 'error');
+            }
+        }
+
+        // ============================================================
+        // UNITS TAB — ENHANCED WITH CHAPTERS & IMAGES
+        // ============================================================
+        function renderUnits(container) {
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-list-ul"></i> All Units / Lessons</h2>
+                        <button class="btn btn-primary" onclick="showUnitModal()"><i class="fas fa-plus"></i> Add Unit</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Image</th><th>Course</th><th>Unit #</th><th>Title</th><th>Chapters</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                ${allUnits.length === 0 ? `<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i> No units yet</td></tr>` :
+                                allUnits.map(u => {
+                                    const course = allCourses.find(c => c.id === u.course_id);
+                                    const isEncyclopedia = u.course_id === ENCYCLOPEDIA_COURSE_ID;
+                                    let chapters = [];
+                                    try {
+                                        const parsed = JSON.parse(u.content || '[]');
+                                        if (Array.isArray(parsed)) chapters = parsed;
+                                    } catch (e) { chapters = []; }
+                                    const chapterCount = chapters.length || 0;
+                                    return `
+                                        <tr>
+                                            <td>${u.id}</td>
+                                            <td>
+                                                ${u.image_url ? `<img src="${u.image_url}" class="thumb" alt="${escapeHtml(u.title)}" />` :
+                                                `<div class="img-placeholder"><i class="fas fa-image"></i></div>`}
+                                            </td>
+                                            <td>${course ? escapeHtml(course.short_name || course.name) : '—'} ${isEncyclopedia ? '<span class="badge-gold">⭐</span>' : ''}</td>
+                                            <td>${u.unit_number || '—'}</td>
+                                            <td><strong>${escapeHtml(u.title)}</strong></td>
+                                            <td>${chapterCount > 0 ? `<span class="badge-status badge-active">${chapterCount} chapters</span>` : '—'}</td>
+                                            <td>
+                                                <button class="btn btn-warning btn-xs" onclick="showUnitModal(${u.id})"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-danger btn-xs" onclick="deleteUnit(${u.id})"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                ${renderResourcesPanel()}
+            `;
+        }
+
+        // ============================================================
+        // UNIT MODAL — ENHANCED WITH CHAPTERS & IMAGES
+        // ============================================================
+        function showUnitModal(unitId = null) {
+            editingUnitId = unitId;
+            const isEdit = !!unitId;
+            const unit = isEdit ? allUnits.find(u => u.id === unitId) : null;
+
+            let chapters = [];
+            if (unit) {
+                try {
+                    const parsed = JSON.parse(unit.content || '[]');
+                    if (Array.isArray(parsed)) chapters = parsed;
+                } catch (e) {}
+            }
+            unitChapters = chapters.length > 0 ? chapters : [];
+
+            const courseOptions = allCourses.map(c =>
+                `<option value="${c.id}" ${unit?.course_id === c.id ? 'selected' : ''}>${escapeHtml(c.short_name || c.name)} (ID ${c.id})${c.id === ENCYCLOPEDIA_COURSE_ID ? ' ⭐' : ''}</option>`
+            ).join('');
+
+            const chaptersHtml = renderChaptersList();
+
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.id = 'unitModal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <button class="modal-close" onclick="closeModal('unitModal')">&times;</button>
+                    <h2><i class="fas ${isEdit ? 'fa-edit' : 'fa-plus-circle'}"></i> ${isEdit ? 'Edit' : 'Add'} Unit</h2>
+                    <form id="unitForm" onsubmit="saveUnit(event)">
+                        <label class="required">Course</label>
+                        <select id="uf_course" required>${courseOptions}</select>
+
+                        <label class="required">Unit Number</label>
+                        <input type="number" id="uf_number" value="${unit?.unit_number || 1}" min="1" required />
+
+                        <label class="required">Title</label>
+                        <input type="text" id="uf_title" value="${escapeHtml(unit?.title || '')}" required />
+
+                        <!-- CHAPTERS SECTION -->
+                        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                                <label style="margin:0;font-weight:600;color:var(--primary);">
+                                    <i class="fas fa-list"></i> Chapters
+                                </label>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="addChapter()">
+                                    <i class="fas fa-plus"></i> Add Chapter
+                                </button>
+                            </div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">
+                                Add chapters to organize your unit content. Each chapter can have a title and description.
+                            </div>
+                            <div id="chaptersContainer">
+                                ${chaptersHtml}
+                            </div>
+                        </div>
+
+                        <!-- UNIT IMAGE -->
+                        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px;">
+                            <label>Unit Image</label>
+                            <div class="file-input-wrapper">
+                                <input type="file" id="uf_image" accept="image/jpeg,image/png,image/webp,image/gif" />
+                                ${unit?.image_url ? `<span class="current-image-label">Current: <img src="${unit.image_url}" alt="current" /></span>` : ''}
+                            </div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);margin-top:4px;">Max 5MB, JPEG/PNG/WEBP/GIF</div>
+                            ${unit?.image_url ? `<div id="imagePreviewContainer"><img src="${unit.image_url}" style="max-height:80px;border-radius:8px;border:1px solid var(--border);margin-top:8px;" /></div>` : '<div id="imagePreviewContainer"></div>'}
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ${isEdit ? 'Update' : 'Create'}</button>
+                            <button type="button" class="btn btn-outline" onclick="closeModal('unitModal')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.getElementById('modalRoot').appendChild(modal);
+
+            const fileInput = document.getElementById('uf_image');
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                const previewContainer = document.getElementById('imagePreviewContainer');
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        previewContainer.innerHTML = `<img src="${ev.target.result}" style="max-height:80px;border-radius:8px;border:1px solid var(--border);margin-top:8px;" />`;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    previewContainer.innerHTML = '';
+                }
+            });
+        }
+
+        // ============================================================
+        // RENDER CHAPTERS LIST
+        // ============================================================
+        function renderChaptersList() {
+            if (unitChapters.length === 0) {
+                return '<div style="color:var(--text-muted);font-size:0.85rem;padding:12px;text-align:center;border:1px dashed var(--border);border-radius:var(--radius-sm);">No chapters added yet. Click "Add Chapter" to get started.</div>';
+            }
+
+            return unitChapters.map((ch, index) => `
+                <div class="chapter-item">
+                    <div class="chapter-info">
+                        <strong>${escapeHtml(ch.title || 'Untitled Chapter')}</strong>
+                        <span>${escapeHtml((ch.description || '').substring(0, 100))}${(ch.description || '').length > 100 ? '…' : ''}</span>
+                    </div>
+                    <div class="chapter-actions">
+                        <button class="edit" onclick="editChapter(${index})" title="Edit Chapter"><i class="fas fa-edit"></i></button>
+                        <button class="delete" onclick="removeChapter(${index})" title="Remove Chapter"><i class="fas fa-trash"></i></button>
+                        <button class="move" onclick="moveChapter(${index}, -1)" title="Move Up"><i class="fas fa-chevron-up"></i></button>
+                        <button class="move" onclick="moveChapter(${index}, 1)" title="Move Down"><i class="fas fa-chevron-down"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============================================================
+        // CHAPTER MANAGEMENT FUNCTIONS
+        // ============================================================
+        function addChapter() {
+            const title = prompt('Enter chapter title:');
+            if (title === null) return;
+            const description = prompt('Enter chapter description (optional):') || '';
+            unitChapters.push({ title: title.trim(), description: description.trim() });
+            refreshChaptersUI();
+        }
+
+        function editChapter(index) {
+            const ch = unitChapters[index];
+            if (!ch) return;
+            const title = prompt('Edit chapter title:', ch.title);
+            if (title === null) return;
+            const description = prompt('Edit chapter description:', ch.description) || '';
+            unitChapters[index] = { title: title.trim(), description: description.trim() };
+            refreshChaptersUI();
+        }
+
+        function removeChapter(index) {
+            if (!confirm('Remove this chapter?')) return;
+            unitChapters.splice(index, 1);
+            refreshChaptersUI();
+        }
+
+        function moveChapter(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= unitChapters.length) return;
+            const [item] = unitChapters.splice(index, 1);
+            unitChapters.splice(newIndex, 0, item);
+            refreshChaptersUI();
+        }
+
+        function refreshChaptersUI() {
+            const container = document.getElementById('chaptersContainer');
+            if (container) {
+                container.innerHTML = renderChaptersList();
+            }
+        }
+
+        // ============================================================
+        // SAVE UNIT — ENHANCED WITH CHAPTERS & IMAGES
+        // ============================================================
+        async function saveUnit(e) {
+            e.preventDefault();
+            const id = editingUnitId;
+            const course_id = parseInt(document.getElementById('uf_course').value);
+            const unit_number = parseInt(document.getElementById('uf_number').value);
+            const title = document.getElementById('uf_title').value.trim();
+            const fileInput = document.getElementById('uf_image');
+            const imageFile = fileInput?.files?.[0] || null;
+
+            const content = JSON.stringify(unitChapters);
+
+            if (!title) { showToast('Title is required', 'error'); return; }
+            if (!course_id) { showToast('Please select a course', 'error'); return; }
+
+            const data = { course_id, unit_number, title, content };
+
+            let imagePath = null;
+            if (imageFile) {
+                try {
+                    const uploaded = await MEI.uploadUnitImage(imageFile);
+                    if (uploaded?.url) {
+                        data.image_url = uploaded.url;
+                        data.image_path = uploaded.path;
+                        imagePath = uploaded.path;
+                    } else {
+                        showToast('Image upload failed – no URL returned', 'warning');
+                        return;
+                    }
+                } catch (err) {
+                    showToast('Image upload error: ' + err.message, 'error');
+                    return;
+                }
+            } else if (id) {
+                const existing = allUnits.find(u => u.id === id);
+                if (existing?.image_url) {
+                    data.image_url = existing.image_url;
+                    data.image_path = existing.image_path;
+                }
+            }
+
+            let result;
+            try {
+                if (id) {
+                    result = await supabase.from('units').update(data).eq('id', id);
+                } else {
+                    result = await supabase.from('units').insert(data);
+                }
+
+                if (result.error) throw result.error;
+
+                showToast(id ? '✅ Unit updated!' : '✅ Unit created!');
+                closeModal('unitModal');
+                unitChapters = [];
+                await loadAllData();
+                renderTab(currentTab);
+            } catch (dbError) {
+                if (imagePath) {
+                    await MEI.deleteUnitImage(imagePath).catch(() => {});
+                }
+                showToast('Database error: ' + dbError.message, 'error');
+            }
+        }
+
+        // ============================================================
+        // DELETE UNIT
+        // ============================================================
+        async function deleteUnit(id) {
+            if (!confirm('Delete this unit?')) return;
+            const unit = allUnits.find(u => u.id === id);
+            const { error } = await supabase.from('units').delete().eq('id', id);
+            if (!error) {
+                if (unit?.image_path) {
+                    await MEI.deleteUnitImage(unit.image_path).catch(() => {});
+                }
+                showToast('✅ Unit deleted');
+                await loadAllData();
+                renderTab(currentTab);
+            } else {
+                showToast(error.message, 'error');
+            }
+        }
+
+        // ============================================================
+        // QUIZ TAB
+        // ============================================================
+        function renderQuiz(container) {
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-question-circle"></i> All Quiz Questions</h2>
+                        <button class="btn btn-primary" onclick="showQuizModal()"><i class="fas fa-plus"></i> Add Question</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Image</th><th>Category</th><th>Question</th><th>Correct</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                ${allQuiz.length === 0 ? `<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i> No quiz questions yet</td></tr>` :
+                                allQuiz.map(q => `
+                                    <tr>
+                                        <td>${q.id}</td>
+                                        <td>
+                                            ${q.image_url ? `<img src="${q.image_url}" class="thumb" alt="quiz image" />` :
+                                            `<div class="img-placeholder"><i class="fas fa-image"></i></div>`}
+                                        </td>
+                                        <td><span class="badge-status badge-active">${escapeHtml(q.category || 'General')}</span></td>
+                                        <td><span class="truncate" title="${escapeHtml(q.question)}">${escapeHtml(q.question.substring(0, 60))}${q.question.length > 60 ? '…' : ''}</span></td>
+                                        <td>${String.fromCharCode(65 + (q.correct_option || 0))}</td>
+                                        <td>
+                                            <button class="btn btn-warning btn-xs" onclick="showQuizModal(${q.id})"><i class="fas fa-edit"></i></button>
+                                            <button class="btn btn-danger btn-xs" onclick="deleteQuiz(${q.id})"><i class="fas fa-trash"></i></button>
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                ${renderResourcesPanel()}
+            `;
+        }
+
+        // ============================================================
+        // QUIZ MODAL
+        // ============================================================
+        function showQuizModal(quizId = null) {
+            editingQuizId = quizId;
+            const isEdit = !!quizId;
+            const q = isEdit ? allQuiz.find(x => x.id === quizId) : null;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.id = 'quizModal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <button class="modal-close" onclick="closeModal('quizModal')">&times;</button>
+                    <h2><i class="fas ${isEdit ? 'fa-edit' : 'fa-plus-circle'}"></i> ${isEdit ? 'Edit' : 'Add'} Quiz Question</h2>
+                    <form id="quizForm" onsubmit="saveQuiz(event)">
+                        <label class="required">Category</label>
+                        <input type="text" id="qf_category" value="${escapeHtml(q?.category || '')}" placeholder="e.g. Road Signs" required />
+
+                        <label>Subcategory (optional)</label>
+                        <input type="text" id="qf_subcategory" value="${escapeHtml(q?.subcategory || '')}" placeholder="e.g. Warning Signs" />
+
+                        <label class="required">Question</label>
+                        <textarea id="qf_question" rows="3" required>${escapeHtml(q?.question || '')}</textarea>
+
+                        <label class="required">Option A</label>
+                        <input type="text" id="qf_a" value="${escapeHtml(q?.option_a || '')}" required />
+
+                        <label class="required">Option B</label>
+                        <input type="text" id="qf_b" value="${escapeHtml(q?.option_b || '')}" required />
+
+                        <label class="required">Option C</label>
+                        <input type="text" id="qf_c" value="${escapeHtml(q?.option_c || '')}" required />
+
+                        <label class="required">Option D</label>
+                        <input type="text" id="qf_d" value="${escapeHtml(q?.option_d || '')}" required />
+
+                        <label class="required">Correct Option</label>
+                        <select id="qf_correct" required>
+                            ${['A','B','C','D'].map((letter, idx) =>
+                                `<option value="${idx}" ${q?.correct_option === idx ? 'selected' : ''}>${letter}</option>`
+                            ).join('')}
+                        </select>
+
+                        <label>Explanation (optional)</label>
+                        <textarea id="qf_explanation" rows="3">${escapeHtml(q?.explanation || '')}</textarea>
+
+                        <label>Difficulty (1-5)</label>
+                        <input type="number" id="qf_difficulty" value="${q?.difficulty || 1}" min="1" max="5" />
+
+                        <label>Question Image</label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="qf_image" accept="image/jpeg,image/png,image/webp,image/gif" />
+                            <span style="font-size:0.75rem;color:var(--text-muted);">Max 5MB, JPEG/PNG/WEBP/GIF</span>
+                        </div>
+                        ${q?.image_url ? `
+                            <div style="margin-top:6px;">
+                                <span class="current-image-label">Current: <img src="${q.image_url}" alt="current" style="max-height:60px;border-radius:6px;border:1px solid var(--border);" /></span>
+                            </div>
+                        ` : ''}
+                        <div id="newImagePreviewContainer" style="display:none;margin-top:6px;">
+                            <span class="current-image-label">New: <img id="newImagePreview" src="#" alt="new preview" style="max-height:60px;border-radius:6px;border:1px solid var(--border);" /></span>
+                            <button type="button" onclick="clearNewImagePreview()" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:0.8rem;margin-left:8px;">✕</button>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ${isEdit ? 'Update' : 'Create'}</button>
+                            <button type="button" class="btn btn-outline" onclick="closeModal('quizModal')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.getElementById('modalRoot').appendChild(modal);
+
+            const fileInput = document.getElementById('qf_image');
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                const previewContainer = document.getElementById('newImagePreviewContainer');
+                const previewImg = document.getElementById('newImagePreview');
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(ev) {
+                        previewImg.src = ev.target.result;
+                        previewContainer.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    previewContainer.style.display = 'none';
+                    previewImg.src = '#';
+                }
+            });
+        }
+
+        function clearNewImagePreview() {
+            const fileInput = document.getElementById('qf_image');
+            if (fileInput) fileInput.value = '';
+            const container = document.getElementById('newImagePreviewContainer');
+            const img = document.getElementById('newImagePreview');
+            if (container) container.style.display = 'none';
+            if (img) img.src = '#';
+        }
+
+        async function saveQuiz(e) {
+            e.preventDefault();
+            const id = editingQuizId;
+            const category = document.getElementById('qf_category').value.trim();
+            const subcategory = document.getElementById('qf_subcategory').value.trim();
+            const question = document.getElementById('qf_question').value.trim();
+            const option_a = document.getElementById('qf_a').value.trim();
+            const option_b = document.getElementById('qf_b').value.trim();
+            const option_c = document.getElementById('qf_c').value.trim();
+            const option_d = document.getElementById('qf_d').value.trim();
+            const correct_option = parseInt(document.getElementById('qf_correct').value);
+            const explanation = document.getElementById('qf_explanation').value.trim();
+            const difficulty = parseInt(document.getElementById('qf_difficulty').value) || 1;
+            const fileInput = document.getElementById('qf_image');
+            const imageFile = fileInput?.files?.[0] || null;
+
+            if (!category || !question || !option_a || !option_b || !option_c || !option_d) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+
+            const data = { category, subcategory, question, option_a, option_b, option_c, option_d, correct_option,
+                explanation, difficulty };
+
+            let imageUrl = null,
+                imagePath = null;
+            if (imageFile) {
+                try {
+                    const uploaded = await MEI.uploadQuizImage(imageFile);
+                    if (uploaded?.url) {
+                        imageUrl = uploaded.url;
+                        imagePath = uploaded.path;
+                        data.image_url = imageUrl;
+                        data.image_path = imagePath;
+                    } else {
+                        showToast('Image upload failed – no URL returned', 'warning');
+                        return;
+                    }
+                } catch (err) {
+                    showToast('Image upload error: ' + err.message, 'error');
+                    return;
+                }
+            }
+
+            if (!imageFile && id) {
+                const existing = allQuiz.find(x => x.id === id);
+                if (existing?.image_url) {
+                    data.image_url = existing.image_url;
+                    data.image_path = existing.image_path;
+                }
+            }
+
+            let result;
+            try {
+                if (id) {
+                    result = await supabase.from('quiz_questions').update(data).eq('id', id);
+                } else {
+                    result = await supabase.from('quiz_questions').insert(data);
+                }
+
+                if (result.error) throw result.error;
+
+                showToast(id ? '✅ Quiz updated!' : '✅ Quiz created!');
+                closeModal('quizModal');
+                await loadAllData();
+                renderTab(currentTab);
+            } catch (dbError) {
+                if (imagePath) {
+                    await MEI.deleteQuizImage(imagePath).catch(() => {});
+                }
+                showToast('Database error: ' + dbError.message, 'error');
+            }
+        }
+
+        async function deleteQuiz(id) {
+            if (!confirm('Delete this quiz question?')) return;
+            const q = allQuiz.find(x => x.id === id);
+            const { error } = await supabase.from('quiz_questions').delete().eq('id', id);
+            if (!error) {
+                if (q?.image_path) {
+                    try { await MEI.deleteQuizImage(q.image_path); } catch (e) {}
+                }
+                showToast('✅ Quiz deleted');
+                await loadAllData();
+                renderTab(currentTab);
+            } else {
+                showToast(error.message, 'error');
+            }
+        }
+
+        // ============================================================
+        // JOURNAL TAB
+        // ============================================================
+        function renderJournal(container) {
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-newspaper"></i> Road Journal Articles</h2>
+                        <button class="btn btn-primary" onclick="showJournalModal()"><i class="fas fa-plus"></i> Add Article</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Category</th><th>Title</th><th>Date</th><th>Featured</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                ${allArticles.length === 0
+                                    ? `<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i> No journal articles yet</td></tr>`
+                                    : allArticles.map(a => `
+                                        <tr>
+                                            <td>${a.id}</td>
+                                            <td><span class="badge-status badge-active">${escapeHtml(a.category || 'General')}</span></td>
+                                            <td>
+                                                <strong>${escapeHtml(a.title || '')}</strong><br>
+                                                <span style="font-size:0.78rem;color:var(--text-muted);">${escapeHtml((a.summary || '').substring(0, 80))}${(a.summary || '').length > 80 ? '…' : ''}</span>
+                                            </td>
+                                            <td>${escapeHtml(a.published_date || '—')}</td>
+                                            <td>${a.featured ? '⭐ Yes' : 'No'}</td>
+                                            <td>
+                                                <button class="btn btn-warning btn-xs" onclick="showJournalModal(${a.id})"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-danger btn-xs" onclick="deleteJournal(${a.id})"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    `).join('')
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                ${renderResourcesPanel()}
+            `;
+        }
+
+        function showJournalModal(articleId = null) {
+            editingArticleId = articleId;
+            const isEdit = !!articleId;
+            const a = isEdit ? allArticles.find(x => x.id === articleId) : null;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.id = 'journalModal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <button class="modal-close" onclick="closeModal('journalModal')">&times;</button>
+                    <h2><i class="fas ${isEdit ? 'fa-edit' : 'fa-plus-circle'}"></i> ${isEdit ? 'Edit' : 'Add'} Journal Article</h2>
+                    <form id="journalForm" onsubmit="saveJournal(event)">
+                        <label class="required">Title</label>
+                        <input type="text" id="jf_title" value="${escapeHtml(a?.title || '')}" required />
+
+                        <label>Category</label>
+                        <input type="text" id="jf_category" value="${escapeHtml(a?.category || '')}" placeholder="e.g. Learner Confidence" />
+
+                        <label>Icon (Font Awesome class)</label>
+                        <input type="text" id="jf_icon" value="${escapeHtml(a?.icon || 'fa-book')}" placeholder="fa-book" />
+
+                        <label>Read Time</label>
+                        <input type="text" id="jf_read_time" value="${escapeHtml(a?.read_time || '')}" placeholder="e.g. 7 min read" />
+
+                        <label>Published Date</label>
+                        <input type="text" id="jf_date" value="${escapeHtml(a?.published_date || '')}" placeholder="e.g. 12 October 2026" />
+
+                        <label>Summary</label>
+                        <textarea id="jf_summary" rows="3" placeholder="Short summary shown on the journal listing">${escapeHtml(a?.summary || '')}</textarea>
+
+                        <label>Body (HTML or plain text)</label>
+                        <textarea id="jf_body" rows="12" placeholder="Full article content. Supports HTML tags like &lt;h3&gt;, &lt;p&gt;, &lt;ul&gt;&lt;li&gt;...&lt;/li&gt;&lt;/ul&gt;">${escapeHtml(a?.body || '')}</textarea>
+
+                        <label style="display:flex;align-items:center;gap:10px;margin-top:10px;cursor:pointer;">
+                            <input type="checkbox" id="jf_featured" ${a?.featured ? 'checked' : ''} style="width:auto;margin:0;" />
+                            <span>⭐ Feature this article (shown at top of journal)</span>
+                        </label>
+
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ${isEdit ? 'Update' : 'Create'}</button>
+                            <button type="button" class="btn btn-outline" onclick="closeModal('journalModal')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.getElementById('modalRoot').appendChild(modal);
+        }
+
+        async function saveJournal(e) {
+            e.preventDefault();
+            const id = editingArticleId;
+            const title = document.getElementById('jf_title').value.trim();
+            const category = document.getElementById('jf_category').value.trim();
+            const icon = document.getElementById('jf_icon').value.trim() || 'fa-book';
+            const read_time = document.getElementById('jf_read_time').value.trim();
+            const published_date = document.getElementById('jf_date').value.trim();
+            const summary = document.getElementById('jf_summary').value.trim();
+            const body = document.getElementById('jf_body').value.trim();
+            const featured = document.getElementById('jf_featured').checked;
+
+            if (!title) { showToast('Title is required', 'error'); return; }
+
+            const data = { title, category, icon, read_time, published_date, summary, body, featured: featured ? 1 : 0 };
+
+            let result;
+            try {
+                if (id) {
+                    result = await supabase.from('journal_articles').update(data).eq('id', id);
+                } else {
+                    const { data: maxId } = await supabase
+                        .from('journal_articles')
+                        .select('id')
+                        .order('id', { ascending: false })
+                        .limit(1);
+                    data.id = (maxId?.[0]?.id || 0) + 1;
+                    result = await supabase.from('journal_articles').insert(data);
+                }
+
+                if (result.error) throw result.error;
+
+                showToast(id ? '✅ Article updated!' : '✅ Article created!');
+                closeModal('journalModal');
+                await loadAllData();
+                renderTab(currentTab);
+            } catch (dbError) {
+                showToast('Database error: ' + dbError.message, 'error');
+            }
+        }
+
+        async function deleteJournal(id) {
+            if (!confirm('Delete this article?')) return;
+            const { error } = await supabase.from('journal_articles').delete().eq('id', id);
+            if (!error) {
+                showToast('✅ Article deleted');
+                await loadAllData();
+                renderTab(currentTab);
+            } else {
+                showToast(error.message, 'error');
+            }
+        }
+
+        // ============================================================
+        // STATS TAB — with Today / Month / Total revenue
+        // ============================================================
+        function renderStats(container) {
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+            const totalRevenue = allPayments.reduce((sum, p) => sum + (p.amount_paid || 0), 0);
+
+            const todayRevenue = allPayments.reduce((sum, p) => {
+                if (!p.enrolled_at) return sum;
+                const t = new Date(p.enrolled_at).getTime();
+                return t >= startOfToday ? sum + (p.amount_paid || 0) : sum;
+            }, 0);
+
+            const monthRevenue = allPayments.reduce((sum, p) => {
+                if (!p.enrolled_at) return sum;
+                const t = new Date(p.enrolled_at).getTime();
+                return t >= startOfMonth ? sum + (p.amount_paid || 0) : sum;
+            }, 0);
+
+            const paidCountToday = allPayments.filter(p => p.enrolled_at && new Date(p.enrolled_at).getTime() >= startOfToday).length;
+            const paidCountMonth = allPayments.filter(p => p.enrolled_at && new Date(p.enrolled_at).getTime() >= startOfMonth).length;
+
+            const totalEnrollments = allEnrollments.length;
+            const totalUsers = allUsers.length;
+            const totalCourses = allCourses.length;
+            const totalUnits = allUnits.length;
+            const totalQuiz = allQuiz.length;
+            const totalResources = allResources.length;
+            const totalArticles = allArticles.length;
+
+            const hasEncyclopedia = allCourses.some(c => c.id === ENCYCLOPEDIA_COURSE_ID);
+            const encyclopediaUnits = allUnits.filter(u => u.course_id === ENCYCLOPEDIA_COURSE_ID).length;
+
+            container.innerHTML = `
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-title">Total Users</div><div class="stat-value">${totalUsers}</div></div>
+                    <div class="stat-card"><div class="stat-title">Courses</div><div class="stat-value">${totalCourses}</div></div>
+                    <div class="stat-card"><div class="stat-title">Units / Lessons</div><div class="stat-value">${totalUnits}</div></div>
+                    <div class="stat-card"><div class="stat-title">Quiz Questions</div><div class="stat-value">${totalQuiz}</div></div>
+                    <div class="stat-card"><div class="stat-title">Journal Articles</div><div class="stat-value">${totalArticles}</div></div>
+                    <div class="stat-card"><div class="stat-title">Resources</div><div class="stat-value">${totalResources}</div></div>
+                    <div class="stat-card"><div class="stat-title">Enrollments</div><div class="stat-value">${totalEnrollments}</div></div>
+                </div>
+
+                <h2 style="margin:1.5rem 0 0.8rem;font-size:1.2rem;"><i class="fas fa-coins" style="color:var(--primary);"></i> Revenue</h2>
+                <div class="stats-grid">
+                    <div class="stat-card" style="border-color:rgba(0,255,136,0.35);">
+                        <div class="stat-title">Today's Revenue</div>
+                        <div class="stat-value">KES ${todayRevenue.toLocaleString()}</div>
+                        <div class="stat-sub">${paidCountToday} payment${paidCountToday === 1 ? '' : 's'} today</div>
+                    </div>
+                    <div class="stat-card" style="border-color:rgba(0,255,136,0.35);">
+                        <div class="stat-title">This Month's Revenue</div>
+                        <div class="stat-value">KES ${monthRevenue.toLocaleString()}</div>
+                        <div class="stat-sub">${paidCountMonth} payment${paidCountMonth === 1 ? '' : 's'} this month</div>
+                    </div>
+                    <div class="stat-card" style="border-color:rgba(0,255,136,0.35);">
+                        <div class="stat-title">Total Revenue</div>
+                        <div class="stat-value">KES ${totalRevenue.toLocaleString()}</div>
+                        <div class="stat-sub">${allPayments.length} payment${allPayments.length === 1 ? '' : 's'} all time</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-database"></i> System Status</h2>
+                    <p>✅ Real-time sync active — changes appear instantly</p>
+                    <p>✅ Supabase Single Source of Truth</p>
+                    <p>✅ ${allPayments.length} payments processed · Today: ${paidCountToday} · This month: ${paidCountMonth}</p>
+                    <p>✅ ${allEnrollments.length} active enrollments</p>
+                    <p>✅ ${hasEncyclopedia ? '⭐ Professional Driver\'s Encyclopedia is ACTIVE' : '📚 Encyclopedia not loaded'}</p>
+                    <p>✅ ${encyclopediaUnits} of 9 volumes loaded for Encyclopedia</p>
+                    <p>✅ ${totalResources} resources available</p>
+                    <p>✅ ${totalArticles} journal articles published</p>
+                </div>
+                <div class="card">
+                    <h2><i class="fas fa-image"></i> Storage Buckets</h2>
+                    <p><code>course-images</code> — used for course images</p>
+                    <p><code>quiz-images/questions</code> — used for quiz images</p>
+                    <p style="margin-top:4px;font-size:0.85rem;color:var(--text-muted);">
+                        Images are stored in Supabase Storage and served via public URL.
+                        Admin can upload/update images when creating or editing courses and quiz questions.
+                    </p>
+                </div>
+                ${renderResourcesPanel()}
+            `;
+        }
+
+        // ============================================================
+        // RESOURCES TAB
+        // ============================================================
+        function renderResources(container) {
+            const resourcesHtml = allResources.length === 0 ?
+                '<tr><td colspan="6" class="empty-state"><i class="fas fa-inbox"></i> No resources yet</td></tr>' :
+                allResources.map(r => `
+                    <tr>
+                        <td>${r.id}</td>
+                        <td>
+                            <div class="img-placeholder" style="width:40px;height:40px;background:${r.gold ? 'rgba(255,215,0,0.15)' : '#1a2f44'};">
+                                <i class="fas ${r.icon || 'fa-file'}" style="color:${r.gold ? 'var(--gold)' : 'var(--primary)'};"></i>
+                            </div>
+                        </td>
+                        <td><strong>${escapeHtml(r.name || 'Unnamed')}</strong></td>
+                        <td><span class="badge-status ${r.gold ? 'badge-gold' : 'badge-active'}">${r.gold ? '⭐ Premium' : 'Standard'}</span></td>
+                        <td>${escapeHtml(r.category || 'General')}</td>
+                        <td>
+                            <button class="btn btn-warning btn-xs" onclick="showResourceModal(${r.id})"><i class="fas fa-edit"></i></button>
+                            <button class="btn btn-danger btn-xs" onclick="deleteResource(${r.id})"><i class="fas fa-trash"></i></button>
+                            <button class="btn btn-primary btn-xs" onclick="window.showToast('📄 Downloading ${escapeHtml(r.name)}...', 'info')"><i class="fas fa-download"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+
+            container.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-folder-open"></i> All Resources</h2>
+                        <button class="btn btn-primary" onclick="showResourceModal()"><i class="fas fa-plus"></i> Add Resource</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>ID</th><th>Icon</th><th>Name</th><th>Type</th><th>Category</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody>
+                                ${resourcesHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                ${renderResourcesPanel()}
+            `;
+        }
+
+        // ============================================================
+        // RESOURCE MODAL
+        // ============================================================
+        function showResourceModal(resourceId = null) {
+            editingResourceId = resourceId;
+            const isEdit = !!resourceId;
+            const resource = isEdit ? allResources.find(r => r.id === resourceId) : null;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.id = 'resourceModal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <button class="modal-close" onclick="closeModal('resourceModal')">&times;</button>
+                    <h2><i class="fas ${isEdit ? 'fa-edit' : 'fa-plus-circle'}"></i> ${isEdit ? 'Edit' : 'Add'} Resource</h2>
+                    <form id="resourceForm" onsubmit="saveResource(event)">
+                        <label class="required">Resource Name</label>
+                        <input type="text" id="rf_name" value="${escapeHtml(resource?.name || '')}" required />
+
+                        <label>Description</label>
+                        <textarea id="rf_description" rows="2">${escapeHtml(resource?.description || '')}</textarea>
+
+                        <label>Icon (Font Awesome class)</label>
+                        <input type="text" id="rf_icon" value="${escapeHtml(resource?.icon || 'fa-file-pdf')}" placeholder="fa-file-pdf" />
+
+                        <label>Category</label>
+                        <input type="text" id="rf_category" value="${escapeHtml(resource?.category || 'General')}" placeholder="e.g. Driver Training" />
+
+                        <label>File URL (optional)</label>
+                        <input type="text" id="rf_file_url" value="${escapeHtml(resource?.file_url || '')}" placeholder="https://example.com/file.pdf" />
+
+                        <label style="display:flex;align-items:center;gap:10px;margin-top:10px;cursor:pointer;">
+                            <input type="checkbox" id="rf_gold" ${resource?.gold ? 'checked' : ''} style="width:auto;margin:0;" />
+                            <span>⭐ Premium Resource (gold badge)</span>
+                        </label>
+
+                        <div class="modal-actions">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> ${isEdit ? 'Update' : 'Create'}</button>
+                            <button type="button" class="btn btn-outline" onclick="closeModal('resourceModal')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            document.getElementById('modalRoot').appendChild(modal);
+        }
+
+        async function saveResource(e) {
+            e.preventDefault();
+            const id = editingResourceId;
+            const name = document.getElementById('rf_name').value.trim();
+            const description = document.getElementById('rf_description').value.trim();
+            const icon = document.getElementById('rf_icon').value.trim() || 'fa-file-pdf';
+            const category = document.getElementById('rf_category').value.trim() || 'General';
+            const file_url = document.getElementById('rf_file_url').value.trim();
+            const gold = document.getElementById('rf_gold').checked;
+
+            if (!name) { showToast('Resource name is required', 'error'); return; }
+
+            const data = { name, description, icon, category, file_url, gold };
+
+            let result;
+            try {
+                if (id) {
+                    result = await supabase.from('resources').update(data).eq('id', id);
+                } else {
+                    const { data: maxId } = await supabase.from('resources').select('id').order('id', { ascending: false })
+                        .limit(1);
+                    const newId = (maxId?.[0]?.id || 0) + 1;
+                    data.id = newId;
+                    result = await supabase.from('resources').insert(data);
+                }
+
+                if (result.error) throw result.error;
+
+                showToast(id ? '✅ Resource updated!' : '✅ Resource created!');
+                closeModal('resourceModal');
+                await loadAllData();
+                renderTab(currentTab);
+            } catch (dbError) {
+                showToast('Database error: ' + dbError.message, 'error');
+            }
+        }
+
+        async function deleteResource(id) {
+            if (!confirm('Delete this resource?')) return;
+            const { error } = await supabase.from('resources').delete().eq('id', id);
+            if (!error) {
+                showToast('✅ Resource deleted');
+                await loadAllData();
+                renderTab(currentTab);
+            } else {
+                showToast(error.message, 'error');
+            }
+        }
+
+        // ============================================================
+        // UTILITY
+        // ============================================================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' } [m]));
+        }
+
+        function closeModal(id) {
+            document.getElementById(id)?.remove();
+        }
+
+        // ============================================================
+        // AUTH
+        // ============================================================
+        async function logoutAdmin() {
+            await MEI.signOut();
+            window.location.href = 'index.html';
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        async function initAdmin() {
+            const user = await MEI.getCurrentUser();
+            if (!user) {
+                document.getElementById('tabContent').innerHTML = `
+                    <div class="card" style="text-align:center;padding:60px 20px;">
+                        <i class="fas fa-lock" style="font-size:3rem;color:var(--primary);"></i>
+                        <h2 style="margin:20px 0 10px;">Admin Access Required</h2>
+                        <p class="text-muted">Please sign in with an admin account</p>
+                        <button class="btn btn-primary" onclick="window.location.href='index.html'">Back to Site</button>
+                    </div>
+                `;
+                return;
+            }
+            if (!user.is_admin) {
+                document.getElementById('tabContent').innerHTML = `
+                    <div class="card" style="text-align:center;padding:60px 20px;">
+                        <i class="fas fa-ban" style="font-size:3rem;color:var(--danger);"></i>
+                        <h2 style="margin:20px 0 10px;">Access Denied</h2>
+                        <p class="text-muted">You do not have admin privileges.</p>
+                        <button class="btn btn-primary" onclick="window.location.href='index.html'">Back to Site</button>
+                    </div>
+                `;
+                return;
+            }
+
+            currentUser = user;
+            document.getElementById('adminUserChip').innerHTML = `<i class="fas fa-user-shield"></i> ${escapeHtml(user.full_name || 'Admin')}`;
+
+            await loadAllData();
+
+            supabase
+                .channel('journal-changes')
+                .on('postgres_changes',
+                    { event: '*', schema: 'public', table: 'journal_articles' },
+                    async () => {
+                        const articles = await MEI.getAllJournalArticles();
+                        allArticles = articles;
+                        document.getElementById('journalCount').textContent = allArticles.length;
+                        if (currentTab === 'journal') renderTab('journal');
+                    })
+                .subscribe();
+
+            if (unsubscribeCourses) unsubscribeCourses();
+            unsubscribeCourses = MEI.subscribeToCourses(async (updated) => {
+                allCourses = updated;
+                document.getElementById('courseCount').textContent = allCourses.length;
+                const { data: units } = await supabase.from('units').select('*').order('course_id, unit_number');
+                allUnits = units || [];
+                document.getElementById('unitCount').textContent = allUnits.length;
+                const quiz = await MEI.getAllQuizQuestions();
+                allQuiz = quiz;
+                document.getElementById('quizCount').textContent = allQuiz.length;
+                const { data: resources } = await supabase.from('resources').select('*').order('id');
+                allResources = resources || [];
+                document.getElementById('resourceCount').textContent = allResources.length;
+                const articles = await MEI.getAllJournalArticles();
+                allArticles = articles;
+                document.getElementById('journalCount').textContent = allArticles.length;
+                if (currentTab === 'courses' || currentTab === 'units' || currentTab === 'quiz' ||
+                    currentTab === 'journal' || currentTab === 'resources' || currentTab === 'volumes') {
+                    renderTab(currentTab);
+                }
+            });
+
+            renderTab('courses');
+        }
+
+        // ============================================================
+        // START
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', initAdmin);
+
+        // Expose to window
+        window.switchTab = switchTab;
+        window.toggleSidebar = toggleSidebar;
+        window.showCourseModal = showCourseModal;
+        window.saveCourse = saveCourse;
+        window.deleteCourse = deleteCourse;
+        window.showUnitModal = showUnitModal;
+        window.saveUnit = saveUnit;
+        window.deleteUnit = deleteUnit;
+        window.showQuizModal = showQuizModal;
+        window.saveQuiz = saveQuiz;
+        window.deleteQuiz = deleteQuiz;
+        window.clearNewImagePreview = clearNewImagePreview;
+        window.closeModal = closeModal;
+        window.logoutAdmin = logoutAdmin;
+        window.showToast = showToast;
+        window.escapeHtml = escapeHtml;
+        window.showEncyclopediaModal = showEncyclopediaModal;
+        window.saveEncyclopedia = saveEncyclopedia;
+        window.renderResourcesPanel = renderResourcesPanel;
+        window.ENCYCLOPEDIA_COURSE_ID = ENCYCLOPEDIA_COURSE_ID;
+        window.encyclopediaData = encyclopediaData;
+        // Resource functions
+        window.showResourceModal = showResourceModal;
+        window.saveResource = saveResource;
+        window.deleteResource = deleteResource;
+        // Volume functions
+        window.uploadVolume = uploadVolume;
+        window.previewVolume = previewVolume;
+        window.deleteVolume = deleteVolume;
+        window.uploadAllVolumes = uploadAllVolumes;
+        // Chapter functions
+        window.addChapter = addChapter;
+        window.editChapter = editChapter;
+        window.removeChapter = removeChapter;
+        window.moveChapter = moveChapter;
+        window.unitChapters = unitChapters;
+        window.renderChaptersList = renderChaptersList;
+        window.refreshChaptersUI = refreshChaptersUI;
+        // Journal functions
+        window.showJournalModal = showJournalModal;
+        window.saveJournal = saveJournal;
+        window.deleteJournal = deleteJournal;
+    </script>
+
+</body>
+</html>
