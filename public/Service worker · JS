@@ -1,88 +1,201 @@
 // ============================================
-// MEI DRIVE AFRICA — SERVICE WORKER
+// MEI DRIVE AFRICA - Service Worker
 // ============================================
-const CACHE_VERSION = 'mei-drive-v1';
-const STATIC_CACHE = CACHE_VERSION + '-static';
 
-// App-shell files to pre-cache. Add more of your own static assets here
-// (e.g. course-detail.html, supabase.js) if you want them available offline.
-const PRECACHE_URLS = [
+const CACHE_NAME = 'mei-drive-v2';
+const STATIC_ASSETS = [
   '/',
   '/index.html',
+  '/about.html',
+  '/journal.html',
   '/manifest.json',
   '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png'
+  '/icons/icon-512.png'
 ];
 
-// ---- INSTALL: pre-cache the app shell ----
-self.addEventListener('install', function (event) {
+const EXTERNAL_ASSETS = [
+  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap',
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js'
+];
+
+// ============================================
+// INSTALL
+// ============================================
+self.addEventListener('install', (event) => {
+  console.log('[Service Worker] Installing...');
+
   event.waitUntil(
-    caches.open(STATIC_CACHE).then(function (cache) {
-      return cache.addAll(PRECACHE_URLS);
-    }).then(function () {
-      return self.skipWaiting();
-    })
+    caches.open(CACHE_NAME)
+      .then((cache) => {
+        console.log('[Service Worker] Caching static assets');
+        return cache.addAll([...STATIC_ASSETS, ...EXTERNAL_ASSETS]);
+      })
+      .then(() => {
+        console.log('[Service Worker] Installation complete');
+        return self.skipWaiting();
+      })
+      .catch((error) => {
+        console.error('[Service Worker] Installation failed:', error);
+      })
   );
 });
 
-// ---- ACTIVATE: clean up old caches ----
-self.addEventListener('activate', function (event) {
+// ============================================
+// ACTIVATE — delete all old caches
+// ============================================
+self.addEventListener('activate', (event) => {
+  console.log('[Service Worker] Activating...');
+
   event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(
-        keys
-          .filter(function (key) { return key.indexOf(CACHE_VERSION) !== 0; })
-          .map(function (key) { return caches.delete(key); })
-      );
-    }).then(function () {
-      return self.clients.claim();
-    })
+    caches.keys()
+      .then((cacheNames) => {
+        return Promise.all(
+          cacheNames.map((cacheName) => {
+            if (cacheName !== CACHE_NAME) {
+              console.log('[Service Worker] Deleting old cache:', cacheName);
+              return caches.delete(cacheName);
+            }
+          })
+        );
+      })
+      .then(() => {
+        console.log('[Service Worker] Activation complete');
+        return self.clients.claim();
+      })
   );
 });
 
-// ---- FETCH strategy ----
-// - Never intercept Supabase / API / payment calls: always go to the network,
-//   so data, auth, and M-Pesa payments are always fresh and never served stale.
-// - For navigation requests (loading a page): network-first, falling back to
-//   the cached shell when offline.
-// - For other same-origin static assets: cache-first, falling back to network.
-self.addEventListener('fetch', function (event) {
-  var request = event.request;
-  var url = new URL(request.url);
+// ============================================
+// FETCH — network-first for HTML/Supabase,
+// cache-first for fonts, CSS, images
+// ============================================
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
 
+  // Skip non-GET
   if (request.method !== 'GET') return;
 
-  // Let Supabase / third-party API / CDN calls pass straight through.
-  var isThirdParty = url.origin !== self.location.origin;
-  var isApiLike = /supabase\.co|mpesa|api\./i.test(url.hostname);
-  if (isThirdParty || isApiLike) {
-    return; // do not call event.respondWith — browser handles it normally
+  // Supabase API — always network, never cache
+  if (url.origin.includes('supabase.co')) {
+    return; // let browser handle it normally, no caching
   }
 
-  if (request.mode === 'navigate') {
+  // Skip cross-origin that we don't handle
+  const isHandledOrigin =
+    url.origin === self.location.origin ||
+    url.origin.includes('cdnjs.cloudflare.com') ||
+    url.origin.includes('fonts.googleapis.com') ||
+    url.origin.includes('fonts.gstatic.com');
+
+  if (!isHandledOrigin) return;
+
+  // HTML pages → NETWORK FIRST (this is the key fix)
+  const isHtml =
+    request.headers.get('accept')?.includes('text/html') ||
+    url.pathname === '/' ||
+    url.pathname.endsWith('.html');
+
+  if (isHtml) {
     event.respondWith(
-      fetch(request).catch(function () {
-        return caches.match('/index.html');
-      })
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        })
+        .catch(() => {
+          // Network failed — fall back to cache
+          return caches.match(request).then((cached) => {
+            if (cached) return cached;
+            return new Response(
+              '<html><body style="font-family:sans-serif;padding:2rem;background:#0a192f;color:#fff"><h1>🚗 You are offline</h1><p>Please check your internet connection to continue learning.</p></body></html>',
+              { status: 503, headers: { 'Content-Type': 'text/html' } }
+            );
+          });
+        })
     );
     return;
   }
 
+  // Everything else (fonts, CSS, images, JS) → CACHE FIRST
   event.respondWith(
-    caches.match(request).then(function (cached) {
-      if (cached) return cached;
-      return fetch(request).then(function (response) {
-        if (response && response.status === 200 && response.type === 'basic') {
-          var clone = response.clone();
-          caches.open(STATIC_CACHE).then(function (cache) {
-            cache.put(request, clone);
-          });
+    caches.match(request)
+      .then((cachedResponse) => {
+        if (cachedResponse) {
+          console.log('[Service Worker] Serving from cache:', request.url);
+          return cachedResponse;
         }
-        return response;
-      }).catch(function () {
-        // Nothing cached and offline — fail quietly for non-critical assets
-      });
+        console.log('[Service Worker] Fetching from network:', request.url);
+        return fetchAndCache(request);
+      })
+      .catch((error) => {
+        console.error('[Service Worker] Fetch failed:', error);
+        return new Response('Network error occurred', {
+          status: 503,
+          statusText: 'Service Unavailable'
+        });
+      })
+  );
+});
+
+// ============================================
+// HELPERS
+// ============================================
+async function fetchAndCache(request) {
+  try {
+    const networkResponse = await fetch(request);
+    if (networkResponse && networkResponse.status === 200) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(request, networkResponse.clone());
+      console.log('[Service Worker] Cached:', request.url);
+    }
+    return networkResponse;
+  } catch (error) {
+    throw error;
+  }
+}
+
+// ============================================
+// PUSH NOTIFICATIONS
+// ============================================
+self.addEventListener('push', (event) => {
+  const data = event.data ? event.data.json() : {};
+  const title = data.title || 'MEI DRIVE AFRICA';
+  const body = data.body || '📚 New training material available!';
+  const icon = data.icon || '/icons/icon-192.png';
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: body,
+      icon: icon,
+      badge: '/icons/icon-192.png',
+      vibrate: [200, 100, 200],
+      data: { url: data.url || '/' }
+    })
+  );
+});
+
+// ============================================
+// NOTIFICATION CLICK
+// ============================================
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url || '/';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window' }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url === url && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(url);
+      }
     })
   );
 });
