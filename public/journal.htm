@@ -11,33 +11,39 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--primary:#00ff88;--border:rgba(0,255,136,.25);--text-muted:#a0b3d9;--card-bg:rgba(13,33,55,.85)}
-body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#0a192f 0%,#0d2137 50%,#0a192f 100%);background-attachment:fixed;color:#fff;line-height:1.6}
+:root{--primary:#00ff88;--primary-dark:#00cc66;--navy:#0a192f;--navy-light:#0d2137;--border:rgba(0,255,136,.25);--text-muted:#a0b3d9;--card-bg:rgba(13,33,55,.85)}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-light) 50%,var(--navy) 100%);background-attachment:fixed;color:#fff;line-height:1.6;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
 a{color:inherit;text-decoration:none}
-.navbar{position:fixed;top:0;width:100%;background:rgba(10,25,47,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:1000;padding:.8rem 2rem}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* NAV (identical on every page) */
+.navbar{position:fixed;top:0;left:0;width:100%;background:rgba(10,25,47,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:1000;padding:.8rem 2rem}
 .nav-container{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
-.logo{font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:8px}
-.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--primary),#00cc66);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#0a192f;box-shadow:0 4px 12px rgba(0,255,136,.3)}
-.logo span span{color:var(--primary)}
-.nav-links{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
-.nav-links a{color:var(--text-muted);padding:8px 14px;border-radius:50px;font-weight:500;font-size:.9rem;transition:.2s}
-.nav-links a:hover,.nav-links a.active{background:rgba(0,255,136,.1);color:var(--primary)}
-.mobile-menu{display:none;font-size:1.5rem;cursor:pointer;color:var(--primary);background:none;border:none}
-.btn{padding:10px 24px;border-radius:50px;font-weight:700;cursor:pointer;border:none;transition:.2s;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-family:inherit}
-.btn-primary{background:linear-gradient(135deg,var(--primary),#00cc66);color:#0a192f}
+.logo{font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.logo-icon{width:36px;height:36px;flex-shrink:0;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--navy);box-shadow:0 4px 12px rgba(0,255,136,.3)}
+.logo-full span{color:var(--primary)}
+.nav-links{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.nav-links>a{color:var(--text-muted);padding:8px 14px;border-radius:50px;font-weight:500;font-size:.9rem;transition:.2s;display:inline-flex;align-items:center;gap:6px}
+.nav-links>a:hover,.nav-links>a.active{background:rgba(0,255,136,.1);color:var(--primary)}
+.mobile-menu{display:none;font-size:1.5rem;color:var(--primary);background:transparent;border:none}
+
+.btn{padding:10px 24px;border-radius:50px;font-weight:700;cursor:pointer;border:none;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-family:inherit}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:var(--navy)}
 .btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,255,136,.3)}
 .btn-outline{border:1px solid var(--primary);color:var(--primary);background:transparent}
 .btn-outline:hover{background:rgba(0,255,136,.1)}
-:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
-.hero{text-align:center;padding:130px 20px 40px}
+
+.hero{text-align:center;padding:140px 20px 40px}
 .hero h1{font-size:3rem;line-height:1.2;margin-bottom:1rem}
 .hero h1 span{color:var(--primary)}
 .hero p{color:var(--text-muted);max-width:640px;margin:0 auto 1.5rem;font-size:1.1rem}
 .container{max-width:1400px;margin:0 auto;padding:0 24px}
 .topics{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:0 auto 1rem;max-width:900px}
-.chip{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:6px 14px;border-radius:50px;font-size:.8rem;cursor:pointer;font-family:inherit;transition:.2s}
+.chip{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:6px 14px;border-radius:50px;font-size:.8rem;font-family:inherit;transition:.2s}
 .chip:hover,.chip.on{background:rgba(0,255,136,.12);color:var(--primary);border-color:var(--primary)}
-.section-title{text-align:center;font-size:1.8rem;margin:2.5rem 0 1.5rem}
+.section-title{text-align:center;font-size:1.8rem;margin:2.5rem 0 1.5rem;scroll-margin-top:90px}
 .section-title span{color:var(--primary)}
 .featured{background:var(--card-bg);border:1px solid var(--primary);border-radius:20px;padding:2rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;cursor:pointer;margin-top:1rem}
 .featured h2{font-size:2rem;line-height:1.25;margin:.5rem 0 1rem}
@@ -58,11 +64,15 @@ a{color:inherit;text-decoration:none}
 .cta{text-align:center;background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:2.5rem 1.5rem;margin:2rem 0}
 .cta h2{font-size:1.8rem;margin-bottom:.5rem}
 .cta p{color:var(--text-muted);max-width:640px;margin:0 auto 1.2rem}
+.cta .btn{margin:.25rem}
 footer{text-align:center;padding:2rem;border-top:1px solid var(--border);color:var(--text-muted);margin-top:3rem}
+footer nav{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin-bottom:.8rem}
+footer nav a:hover{color:var(--primary)}
+
 .reader{position:fixed;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);z-index:2000;display:none;overflow-y:auto;padding:5rem 1rem 2rem}
 .reader.open{display:block}
-.article{background:#0d2137;border:1px solid var(--primary);border-radius:28px;max-width:760px;margin:0 auto;padding:2.2rem;position:relative}
-.article .x{position:absolute;top:1.2rem;right:1.5rem;background:none;border:none;color:var(--text-muted);font-size:1.3rem;cursor:pointer}
+.article{background:var(--navy-light);border:1px solid var(--primary);border-radius:28px;max-width:760px;margin:0 auto;padding:2.2rem;position:relative}
+.article .x{position:absolute;top:1.2rem;right:1.5rem;background:none;border:none;color:var(--text-muted);font-size:1.3rem}
 .article .x:hover{color:var(--primary)}
 .article h2{font-size:1.9rem;line-height:1.25;margin:.8rem 0 1rem}
 .article h3{color:var(--primary);font-size:1.1rem;margin:1.5rem 0 .5rem}
@@ -73,26 +83,33 @@ footer{text-align:center;padding:2rem;border-top:1px solid var(--border);color:v
 table{border-collapse:collapse;width:100%;min-width:520px;font-size:.88rem}
 th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
 th{background:rgba(0,255,136,.12);color:var(--primary)}
+
 @media(max-width:768px){
-.hero h1{font-size:2rem}
+.navbar{padding:.8rem 1rem}
 .mobile-menu{display:block}
-.nav-links{display:none;width:100%;flex-direction:column;padding:1rem 0}
+.nav-links{display:none;width:100%;flex-direction:column;align-items:stretch;padding:1rem 0 .5rem}
 .nav-links.show{display:flex}
+.nav-links>a{justify-content:center}
+.hero{padding:125px 20px 40px}
+.hero h1{font-size:2rem}
 .grid{grid-template-columns:1fr}
 .featured{grid-template-columns:1fr;padding:1.5rem}
 .article{padding:1.5rem}
+.logo-full{font-size:.95rem}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:480px){.logo-full{display:none}.container{padding:0 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <nav class="navbar"><div class="nav-container">
-<a class="logo" href="/"><div class="logo-icon">M</div><span>MEI DRIVE <span>AFRICA</span></span></a>
-<button class="mobile-menu" aria-label="Menu" onclick="document.getElementById('nl').classList.toggle('show')"><i class="fas fa-bars"></i></button>
-<div class="nav-links" id="nl">
-<a href="/"><i class="fas fa-home"></i> Home</a>
-<a href="/about"><i class="fas fa-circle-info"></i> About Us</a>
-<a href="/journal" class="active"><i class="fas fa-book-open"></i> Road Journal</a>
+<a class="logo" href="index.html" title="MEI DRIVE AFRICA Home"><div class="logo-icon">M</div><span class="logo-full">MEI DRIVE <span>AFRICA</span></span></a>
+<button class="mobile-menu" aria-label="Open navigation" onclick="document.getElementById('navLinks').classList.toggle('show')"><i class="fas fa-bars"></i></button>
+<div class="nav-links" id="navLinks">
+<a href="index.html"><i class="fas fa-home"></i> Home</a>
+<a href="index.html#courses-section"><i class="fas fa-graduation-cap"></i> Courses</a>
+<a href="about.html"><i class="fas fa-circle-info"></i> About Us</a>
+<a href="journal.html" class="active" aria-current="page"><i class="fas fa-book-open"></i> Road Journal</a>
 </div></div></nav>
 
 <header class="hero">
@@ -103,7 +120,7 @@ th{background:rgba(0,255,136,.12);color:var(--primary)}
 
 <main class="container">
 <div id="featured"></div>
-<h2 class="section-title">Latest <span>Articles</span></h2>
+<h2 class="section-title" id="articles">Latest <span>Articles</span></h2>
 <div class="grid" id="grid"></div>
 
 <h2 class="section-title">Turn Knowledge Into <span>Driving Skills</span></h2>
@@ -113,15 +130,20 @@ th{background:rgba(0,255,136,.12);color:var(--primary)}
 <div class="cta">
 <h2>One useful driving idea, every month.</h2>
 <p>From your first driving lesson to professional driver development, from petrol vehicles to electric vehicles, we make useful information accessible and practical.</p>
-<a class="btn btn-primary" href="/#courses-section"><i class="fas fa-rocket"></i> Start learning today</a>
-<a class="btn btn-outline" href="/">Explore MEI Drive Africa</a>
+<a class="btn btn-primary" href="index.html#courses-section"><i class="fas fa-rocket"></i> Start learning today</a>
+<a class="btn btn-outline" href="index.html">Explore MEI Drive Africa</a>
 </div>
 </main>
-<footer>© 2026 MEI DRIVE AFRICA | Drive Safe, Arrive Alive</footer>
+
+<footer>
+<nav aria-label="Footer"><a href="index.html">Home</a><a href="index.html#courses-section">Courses</a><a href="about.html">About Us</a><a href="journal.html">Road Journal</a></nav>
+© 2026 MEI DRIVE AFRICA | Drive Safe, Arrive Alive
+</footer>
 
 <div class="reader" id="reader" onclick="if(event.target===this)closeA()"><div class="article" id="art" role="dialog" aria-modal="true"></div></div>
 
 <script>
+const COURSES_URL='index.html#courses-section';
 const A=[
 {id:0,f:1,c:'Learner Confidence',i:'fa-car',t:'Your First Driving Lesson: What Actually Happens?',m:'10 min read',d:'12 October 2026',s:'Your first lesson is about familiarity with the vehicle and the start of safe habits, not perfection.',
 b:[['',"Starting your first driving lesson can feel exciting, unfamiliar and even intimidating. Knowing what to expect makes it easier. Your first lesson is not about becoming a perfect driver in one session. It is about becoming familiar with the vehicle, understanding basic controls and beginning to develop safe driving habits."],
@@ -203,13 +225,13 @@ let filter='All';
 function meta(a){return `<div class="meta"><span class="tag">${a.c}</span><span>${a.m}</span>${a.d?`<span>${a.d}</span>`:''}</div>`}
 function render(){
  const cats=['All',...new Set(A.map(a=>a.c))];
- $('topics').innerHTML=cats.map(c=>`<button class="chip ${c===filter?'on':''}" onclick="setF('${c.replace(/'/g,"\\'")}')">${c}</button>`).join('');
+ $('topics').innerHTML=cats.map(c=>`<button class="chip ${c===filter?'on':''}" data-c="${c}">${c}</button>`).join('');
+ $('topics').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filter=b.dataset.c;render()});
  const f=A.find(a=>a.f);
  $('featured').innerHTML=filter==='All'?`<div class="featured" onclick="openA(${f.id})"><div><div class="meta"><span class="tag">Featured</span><span>${f.m}</span><span>${f.d}</span></div><h2>${f.t}</h2><p>${f.s}</p><button class="btn btn-primary">Read the story <i class="fas fa-arrow-right"></i></button></div><div class="feat-art"><i class="fas fa-car-side"></i></div></div>`:'';
  const list=A.filter(a=>!(a.f&&filter==='All')&&(filter==='All'||a.c===filter));
  $('grid').innerHTML=list.map(a=>`<button class="card" onclick="openA(${a.id})"><i class="fas ${a.i}"></i>${meta(a)}<h3>${a.t}</h3><p>${a.s}</p><span class="more">Read article <i class="fas fa-arrow-right"></i></span></button>`).join('');
 }
-function setF(c){filter=c;render()}
 function openA(id){
  const a=A.find(x=>x.id===id);
  let h=`<button class="x" aria-label="Close" onclick="closeA()"><i class="fas fa-times"></i></button>${meta(a)}<h2>${a.t}</h2>`;
@@ -221,12 +243,12 @@ function openA(id){
    else h+=`<ul>${r.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   });
  });
- h+=`<div style="margin-top:1.5rem"><a class="btn btn-primary" href="/#courses-section"><i class="fas fa-graduation-cap"></i> Explore courses</a></div>`;
+ h+=`<div style="margin-top:1.5rem;display:flex;gap:.5rem;flex-wrap:wrap"><a class="btn btn-primary" href="${COURSES_URL}"><i class="fas fa-graduation-cap"></i> Explore courses</a><button class="btn btn-outline" onclick="closeA()">Back to articles</button></div>`;
  $('art').innerHTML=h;$('reader').classList.add('open');$('reader').scrollTop=0;document.body.style.overflow='hidden';
 }
 function closeA(){$('reader').classList.remove('open');document.body.style.overflow=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeA()});
-$('courses').innerHTML=C.map(c=>`<div class="card"><i class="fas ${c[0]}"></i><h3>${c[1]}</h3><p>${c[2]}</p><a class="btn btn-outline" href="/#courses-section">Explore course</a></div>`).join('');
+$('courses').innerHTML=C.map(c=>`<div class="card"><i class="fas ${c[0]}"></i><h3>${c[1]}</h3><p>${c[2]}</p><a class="btn btn-outline" href="${COURSES_URL}">Explore course</a></div>`).join('');
 render();
 </script>
 </body>
