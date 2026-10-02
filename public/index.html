@@ -162,6 +162,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PAYMENT_BASES = ['/api/payments', '/api/v1/payments'];
 let paymentBase = PAYMENT_BASES[0];
 
+// Wakes the Render service (free tier sleeps after inactivity). no-cors, so the response is ignored
+// and CORS can't block it. Called on page load and when the payment window opens.
+let lastWarm = 0;
+function warmBackend() {
+  if (Date.now() - lastWarm < 4 * 60 * 1000) return;
+  lastWarm = Date.now();
+  fetch(BACKEND_URL + '/', { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+}
+
 // Returns { ok, status, data }. Retries once on network errors and 502/503/504 (Render waking up).
 async function payApi(route, options = {}, timeout = 60000) {
   let lastErr;
@@ -173,14 +182,14 @@ async function payApi(route, options = {}, timeout = 60000) {
         const res = await fetch(BACKEND_URL + base + route, { ...options, signal: ctrl.signal });
         clearTimeout(t);
         if (res.status === 404) { lastErr = new Error('Payment route not found on server'); break; }
-        if ([502, 503, 504].includes(res.status)) { lastErr = new Error(`Server unavailable (${res.status})`); await sleep(3000); continue; }
+        if ([502, 503, 504].includes(res.status)) { lastErr = new Error(`Server unavailable (${res.status})`); await sleep(1500); continue; }
         const data = await res.json().catch(() => ({}));
         paymentBase = base;
         return { ok: res.ok, status: res.status, data };
       } catch (e) {
         clearTimeout(t);
         lastErr = e;
-        if (attempt === 0) await sleep(3000);
+        if (attempt === 0) await sleep(1500);
       }
     }
   }
@@ -299,6 +308,7 @@ async function enrollCourse(courseId) {
 }
 
 function showPaymentModal(course) {
+  warmBackend();
   $('paymentContent').innerHTML = `
     <h2><i class="fas fa-money-bill-wave"></i> M-Pesa payment</h2>
     <p>Course: <strong>${esc(course.name)}</strong></p>
@@ -334,7 +344,7 @@ async function processPayment() {
   const btn = $('payButton');
   processingPayment = true;
   setLoading(btn, true, '<i class="fas fa-spinner fa-spin"></i> Sending request...');
-  $('payHint').textContent = 'Contacting payment server. This can take up to a minute the first time.';
+  $('payHint').textContent = 'Sending the M-Pesa request. This usually takes a few seconds.';
 
   try {
     const { ok, data } = await payApi('/mpesa/initiate', {
@@ -373,7 +383,7 @@ async function processPayment() {
 // An OK reply with a non-zero resultCode means the payment was cancelled or declined.
 function pollPayment(course, checkoutId) {
   let attempts = 0, busy = false;
-  const MAX = 36; // 36 x 5s = 3 minutes
+  const MAX = 45; // 45 x 4s = 3 minutes
 
   paymentTimer = setInterval(async () => {
     if (busy) return;
@@ -407,7 +417,7 @@ function pollPayment(course, checkoutId) {
         endPayment();
       }
     } finally { busy = false; }
-  }, 5000);
+  }, 4000);
 }
 
 // ---------- render ----------
@@ -534,6 +544,7 @@ sb.auth.onAuthStateChange((event, session) => {
 Object.assign(window, { enrollCourse, processPayment, cancelPayment, toggleMobileMenu, scrollToCourses,
   showAuthModal, closeAuthModal, handleLogin, handleSignup, logout, viewCourse });
 
+warmBackend();
 initializeApp().then(() => { lastUserId = currentUser?.id || null; });
 </script>
 </body>
