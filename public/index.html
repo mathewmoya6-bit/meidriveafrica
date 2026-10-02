@@ -399,8 +399,8 @@
                     <button id="navCourses" onclick="window.navigateTo('courses')"><i class="fas fa-book"></i> Courses</button>
                     <button id="navQuiz" onclick="window.navigateTo('quiz')"><i class="fas fa-question-circle"></i> Quiz Bank</button>
                     <button id="navKnowledge" onclick="window.navigateTo('knowledge')"><i class="fas fa-graduation-cap"></i> Knowledge Centre</button>
-                    <a class="nav-link" href="https://www.meidriveafrica.com/about.html"><i class="fas fa-circle-info"></i> About Us</a>
-                    <a class="nav-link" href="https://www.meidriveafrica.com/journal.html"><i class="fas fa-book-open"></i> Road Journal</a>
+                    <a class="nav-link" href="#home" onclick="window.navigateTo('home');return false;"><i class="fas fa-circle-info"></i> About Us</a>
+                    <a class="nav-link" href="#knowledge" onclick="window.navigateTo('knowledge');return false;"><i class="fas fa-book-open"></i> Road Journal</a>
                     <button id="navDashboard" onclick="window.navigateTo('dashboard')" style="display:none;"><i class="fas fa-tachometer-alt"></i> Dashboard</button>
                     <div id="authButtons"></div>
                 </div>
@@ -417,8 +417,8 @@
         <footer>
             <div class="footer-links">
                 <a href="#home" onclick="window.navigateTo('home');return false;">Home</a>
-                <a href="https://www.meidriveafrica.com/about.html">About Us</a>
-                <a href="https://www.meidriveafrica.com/journal.html">Road Journal</a>
+                <a href="#home" onclick="window.navigateTo('home');return false;">About Us</a>
+                <a href="#knowledge" onclick="window.navigateTo('knowledge');return false;">Road Journal</a>
                 <a href="privacy-policy.html" target="_blank" rel="noopener noreferrer"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
                 <a href="mailto:info@meidriveafrica.com"><i class="fas fa-envelope"></i> Contact</a>
             </div>
@@ -484,7 +484,7 @@
         var uploadedVolumes = [];
 
         // Pages reachable via hash. Anything else falls back to home.
-        // 'courses-section' is the deep link used by about.html and journal.html.
+        // Internal hash routes are used so navigation stays within the deployed single-page app.
         var ROUTES = {
             'home': 'home', 'courses': 'courses', 'courses-section': 'courses',
             'quiz': 'quiz', 'dashboard': 'dashboard', 'encyclopedia': 'encyclopedia', 'knowledge': 'knowledge'
@@ -1148,13 +1148,13 @@
                 '</div>' +
                 '<div class="knowledge-section">' +
                 '<h2><i class="fas fa-folder-open" style="color:var(--gold);"></i> All Categories</h2>' +
-                '<p>Browse our library of road safety and driver education topics. For shorter reads, visit the <a href="https://www.meidriveafrica.com/journal.html" style="color:var(--primary);font-weight:600;">Road Journal</a>.</p>' +
+                '<p>Browse our library of road safety and driver education topics. For shorter reads, visit the <a href="#knowledge" onclick="window.navigateTo('knowledge');return false;" style="color:var(--primary);font-weight:600;">Road Journal</a>.</p>' +
                 '<div class="kc-category-grid">' + cardsHtml + '</div>' +
                 '</div></div>';
         }
 
         // ============================================
-        // HOME (About content now lives in about.html)
+        // HOME
         // ============================================
         function renderHome() {
             var quizCount = quizQuestions.length ? quizQuestions.length.toLocaleString() : '1000+';
@@ -1187,7 +1187,7 @@
                 '<div class="card link-card" onclick="window.navigateTo(\'courses\')"><div class="course-icon"><i class="fas fa-graduation-cap big"></i></div><h3>Professional Courses</h3><p>Structured learning for learners, professional drivers, riders and transport teams.</p><span class="go">Browse courses <i class="fas fa-arrow-right"></i></span></div>' +
                 '<div class="card link-card" onclick="window.navigateTo(\'quiz\')"><div class="course-icon"><i class="fas fa-clipboard-check big"></i></div><h3>Quiz Bank</h3><p>Practise questions, check answers and build exam confidence at your own pace.</p><span class="go">Start practising <i class="fas fa-arrow-right"></i></span></div>' +
                 '<div class="card link-card" onclick="window.navigateTo(\'knowledge\')"><div class="course-icon"><i class="fas fa-book-open big"></i></div><h3>Knowledge Centre</h3><p>Explore road safety, defensive driving, vehicle care and responsible mobility topics.</p><span class="go">Explore knowledge <i class="fas fa-arrow-right"></i></span></div>' +
-                '<a class="card link-card" href="https://www.meidriveafrica.com/journal.html"><div class="course-icon"><i class="fas fa-newspaper big"></i></div><h3>Road Journal</h3><p>Practical articles, driving guidance and vehicle-focused stories for everyday road users.</p><span class="go">Read the journal <i class="fas fa-arrow-right"></i></span></a>' +
+                '<a class="card link-card" href="#knowledge" onclick="window.navigateTo('knowledge');return false;"><div class="course-icon"><i class="fas fa-newspaper big"></i></div><h3>Road Journal</h3><p>Practical articles, driving guidance and vehicle-focused stories for everyday road users.</p><span class="go">Read the journal <i class="fas fa-arrow-right"></i></span></a>' +
                 '</div>' +
 
                 '<div class="feature-band"><strong><i class="fas fa-book-open"></i> Professional Driver’s Encyclopedia</strong> — A nine-volume reference covering professional driving, road safety, fleet management, vehicle technology, emergency response, inspections and the Kenya Driver Handbook. <button class="btn btn-gold btn-sm" style="float:right;" onclick="window.viewEncyclopedia()">Explore</button></div>' +
