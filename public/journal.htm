@@ -87,12 +87,12 @@ th{background:rgba(0,255,136,.12);color:var(--primary)}
 </head>
 <body>
 <nav class="navbar"><div class="nav-container">
-<a class="logo" href="index.html"><div class="logo-icon">M</div><span>MEI DRIVE <span>AFRICA</span></span></a>
+<a class="logo" href="/"><div class="logo-icon">M</div><span>MEI DRIVE <span>AFRICA</span></span></a>
 <button class="mobile-menu" aria-label="Menu" onclick="document.getElementById('nl').classList.toggle('show')"><i class="fas fa-bars"></i></button>
 <div class="nav-links" id="nl">
-<a href="index.html"><i class="fas fa-home"></i> Home</a>
-<a href="index.html#courses-section"><i class="fas fa-graduation-cap"></i> Courses</a>
-<a href="journal.html" class="active"><i class="fas fa-book-open"></i> Road Journal</a>
+<a href="/"><i class="fas fa-home"></i> Home</a>
+<a href="/#courses-section"><i class="fas fa-graduation-cap"></i> Courses</a>
+<a href="/journal" class="active"><i class="fas fa-book-open"></i> Road Journal</a>
 </div></div></nav>
 
 <header class="hero">
@@ -113,8 +113,8 @@ th{background:rgba(0,255,136,.12);color:var(--primary)}
 <div class="cta">
 <h2>One useful driving idea, every month.</h2>
 <p>From your first driving lesson to professional driver development, from petrol vehicles to electric vehicles, we make useful information accessible and practical.</p>
-<a class="btn btn-primary" href="index.html#courses-section"><i class="fas fa-rocket"></i> Start learning today</a>
-<a class="btn btn-outline" href="index.html">Explore MEI Drive Africa</a>
+<a class="btn btn-primary" href="/#courses-section"><i class="fas fa-rocket"></i> Start learning today</a>
+<a class="btn btn-outline" href="/">Explore MEI Drive Africa</a>
 </div>
 </main>
 <footer>© 2026 MEI DRIVE AFRICA | Drive Safe, Arrive Alive</footer>
@@ -221,12 +221,12 @@ function openA(id){
    else h+=`<ul>${r.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   });
  });
- h+=`<div style="margin-top:1.5rem"><a class="btn btn-primary" href="index.html#courses-section"><i class="fas fa-graduation-cap"></i> Explore courses</a></div>`;
+ h+=`<div style="margin-top:1.5rem"><a class="btn btn-primary" href="/#courses-section"><i class="fas fa-graduation-cap"></i> Explore courses</a></div>`;
  $('art').innerHTML=h;$('reader').classList.add('open');$('reader').scrollTop=0;document.body.style.overflow='hidden';
 }
 function closeA(){$('reader').classList.remove('open');document.body.style.overflow=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeA()});
-$('courses').innerHTML=C.map(c=>`<div class="card"><i class="fas ${c[0]}"></i><h3>${c[1]}</h3><p>${c[2]}</p><a class="btn btn-outline" href="index.html#courses-section">Explore course</a></div>`).join('');
+$('courses').innerHTML=C.map(c=>`<div class="card"><i class="fas ${c[0]}"></i><h3>${c[1]}</h3><p>${c[2]}</p><a class="btn btn-outline" href="/#courses-section">Explore course</a></div>`).join('');
 render();
 </script>
 </body>
