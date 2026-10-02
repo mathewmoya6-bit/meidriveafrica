@@ -1,843 +1,532 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>MEI DRIVE AFRICA | Professional Driver Training</title>
-    <meta name="description" content="Professional driver training courses and exam preparation." />
-    <meta name="theme-color" content="#0a192f" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>MEI DRIVE AFRICA | Professional Driver Training</title>
+<meta name="description" content="Professional driver training courses and exam preparation." />
+<meta name="theme-color" content="#0a192f" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a192f' rx='20'/%3E%3Cpath d='M50 20 L68 35 L62 35 L50 27 L38 35 L32 35 L50 20Z' fill='%2300ff88'/%3E%3Cpath d='M34 42 L66 42 L66 48 L34 48 Z' fill='%2300ff88'/%3E%3Cpath d='M36 50 L64 50 L60 80 L40 80 L36 50Z' fill='%2300ff88' opacity='0.85'/%3E%3Ccircle cx='50' cy='64' r='6' fill='%230a192f'/%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
 
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a192f' rx='20'/%3E%3Cpath d='M50 20 L68 35 L62 35 L50 27 L38 35 L32 35 L50 20Z' fill='%2300ff88'/%3E%3Cpath d='M34 42 L66 42 L66 48 L34 48 Z' fill='%2300ff88'/%3E%3Cpath d='M36 50 L64 50 L60 80 L40 80 L36 50Z' fill='%2300ff88' opacity='0.85'/%3E%3Ccircle cx='50' cy='64' r='6' fill='%230a192f'/%3E%3Ctext x='50' y='84' font-size='12' text-anchor='middle' fill='%2300ff88' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E" />
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a192f' rx='20'/%3E%3Cpath d='M50 20 L68 35 L62 35 L50 27 L38 35 L32 35 L50 20Z' fill='%2300ff88'/%3E%3Cpath d='M34 42 L66 42 L66 48 L34 48 Z' fill='%2300ff88'/%3E%3Cpath d='M36 50 L64 50 L60 80 L40 80 L36 50Z' fill='%2300ff88' opacity='0.85'/%3E%3Ccircle cx='50' cy='64' r='6' fill='%230a192f'/%3E%3Ctext x='50' y='84' font-size='12' text-anchor='middle' fill='%2300ff88' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E" />
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+:root{--primary:#00ff88;--border:rgba(0,255,136,.25);--muted:#a0b3d9;--card:rgba(13,33,55,.85);--grad:linear-gradient(135deg,#00ff88,#00cc66)}
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#0a192f,#0d2137 50%,#0a192f);background-attachment:fixed;color:#fff;line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+.navbar{position:fixed;top:0;width:100%;background:rgba(10,25,47,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);z-index:1000;padding:.8rem 2rem}
+.nav-container{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.logo{font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:8px}
+.logo-icon{width:36px;height:36px;background:var(--grad);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#0a192f;box-shadow:0 4px 12px rgba(0,255,136,.3)}
+.logo span span{color:var(--primary)}
+.nav-links{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.nav-link{color:var(--muted);padding:8px 14px;border-radius:50px;font-weight:500;font-size:.9rem;transition:.2s}
+.nav-link:hover,.nav-link.active{background:rgba(0,255,136,.1);color:var(--primary)}
+#authButtons{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.mobile-menu{display:none;font-size:1.5rem;cursor:pointer;color:var(--primary);background:none;border:none}
 
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #0a192f 0%, #0d2137 50%, #0a192f 100%);
-            background-attachment: fixed;
-            color: #fff;
-            line-height: 1.6;
-        }
-        a { color: inherit; text-decoration: none; }
-        :root {
-            --primary: #00ff88;
-            --primary-dark: #00cc66;
-            --border: rgba(0, 255, 136, 0.25);
-            --text-muted: #a0b3d9;
-            --card-bg: rgba(13, 33, 55, 0.85);
-        }
+.btn{padding:10px 24px;border-radius:50px;font-weight:700;cursor:pointer;border:none;transition:.2s;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px}
+.btn-sm{padding:6px 16px}
+.btn-primary{background:var(--grad);color:#0a192f}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,255,136,.3)}
+.btn-outline{border:1px solid var(--primary);color:var(--primary);background:transparent}
+.btn-outline:hover{background:rgba(0,255,136,.1)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 
-        .navbar {
-            position: fixed; top: 0; width: 100%;
-            background: rgba(10, 25, 47, 0.96);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border);
-            z-index: 1000;
-            padding: 0.8rem 2rem;
-        }
-        .nav-container {
-            max-width: 1400px; margin: 0 auto;
-            display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 0.5rem;
-        }
-        .logo { font-size: 1.2rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; }
-        .logo-icon {
-            width: 36px; height: 36px;
-            background: linear-gradient(135deg, var(--primary), #00cc66);
-            border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 800; font-size: 18px; color: #0a192f;
-            box-shadow: 0 4px 12px rgba(0, 255, 136, 0.3);
-            transition: transform 0.2s;
-        }
-        .logo:hover .logo-icon { transform: scale(1.05); }
-        .logo span { color: var(--primary); }
+.hero{text-align:center;padding:130px 20px 60px}
+.hero h1{font-size:3rem;margin-bottom:1rem;line-height:1.2}
+.hero h1 span{color:var(--primary)}
+.hero p{font-size:1.1rem;color:var(--muted);max-width:600px;margin:0 auto 1.5rem}
+.container{max-width:1400px;margin:0 auto;padding:0 24px}
+.stats-bar{background:var(--card);backdrop-filter:blur(10px);padding:1.5rem;display:flex;justify-content:space-around;flex-wrap:wrap;gap:1.5rem;text-align:center;border-radius:20px;margin-bottom:2rem;border:1px solid var(--border)}
+.stat-item h3{font-size:2rem;color:var(--primary)}
+.stat-item p{color:var(--muted);font-size:.9rem}
+.section-title{text-align:center;font-size:1.8rem;margin:2rem 0;scroll-margin-top:90px}
+.section-title span{color:var(--primary)}
 
-        .nav-links { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-        .nav-links button {
-            background: transparent; border: none; color: #a0b3d9;
-            padding: 8px 14px; border-radius: 50px; cursor: pointer;
-            transition: 0.2s; font-weight: 500; font-size: 0.9rem;
-        }
-        .nav-links button:hover { background: rgba(0, 255, 136, 0.1); color: var(--primary); }
-        .nav-links a.nav-link {
-            color: var(--text-muted); padding: 8px 14px; border-radius: 50px;
-            font-weight: 500; font-size: 0.9rem; transition: 0.2s;
-        }
-        .nav-links a.nav-link:hover, .nav-links a.nav-link.active { background: rgba(0, 255, 136, 0.1); color: var(--primary); }
-        #authButtons { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-        .btn {
-            padding: 10px 24px; border-radius: 50px; font-weight: 700; cursor: pointer;
-            border: none; transition: 0.2s; display: inline-flex; align-items: center;
-            gap: 8px; font-size: 14px;
-        }
-        .btn-primary { background: linear-gradient(135deg, var(--primary), #00cc66); color: #0a192f; }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 255, 136, 0.3); }
-        .btn-outline { border: 1px solid var(--primary); color: var(--primary); background: transparent; }
-        .btn-outline:hover { background: rgba(0, 255, 136, 0.1); }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        .btn-loading { position: relative; color: transparent !important; }
-        .btn-loading::after {
-            content: ""; position: absolute; width: 16px; height: 16px;
-            top: 50%; left: 50%; margin-left: -8px; margin-top: -8px;
-            border: 2px solid rgba(0, 0, 0, 0.2); border-top-color: #0a192f;
-            border-radius: 50%; animation: spin 0.6s linear infinite;
-        }
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;margin:2rem 0}
+.card{background:var(--card);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:20px;padding:1.5rem;transition:.2s;cursor:pointer;display:flex;flex-direction:column}
+.card:hover{border-color:var(--primary);transform:translateY(-3px)}
+.card>i{font-size:2rem;color:var(--primary);margin-bottom:.5rem}
+.card h3{font-size:1.2rem;margin-bottom:.5rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card p{color:var(--muted);font-size:.9rem;flex:1;margin-bottom:.5rem}
+.course-price{font-size:1.3rem;font-weight:800;color:var(--primary);margin:.5rem 0}
+.badge{background:rgba(0,255,136,.2);color:var(--primary);font-size:.7rem;padding:4px 10px;border-radius:50px}
+.card .btn{align-self:flex-start;margin-top:.5rem}
+.empty-state{text-align:center;padding:40px;color:var(--muted)}
+.empty-state i{font-size:3rem;color:var(--primary);margin-bottom:1rem}
 
-        .mobile-menu { display: none; font-size: 1.5rem; cursor: pointer; color: var(--primary); }
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:3000}
+.toast{background:#0d2137;border-left:4px solid var(--primary);padding:12px 20px;border-radius:12px;margin-top:8px;animation:slideIn .3s ease;box-shadow:0 4px 12px rgba(0,0,0,.4);max-width:400px}
+.toast-error{border-left-color:#dc3545}.toast-success{border-left-color:#28a745}.toast-warning{border-left-color:#ffc107}
 
-        .hero { text-align: center; padding: 130px 20px 60px; }
-        .hero h1 { font-size: 3rem; margin-bottom: 1rem; line-height: 1.2; }
-        .hero h1 span { color: var(--primary); }
-        .hero p { font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 1.5rem; }
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(12px);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:.3s}
+.overlay.active{opacity:1;visibility:visible}
+.modal{background:#0d2137;border:1px solid var(--primary);border-radius:28px;width:100%;max-width:440px;padding:2rem;position:relative;text-align:center}
+.modal .close-btn{position:absolute;top:1.2rem;right:1.5rem;background:transparent;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer}
+.modal .close-btn:hover{color:var(--primary)}
+.modal h2{margin-bottom:1.5rem;background:linear-gradient(135deg,var(--primary),#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.modal input{width:100%;padding:14px 16px;margin-bottom:1rem;background:#0f1a2c;border:1px solid var(--border);border-radius:14px;color:#fff;font-size:1rem}
+.modal input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 2px rgba(0,255,136,.2)}
+.modal .btn{width:100%;border-radius:14px;padding:14px;font-size:1rem}
+.modal .alt{margin-top:1.2rem;color:var(--muted);font-size:.95rem}
+.modal .alt span{color:var(--primary);cursor:pointer;font-weight:600}
+.phone-input{display:flex;gap:10px;align-items:center;background:#0f1a2c;border:1px solid var(--border);border-radius:12px;padding:0 15px;margin:15px 0 8px}
+.phone-input span{color:var(--primary);font-weight:700}
+.phone-input input{border:none;margin:0;padding:14px 0;background:transparent;box-shadow:none}
+.phone-input input:focus{box-shadow:none}
+.hint{font-size:12px;opacity:.7;margin-bottom:1rem}
 
-        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
-        .stats-bar {
-            background: var(--card-bg); backdrop-filter: blur(10px);
-            padding: 1.5rem; display: flex; justify-content: space-around;
-            flex-wrap: wrap; gap: 1.5rem; text-align: center;
-            border-radius: 20px; margin-bottom: 2rem; border: 1px solid var(--border);
-        }
-        .stat-item h3 { font-size: 2rem; color: var(--primary); }
-        .stat-item p { color: var(--text-muted); font-size: 0.9rem; }
+footer{text-align:center;padding:2rem;border-top:1px solid var(--border);color:var(--muted);margin-top:3rem}
+.footer-links{display:flex;gap:1.2rem;justify-content:center;flex-wrap:wrap;margin-bottom:.8rem}
+.footer-links a{font-size:.9rem;transition:.2s}
+.footer-links a:hover{color:var(--primary)}
 
-        .section-title { text-align: center; font-size: 1.8rem; margin: 2rem 0; scroll-margin-top: 90px; }
-        .section-title span { color: var(--primary); }
-
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
-        .card {
-            background: var(--card-bg); backdrop-filter: blur(10px);
-            border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem;
-            transition: 0.2s; cursor: pointer; display: flex; flex-direction: column;
-        }
-        .card:hover { border-color: var(--primary); transform: translateY(-3px); }
-        .card i { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
-        .card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .card p { color: var(--text-muted); font-size: 0.9rem; flex: 1; margin-bottom: 0.5rem; }
-        .course-price { font-size: 1.3rem; font-weight: 800; color: var(--primary); margin: 0.5rem 0; }
-        .badge {
-            display: inline-block; background: rgba(0, 255, 136, 0.2); color: var(--primary);
-            font-size: 0.7rem; padding: 4px 10px; border-radius: 50px; margin-left: 8px;
-        }
-        .card .btn { align-self: flex-start; margin-top: 0.5rem; }
-
-        .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1100; }
-        .toast {
-            background: #0d2137; border-left: 4px solid var(--primary);
-            padding: 12px 20px; border-radius: 12px; margin-top: 8px;
-            animation: slideIn 0.3s ease; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); max-width: 400px;
-        }
-        .toast-error { border-left-color: #dc3545; }
-        .toast-success { border-left-color: #28a745; }
-        .toast-warning { border-left-color: #ffc107; }
-
-        .auth-modal-overlay {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.92); backdrop-filter: blur(12px);
-            z-index: 2000; display: flex; align-items: center; justify-content: center;
-            opacity: 0; visibility: hidden; transition: all 0.3s ease;
-        }
-        .auth-modal-overlay.active { opacity: 1; visibility: visible; }
-        .auth-modal {
-            background: #0d2137; border: 1px solid var(--primary); border-radius: 28px;
-            width: 100%; max-width: 440px; padding: 2rem; position: relative;
-            transform: scale(0.9); transition: transform 0.3s ease;
-        }
-        .auth-modal-overlay.active .auth-modal { transform: scale(1); }
-        .auth-modal .close-btn {
-            position: absolute; top: 1.2rem; right: 1.5rem; background: transparent;
-            border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer;
-        }
-        .auth-modal .close-btn:hover { color: var(--primary); }
-        .auth-modal h2 {
-            text-align: center; margin-bottom: 1.5rem;
-            background: linear-gradient(135deg, var(--primary), #fff);
-            -webkit-background-clip: text; background-clip: text; color: transparent;
-        }
-        .auth-modal .input-group { margin-bottom: 1rem; }
-        .auth-modal .input-group input {
-            width: 100%; padding: 14px 16px; background: #0f1a2c;
-            border: 1px solid var(--border); border-radius: 14px; color: white;
-            font-size: 1rem; transition: 0.2s;
-        }
-        .auth-modal .input-group input:focus {
-            outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.2);
-        }
-        .auth-modal .btn-auth {
-            width: 100%; padding: 14px; margin-top: 0.5rem;
-            background: linear-gradient(135deg, var(--primary), #00cc66);
-            border: none; border-radius: 14px; color: #0a192f;
-            font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.2s;
-        }
-        .auth-modal .btn-auth:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 255, 136, 0.3); }
-        .auth-modal .btn-auth:disabled { opacity: 0.5; cursor: not-allowed; }
-        .auth-modal .auth-footer { text-align: center; margin-top: 1.5rem; color: var(--text-muted); }
-        .auth-modal .auth-footer span { color: var(--primary); cursor: pointer; font-weight: 600; }
-        .auth-modal .divider {
-            display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0;
-            color: var(--text-muted); font-size: 0.8rem;
-        }
-        .auth-modal .divider::before, .auth-modal .divider::after {
-            content: ""; flex: 1; height: 1px; background: var(--border);
-        }
-
-        .payment-modal {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(8px);
-            z-index: 2000; display: flex; align-items: center; justify-content: center;
-        }
-        .payment-card {
-            background: #0d2137; border-radius: 28px; padding: 2rem;
-            max-width: 450px; width: 90%; border: 1px solid var(--primary); text-align: center;
-        }
-        .payment-card .mpesa-logo { font-size: 3rem; color: #00ff88; margin-bottom: 1rem; }
-        .phone-input {
-            display: flex; gap: 10px; align-items: center; background: #0f1a2c;
-            border: 1px solid var(--border); border-radius: 12px; padding: 5px 15px; margin: 15px 0;
-        }
-        .phone-input span { color: var(--primary); font-weight: bold; }
-        .phone-input input {
-            border: none; margin: 0; padding: 12px 0; background: transparent;
-            color: white; width: 100%; font-size: 16px;
-        }
-        .phone-input input:focus { outline: none; }
-
-        footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--text-muted); margin-top: 3rem; }
-        .footer-links { display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; margin-bottom: 0.8rem; }
-        .footer-links a { color: var(--text-muted); font-size: 0.9rem; transition: 0.2s; }
-        .footer-links a:hover { color: var(--primary); }
-
-        .empty-state { text-align: center; padding: 40px; color: var(--text-muted); }
-        .empty-state i { font-size: 3rem; color: var(--primary); margin-bottom: 1rem; }
-
-        :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-
-        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        @media (max-width: 768px) {
-            .hero h1 { font-size: 2rem; }
-            .mobile-menu { display: block; }
-            .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding: 1rem 0; }
-            .nav-links.show { display: flex; }
-            .grid { grid-template-columns: 1fr; }
-            .auth-modal { margin: 1rem; padding: 1.5rem; }
-            .stats-bar { flex-direction: column; gap: 1rem; }
-        }
-    </style>
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:768px){
+.navbar{padding:.8rem 1rem}
+.hero h1{font-size:2rem}
+.mobile-menu{display:block}
+.nav-links{display:none;width:100%;flex-direction:column;align-items:stretch;padding:1rem 0}
+.nav-links.show{display:flex}
+.grid{grid-template-columns:1fr}
+.stats-bar{flex-direction:column;gap:1rem}
+.modal{margin:1rem;padding:1.5rem}
+}
+</style>
 </head>
 <body>
+<div id="app"></div>
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+<div id="authModal" class="overlay"><div class="modal">
+  <button class="close-btn" onclick="closeAuthModal()" aria-label="Close"><i class="fas fa-times"></i></button>
+  <div id="authModalContent"></div>
+</div></div>
+<div id="paymentModal" class="overlay"><div class="modal" id="paymentContent"></div></div>
 
-    <div id="app"></div>
-    <div id="toast-container" class="toast-container"></div>
+<script>
+const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+const BACKEND_URL = 'https://meidriveafrica-backend.onrender.com';
 
-    <div id="authModal" class="auth-modal-overlay">
-        <div class="auth-modal">
-            <button class="close-btn" onclick="closeAuthModal()"><i class="fas fa-times"></i></button>
-            <div id="authModalContent"></div>
-        </div>
-    </div>
+// Renamed from "supabase" so it no longer shadows the library global.
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
 
-    <script>
-        const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
-        const BACKEND_URL = 'https://meidriveafrica-backend.onrender.com';
+let courses = [], currentUser = null, userEnrollments = {};
+let pendingCourse = null, paymentTimer = null, processingPayment = false;
+let enrollingCourseId = null, channels = [], hashHandled = false;
 
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-            auth: {
-                persistSession: true,
-                autoRefreshToken: true,
-                detectSessionInUrl: true
-            }
-        });
+// ---------- helpers ----------
+const num = n => (n == null || isNaN(n)) ? 0 : Number(n);
+const money = n => num(n).toLocaleString('en-KE');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
-        let courses = [];
-        let currentUser = null;
-        let userEnrollments = {};
-        let pendingCourse = null;
-        let paymentInterval = null;
-        let enrollingCourseId = null;
-        let processingPayment = false;
-        let hashHandled = false;
+function showToast(msg, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = 'toast' + (type !== 'info' ? ` toast-${type}` : '');
+  const icon = { success: '✅', error: '❌', warning: '⚠️' }[type] || 'ℹ️';
+  toast.textContent = `${icon} ${msg}`; // textContent: error messages can't inject HTML
+  $('toast-container').appendChild(toast);
+  setTimeout(() => toast.remove(), 5000);
+}
 
-        // ============================================
-        // SAFE HELPERS
-        // ============================================
-        function safeString(str) { return str || ''; }
+function setLoading(btn, on, label) {
+  if (!btn) return;
+  btn.disabled = on;
+  if (label !== undefined) btn.innerHTML = label;
+}
 
-        function safeNumber(num) {
-            return (num !== null && num !== undefined && !isNaN(num)) ? num : 0;
+// Accepts 0712345678, 712345678, 254712345678, +254712345678 -> 254712345678
+function formatPhone(raw) {
+  let p = String(raw).replace(/\D/g, '');
+  if (p.startsWith('254')) return p;
+  if (p.startsWith('0')) p = p.slice(1);
+  return '254' + p;
+}
+
+// fetch with timeout + one retry; Render free tier can take ~50s to wake up.
+async function api(path, options = {}, { timeout = 60000, retries = 1 } = {}) {
+  let lastErr;
+  for (let i = 0; i <= retries; i++) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), timeout);
+    try {
+      const res = await fetch(BACKEND_URL + path, { ...options, signal: ctrl.signal });
+      clearTimeout(t);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || `Server error (${res.status})`);
+        err.status = res.status;
+        // 502/503/504 = server waking up, so retry; other errors are final
+        if (![502, 503, 504].includes(res.status)) throw err;
+        lastErr = err;
+      } else return data;
+    } catch (e) {
+      clearTimeout(t);
+      if (e.status && ![502, 503, 504].includes(e.status)) throw e;
+      lastErr = e;
+    }
+    if (i < retries) await new Promise(r => setTimeout(r, 3000));
+  }
+  const offline = lastErr?.name === 'AbortError' || lastErr instanceof TypeError;
+  throw new Error(offline
+    ? 'Could not reach the payment server. It may be starting up, so wait a few seconds and try again.'
+    : lastErr.message);
+}
+
+// ---------- auth ----------
+function showAuthModal(mode = 'login') {
+  const login = mode === 'login';
+  $('authModalContent').innerHTML = login ? `
+    <h2><i class="fas fa-sign-in-alt"></i> Welcome back</h2>
+    <form onsubmit="event.preventDefault(); handleLogin();">
+      <input type="email" id="loginEmail" placeholder="Email address" autocomplete="email" required>
+      <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-primary" id="loginBtn">Log in</button>
+    </form>
+    <div class="alt">No account? <span onclick="showAuthModal('signup')">Sign up</span></div>
+    <div class="alt"><span onclick="closeAuthModal()">Continue as guest</span></div>` : `
+    <h2><i class="fas fa-user-plus"></i> Create account</h2>
+    <form onsubmit="event.preventDefault(); handleSignup();">
+      <input type="text" id="signupName" placeholder="Full name" autocomplete="name">
+      <input type="email" id="signupEmail" placeholder="Email address" autocomplete="email" required>
+      <input type="password" id="signupPassword" placeholder="Password (min 6 characters)" autocomplete="new-password" minlength="6" required>
+      <button type="submit" class="btn btn-primary" id="signupBtn">Sign up</button>
+    </form>
+    <div class="alt">Have an account? <span onclick="showAuthModal('login')">Log in</span></div>
+    <div class="alt"><span onclick="closeAuthModal()">Continue as guest</span></div>`;
+  $('authModal').classList.add('active');
+  setTimeout(() => $(login ? 'loginEmail' : 'signupName')?.focus(), 50);
+}
+const closeAuthModal = () => $('authModal').classList.remove('active');
+
+async function handleLogin() {
+  const email = $('loginEmail').value.trim(), password = $('loginPassword').value;
+  const btn = $('loginBtn');
+  setLoading(btn, true);
+  try {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    showToast('Logged in', 'success');
+    closeAuthModal(); // onAuthStateChange refreshes the page state
+  } catch (e) { showToast(e.message, 'error'); }
+  finally { setLoading(btn, false); }
+}
+
+async function handleSignup() {
+  const name = $('signupName').value.trim();
+  const email = $('signupEmail').value.trim(), password = $('signupPassword').value;
+  const btn = $('signupBtn');
+  if (password.length < 6) return showToast('Password must be at least 6 characters', 'error');
+  setLoading(btn, true);
+  try {
+    const { error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name || email.split('@')[0] } } });
+    if (error) throw error;
+    showToast('Account created. Check your email to verify it.', 'success');
+    closeAuthModal();
+  } catch (e) { showToast(e.message, 'error'); }
+  finally { setLoading(btn, false); }
+}
+
+async function logout() {
+  await sb.auth.signOut();
+  showToast('Logged out', 'success');
+}
+
+// ---------- data ----------
+async function loadCourses() {
+  const { data, error } = await sb.from('courses').select('*').order('id');
+  if (error) { console.error(error); showToast('Could not load courses. Please refresh.', 'error'); }
+  courses = data || [];
+}
+
+async function loadEnrollments() {
+  userEnrollments = {};
+  if (!currentUser) return;
+  const { data, error } = await sb.from('enrollments').select('course_id')
+    .eq('user_id', currentUser.id).eq('status', 'active');
+  if (error) return console.error('Enrollments:', error);
+  (data || []).forEach(e => { userEnrollments[e.course_id] = true; });
+}
+
+async function loadUser() {
+  const { data: { session } } = await sb.auth.getSession();
+  currentUser = session?.user || null;
+  await loadEnrollments();
+}
+
+// ---------- enrollment & payment ----------
+async function enrollCourse(courseId) {
+  if (enrollingCourseId === courseId) return;
+  if (!currentUser) { showToast('Please log in to enroll', 'info'); return showAuthModal('login'); }
+  const course = courses.find(c => c.id === courseId);
+  if (!course) return;
+  if (userEnrollments[courseId]) return viewCourse(courseId);
+  if (num(course.price) > 0) { pendingCourse = course; return showPaymentModal(course); }
+
+  enrollingCourseId = courseId;
+  renderHome();
+  try {
+    await api('/api/v1/enroll', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: currentUser.id, courseId, amount: 0, transactionId: null })
+    });
+    userEnrollments[courseId] = true;
+    showToast(`Enrolled in "${course.name}"`, 'success');
+  } catch (e) { showToast(e.message, 'error'); }
+  finally { enrollingCourseId = null; renderHome(); }
+}
+
+function showPaymentModal(course) {
+  $('paymentContent').innerHTML = `
+    <h2><i class="fas fa-money-bill-wave"></i> M-Pesa payment</h2>
+    <p>Course: <strong>${esc(course.name)}</strong></p>
+    <p style="font-size:1.8rem;color:var(--primary)">KES ${money(course.price)}</p>
+    <div class="phone-input"><span>+254</span>
+      <input type="tel" id="mpesaPhone" placeholder="712345678" inputmode="numeric" autocomplete="tel-national"></div>
+    <p class="hint" id="payHint">Enter your M-Pesa registered phone number</p>
+    <button class="btn btn-primary" id="payButton" onclick="processPayment()">Pay now</button>
+    <button class="btn btn-outline" onclick="cancelPayment()" style="margin-top:.5rem">Cancel</button>`;
+  $('paymentModal').classList.add('active');
+  setTimeout(() => $('mpesaPhone')?.focus(), 50);
+}
+
+function endPayment() {
+  clearInterval(paymentTimer); paymentTimer = null;
+  processingPayment = false;
+  pendingCourse = null;
+  $('paymentModal').classList.remove('active');
+}
+
+function cancelPayment() { endPayment(); }
+
+async function processPayment() {
+  if (processingPayment || !pendingCourse) return;
+  const phoneEl = $('mpesaPhone');
+  const phone = formatPhone(phoneEl.value);
+  if (!/^254[17]\d{8}$/.test(phone)) {
+    showToast('Enter a valid Safaricom number, for example 712345678', 'error');
+    return phoneEl.focus();
+  }
+
+  const course = pendingCourse;
+  const btn = $('payButton');
+  processingPayment = true;
+  setLoading(btn, true, '<i class="fas fa-spinner fa-spin"></i> Sending request...');
+  $('payHint').textContent = 'Contacting payment server. This can take up to a minute the first time.';
+
+  try {
+    const data = await api('/api/v1/payments/mpesa/initiate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phoneNumber: phone, amount: course.price, courseId: course.id,
+        userId: currentUser.id, email: currentUser.email
+      })
+    });
+    if (!data.success) throw new Error(data.error || 'Payment initiation failed');
+    const checkoutId = data.checkoutRequestID || data.mpesa?.checkoutRequestID;
+    if (!checkoutId) throw new Error('No checkout request ID received');
+
+    showToast('Check your phone and enter your M-Pesa PIN.', 'success');
+    $('payHint').textContent = 'Waiting for payment confirmation...';
+    setLoading(btn, true, '<i class="fas fa-spinner fa-spin"></i> Waiting for payment...');
+    pollPayment(course, checkoutId);
+  } catch (e) {
+    console.error('Payment error:', e);
+    showToast(e.message || 'Payment failed', 'error');
+    processingPayment = false;
+    setLoading(btn, false, 'Pay now');
+    $('payHint').textContent = 'Enter your M-Pesa registered phone number';
+  }
+}
+
+function pollPayment(course, checkoutId) {
+  let attempts = 0, busy = false;
+  const MAX = 40; // 40 x 3s = 2 minutes
+
+  paymentTimer = setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    attempts++;
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/v1/payments/status/${encodeURIComponent(checkoutId)}`);
+      const payment = res.ok ? ((await res.json()).payment || {}) : {};
+
+      if (['completed', 'success'].includes(payment.status)) {
+        clearInterval(paymentTimer);
+        // The backend should have recorded the enrollment from the M-Pesa callback.
+        // If not, ask it to confirm; it must verify the payment server-side.
+        await loadEnrollments();
+        if (!userEnrollments[course.id]) {
+          try {
+            await api('/api/v1/enroll', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                userId: currentUser.id, courseId: course.id, amount: course.price,
+                transactionId: payment.transaction_id || payment.mpesa_receipt || checkoutId
+              })
+            });
+            await loadEnrollments();
+          } catch (e) { console.error(e); }
         }
+        if (userEnrollments[course.id]) showToast(`Enrolled in "${course.name}"`, 'success');
+        else showToast('Payment received but enrollment is pending. Contact support with your M-Pesa receipt.', 'warning');
+        endPayment(); renderHome();
+      } else if (payment.status === 'failed') {
+        clearInterval(paymentTimer);
+        showToast(`Payment failed: ${payment.failure_reason || 'cancelled or declined'}`, 'error');
+        endPayment();
+      } else if (attempts >= MAX) {
+        clearInterval(paymentTimer);
+        showToast('No confirmation yet. If money was deducted, contact support with your M-Pesa receipt.', 'warning');
+        endPayment();
+      }
+    } catch (e) {
+      console.warn('Status check error:', e);
+      if (attempts >= MAX) { clearInterval(paymentTimer); showToast('Payment status check timed out.', 'warning'); endPayment(); }
+    } finally { busy = false; }
+  }, 3000);
+}
 
-        function formatCurrency(amount) {
-            return safeNumber(amount).toLocaleString('en-KE');
-        }
+// ---------- render ----------
+function isAdmin() {
+  const u = currentUser;
+  return u && (u.app_metadata?.role === 'admin' || u.user_metadata?.role === 'admin');
+}
 
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
-        }
+function renderHome() {
+  const freeCount = courses.filter(c => num(c.price) === 0).length;
+  const modules = courses.reduce((s, c) => s + num(c.lessons_count), 0);
 
-        function showToast(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const typeClass = type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : type === 'warning' ? 'toast-warning' : '';
-            toast.className = `toast ${typeClass}`;
-            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️';
-            toast.innerHTML = `${icon} ${msg}`;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 5000);
-        }
+  $('app').innerHTML = `
+    <nav class="navbar"><div class="nav-container">
+      <a class="logo" href="index.html"><div class="logo-icon">M</div><span>MEI DRIVE <span>AFRICA</span></span></a>
+      <button class="mobile-menu" onclick="toggleMobileMenu()" aria-label="Menu"><i class="fas fa-bars"></i></button>
+      <div class="nav-links" id="navLinks">
+        <a class="nav-link active" href="index.html"><i class="fas fa-home"></i> Home</a>
+        <a class="nav-link" href="#courses-section" onclick="scrollToCourses(event)"><i class="fas fa-graduation-cap"></i> Courses</a>
+        <a class="nav-link" href="about.html"><i class="fas fa-circle-info"></i> About Us</a>
+        <a class="nav-link" href="journal.html"><i class="fas fa-book-open"></i> Road Journal</a>
+        <div id="authButtons"></div>
+      </div>
+    </div></nav>
 
-        function setButtonLoading(button, loading) {
-            if (!button) return;
-            if (loading) {
-                button.classList.add('btn-loading');
-                button.disabled = true;
-            } else {
-                button.classList.remove('btn-loading');
-                button.disabled = false;
-            }
-        }
+    <header class="hero">
+      <h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1>
+      <p>Professional driver training with ${courses.length} courses and 1000+ exam questions.</p>
+      <button class="btn btn-primary" onclick="scrollToCourses()">🚀 Explore courses</button>
+    </header>
 
-        function formatPhone(phone) {
-            let cleaned = phone.replace(/\D/g, '');
-            if (cleaned.startsWith('0')) cleaned = '254' + cleaned.slice(1);
-            else if (cleaned.startsWith('+254')) cleaned = cleaned.substring(1);
-            else if (!cleaned.startsWith('254')) cleaned = '254' + cleaned;
-            return cleaned;
-        }
+    <main class="container">
+      <div class="stats-bar">
+        <div class="stat-item"><h3>${courses.length}</h3><p>Professional Courses</p></div>
+        <div class="stat-item"><h3>${freeCount}</h3><p>Free Courses</p></div>
+        <div class="stat-item"><h3>${modules}</h3><p>Training Modules</p></div>
+        <div class="stat-item"><h3>1000+</h3><p>Quiz Questions</p></div>
+      </div>
+      <h2 class="section-title" id="courses-section">Our <span>Professional Courses</span></h2>
+      ${courses.length ? `<div class="grid">${courses.map(courseCard).join('')}</div>` : `
+        <div class="empty-state"><i class="fas fa-book-open"></i><h3>No courses available</h3><p>Check back soon for new courses.</p></div>`}
+    </main>
 
-        // ============================================
-        // AUTH
-        // ============================================
-        function showAuthModal(mode = 'login') {
-            const modal = document.getElementById('authModal');
-            const content = document.getElementById('authModalContent');
+    <footer>
+      <div class="footer-links"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="journal.html">Road Journal</a></div>
+      © 2026 MEI DRIVE AFRICA | Drive Safe, Arrive Alive
+    </footer>`;
 
-            if (mode === 'login') {
-                content.innerHTML = `
-                    <h2><i class="fas fa-sign-in-alt"></i> Welcome Back</h2>
-                    <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
-                        <div class="input-group">
-                            <input type="email" id="loginEmail" placeholder="Email address" autocomplete="email" required>
-                        </div>
-                        <div class="input-group">
-                            <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
-                        </div>
-                        <button type="submit" class="btn-auth" id="loginBtn">Login</button>
-                    </form>
-                    <div class="auth-footer">Don't have an account? <span onclick="showAuthModal('signup')">Sign Up</span></div>
-                    <div class="divider">or</div>
-                    <div class="auth-footer"><span onclick="closeAuthModal()">Continue as Guest</span></div>
-                `;
-            } else {
-                content.innerHTML = `
-                    <h2><i class="fas fa-user-plus"></i> Create Account</h2>
-                    <form id="signupForm" onsubmit="event.preventDefault(); handleSignup();">
-                        <div class="input-group">
-                            <input type="text" id="signupName" placeholder="Full name" autocomplete="name">
-                        </div>
-                        <div class="input-group">
-                            <input type="email" id="signupEmail" placeholder="Email address" autocomplete="email" required>
-                        </div>
-                        <div class="input-group">
-                            <input type="password" id="signupPassword" placeholder="Password (min 6)" autocomplete="new-password" required>
-                        </div>
-                        <button type="submit" class="btn-auth" id="signupBtn">Sign Up</button>
-                    </form>
-                    <div class="auth-footer">Already have an account? <span onclick="showAuthModal('login')">Login</span></div>
-                    <div class="divider">or</div>
-                    <div class="auth-footer"><span onclick="closeAuthModal()">Continue as Guest</span></div>
-                `;
-            }
-            modal.classList.add('active');
-        }
+  updateAuthUI();
+  if (!hashHandled && location.hash === '#courses-section') {
+    hashHandled = true;
+    setTimeout(scrollToCourses, 50);
+  }
+}
 
-        function closeAuthModal() {
-            document.getElementById('authModal').classList.remove('active');
-        }
+function courseCard(c) {
+  const desc = String(c.description ?? '');
+  const enrolled = userEnrollments[c.id];
+  const busy = enrollingCourseId === c.id;
+  const icon = String(c.icon ?? '').replace(/[^\w\- ]/g, '') || 'fa-book';
+  return `
+    <div class="card" onclick="viewCourse(${Number(c.id)})">
+      <i class="fas ${icon}"></i>
+      <h3>${esc(c.name)}${enrolled ? '<span class="badge">Enrolled</span>' : ''}</h3>
+      <p>${esc(desc.slice(0, 120))}${desc.length > 120 ? '...' : ''}</p>
+      <div class="course-price">${num(c.price) === 0 ? 'FREE' : 'KES ' + money(c.price)}</div>
+      <button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(${Number(c.id)})" ${busy ? 'disabled' : ''}>
+        ${busy ? '<i class="fas fa-spinner fa-spin"></i> Processing...'
+          : enrolled ? '<i class="fas fa-play"></i> Continue' : '<i class="fas fa-graduation-cap"></i> Enroll now'}
+      </button>
+    </div>`;
+}
 
-        async function handleLogin() {
-            const email = document.getElementById('loginEmail')?.value.trim();
-            const password = document.getElementById('loginPassword')?.value;
-            const btn = document.getElementById('loginBtn');
-            if (!email || !password) { showToast('Please enter email and password', 'error'); return; }
-            setButtonLoading(btn, true);
-            try {
-                const { error } = await supabase.auth.signInWithPassword({ email, password });
-                if (error) throw error;
-                showToast('Login successful!', 'success');
-                closeAuthModal();
-                await initializeApp();
-            } catch (error) { showToast(error.message, 'error'); } finally { setButtonLoading(btn, false); }
-        }
+function updateAuthUI() {
+  const box = $('authButtons');
+  if (!box) return;
+  box.innerHTML = currentUser ? `
+    <span style="color:var(--primary)">👋 ${esc(currentUser.email?.split('@')[0])}</span>
+    <button onclick="logout()" class="btn btn-outline btn-sm">Log out</button>
+    ${isAdmin() ? '<a href="admin.html" class="btn btn-primary btn-sm"><i class="fas fa-crown"></i> Admin</a>' : ''}` : `
+    <button onclick="showAuthModal('login')" class="btn btn-outline btn-sm">Log in</button>
+    <button onclick="showAuthModal('signup')" class="btn btn-primary btn-sm">Sign up</button>`;
+}
 
-        async function handleSignup() {
-            const fullName = document.getElementById('signupName')?.value.trim();
-            const email = document.getElementById('signupEmail')?.value.trim();
-            const password = document.getElementById('signupPassword')?.value;
-            const btn = document.getElementById('signupBtn');
-            if (!email || !password) { showToast('Please enter email and password', 'error'); return; }
-            if (password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
-            setButtonLoading(btn, true);
-            try {
-                const { error } = await supabase.auth.signUp({
-                    email,
-                    password,
-                    options: { data: { full_name: fullName || email.split('@')[0] } }
-                });
-                if (error) throw error;
-                showToast('Account created! Please verify your email.', 'success');
-                closeAuthModal();
-            } catch (error) { showToast(error.message, 'error'); } finally { setButtonLoading(btn, false); }
-        }
+function scrollToCourses(e) {
+  e?.preventDefault?.();
+  $('courses-section')?.scrollIntoView({ behavior: 'smooth' });
+  $('navLinks')?.classList.remove('show');
+}
+const toggleMobileMenu = () => $('navLinks')?.classList.toggle('show');
+const viewCourse = id => { window.location.href = `course.html?id=${id}`; };
 
-        async function logout() {
-            await supabase.auth.signOut();
-            await initializeApp();
-            showToast('Logged out', 'success');
-        }
+// ---------- realtime ----------
+function subscribeRealtime() {
+  channels.forEach(ch => sb.removeChannel(ch));
+  const refreshCourses = debounce(async () => { await loadCourses(); renderHome(); }, 300);
+  const refreshEnroll = debounce(async () => { await loadEnrollments(); renderHome(); }, 300);
 
-        // ============================================
-        // DATA LOADING
-        // ============================================
-        async function loadCourses() {
-            try {
-                const { data, error } = await supabase.from('courses').select('*').order('id');
-                if (error) throw error;
-                courses = data || [];
-                renderHome();
-            } catch (error) {
-                console.error('Error loading courses:', error);
-                courses = [];
-                renderHome();
-                showToast('Error loading courses. Please refresh.', 'error');
-            }
-        }
+  channels = [
+    sb.channel('courses-changes').on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, refreshCourses).subscribe()
+  ];
+  if (currentUser) {
+    channels.push(sb.channel('enrollments-changes').on('postgres_changes',
+      { event: '*', schema: 'public', table: 'enrollments', filter: `user_id=eq.${currentUser.id}` }, refreshEnroll).subscribe());
+  }
+}
 
-        async function loadUserEnrollments() {
-            if (!currentUser) return;
-            try {
-                const { data, error } = await supabase
-                    .from('enrollments')
-                    .select('course_id')
-                    .eq('user_id', currentUser.id)
-                    .eq('status', 'active');
-                if (error && error.code !== 'PGRST301') throw error;
-                userEnrollments = {};
-                (data || []).forEach(e => { userEnrollments[e.course_id] = true; });
-            } catch (error) {
-                console.error('Error loading enrollments:', error);
-                userEnrollments = {};
-            }
-        }
+// ---------- init ----------
+async function initializeApp() {
+  await loadUser();
+  await loadCourses();
+  renderHome();
+  subscribeRealtime();
+}
 
-        async function loadUser() {
-            try {
-                const { data: { session } } = await supabase.auth.getSession();
-                currentUser = session?.user || null;
-                if (currentUser) await loadUserEnrollments();
-                else userEnrollments = {};
-            } catch (error) {
-                currentUser = null;
-                userEnrollments = {};
-            }
-        }
+let lastUserId;
+sb.auth.onAuthStateChange((event, session) => {
+  const id = session?.user?.id || null;
+  if (event === 'INITIAL_SESSION' || id === lastUserId) return; // initial load is handled below
+  lastUserId = id;
+  setTimeout(initializeApp, 0); // avoid awaiting Supabase calls inside the auth callback
+});
 
-        // ============================================
-        // ENROLLMENT & PAYMENT
-        // ============================================
-        async function enrollCourse(courseId) {
-            if (enrollingCourseId === courseId) { showToast('Processing...', 'info'); return; }
-            if (!currentUser) { showToast('Please login to enroll', 'info'); showAuthModal('login'); return; }
+Object.assign(window, { enrollCourse, processPayment, cancelPayment, toggleMobileMenu, scrollToCourses,
+  showAuthModal, closeAuthModal, handleLogin, handleSignup, logout, viewCourse });
 
-            const course = courses.find(c => c.id === courseId);
-            if (!course) return;
-            if (userEnrollments[courseId]) {
-                showToast(`You're already enrolled in "${course.name}"!`, 'info');
-                return;
-            }
-
-            if (course.price > 0) {
-                pendingCourse = course;
-                showPaymentModal(course);
-                return;
-            }
-
-            enrollingCourseId = courseId;
-            try {
-                const response = await fetch(`${BACKEND_URL}/api/v1/enroll`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        userId: currentUser.id,
-                        courseId: courseId,
-                        amount: 0,
-                        transactionId: null
-                    })
-                });
-                const result = await response.json();
-                if (!response.ok || !result.success) throw new Error(result.error || 'Enrollment failed');
-                userEnrollments[courseId] = true;
-                showToast(`✅ Enrolled in "${course.name}"!`, 'success');
-                renderHome();
-            } catch (error) {
-                showToast(error.message, 'error');
-            } finally {
-                enrollingCourseId = null;
-            }
-        }
-
-        function showPaymentModal(course) {
-            document.getElementById('app').innerHTML = `
-                <nav class="navbar">
-                    <div class="nav-container">
-                        <div class="logo" onclick="location.reload()">
-                            <div class="logo-icon">M</div>
-                            <span class="logo-full">MEI DRIVE <span>AFRICA</span></span>
-                        </div>
-                    </div>
-                </nav>
-                <div class="payment-modal" id="paymentModal">
-                    <div class="payment-card">
-                        <div class="mpesa-logo"><i class="fas fa-money-bill-wave"></i></div>
-                        <h2>M-Pesa Payment</h2>
-                        <p style="margin: 0.5rem 0;">Course: <strong>${escapeHtml(course.name)}</strong></p>
-                        <p style="font-size: 1.8rem; color: var(--primary);">KES ${formatCurrency(course.price)}</p>
-                        <div class="phone-input">
-                            <span>+254</span>
-                            <input type="tel" id="mpesaPhone" placeholder="712345678" autofocus>
-                        </div>
-                        <p style="font-size: 12px; opacity: 0.7; margin-bottom: 1rem;">Enter your M-Pesa registered phone number</p>
-                        <button class="btn btn-primary" id="payButton" onclick="processPayment()" style="width:100%;">Pay Now</button>
-                        <button class="btn btn-outline" onclick="cancelPayment()" style="width:100%; margin-top: 0.5rem;">Cancel</button>
-                    </div>
-                </div>
-            `;
-            document.getElementById('mpesaPhone')?.focus();
-        }
-
-        async function processPayment() {
-            if (processingPayment) return;
-
-            const phoneInput = document.getElementById('mpesaPhone');
-            const phone = phoneInput?.value.trim();
-
-            if (!phone) {
-                showToast('Please enter your phone number', 'error');
-                phoneInput?.focus();
-                return;
-            }
-
-            const formattedPhone = formatPhone(phone);
-            if (formattedPhone.length !== 12) {
-                showToast('Please enter a valid 10-digit phone number (e.g., 712345678)', 'error');
-                phoneInput?.focus();
-                return;
-            }
-
-            processingPayment = true;
-            const payBtn = document.getElementById('payButton');
-            payBtn.disabled = true;
-            payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
-
-            try {
-                const response = await fetch(`${BACKEND_URL}/api/v1/payments/mpesa/initiate`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        phoneNumber: formattedPhone,
-                        amount: pendingCourse.price,
-                        courseId: pendingCourse.id,
-                        userId: currentUser.id,
-                        email: currentUser.email
-                    })
-                });
-
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    throw new Error(errorData.error || `HTTP ${response.status}`);
-                }
-
-                const data = await response.json();
-                if (!data.success) throw new Error(data.error || 'Payment initiation failed');
-
-                const checkoutRequestID = data.checkoutRequestID || data.mpesa?.checkoutRequestID;
-                if (!checkoutRequestID) throw new Error('No checkout request ID received');
-
-                showToast('STK Push sent! Check your phone.', 'success');
-
-                let attempts = 0;
-                const maxAttempts = 60;
-                let completed = false;
-
-                paymentInterval = setInterval(async () => {
-                    if (completed) return;
-                    attempts++;
-
-                    try {
-                        const statusRes = await fetch(`${BACKEND_URL}/api/v1/payments/status/${checkoutRequestID}`, {
-                            method: 'GET',
-                            headers: { 'Content-Type': 'application/json' }
-                        });
-
-                        if (!statusRes.ok) {
-                            if (attempts >= maxAttempts) {
-                                clearInterval(paymentInterval);
-                                paymentInterval = null;
-                                showToast('⏰ Payment status check timed out.', 'warning');
-                                processingPayment = false;
-                                renderHome();
-                            }
-                            return;
-                        }
-
-                        const statusData = await statusRes.json();
-                        const payment = statusData.payment || {};
-
-                        if (payment.status === 'completed' || payment.status === 'success') {
-                            clearInterval(paymentInterval);
-                            paymentInterval = null;
-                            completed = true;
-
-                            const { error: enrollError } = await supabase
-                                .from('enrollments')
-                                .insert({
-                                    user_id: currentUser.id,
-                                    course_id: pendingCourse.id,
-                                    amount_paid: pendingCourse.price,
-                                    transaction_id: payment.transaction_id || payment.mpesa_receipt || checkoutRequestID,
-                                    status: 'active',
-                                    enrolled_at: new Date().toISOString()
-                                });
-
-                            if (enrollError && enrollError.code !== '23505') {
-                                console.error('Enrollment error:', enrollError);
-                                showToast('Payment successful but enrollment failed. Contact support.', 'error');
-                            } else {
-                                userEnrollments[pendingCourse.id] = true;
-                                showToast(`✅ Enrolled in "${pendingCourse.name}"!`, 'success');
-                            }
-
-                            pendingCourse = null;
-                            processingPayment = false;
-                            renderHome();
-
-                        } else if (payment.status === 'failed') {
-                            clearInterval(paymentInterval);
-                            paymentInterval = null;
-                            completed = true;
-                            showToast(`❌ Payment failed: ${payment.failure_reason || 'Unknown error'}`, 'error');
-                            processingPayment = false;
-                            renderHome();
-
-                        } else if (attempts >= maxAttempts) {
-                            clearInterval(paymentInterval);
-                            paymentInterval = null;
-                            completed = true;
-                            showToast('⏰ Payment timeout. Check your M-Pesa app.', 'warning');
-                            processingPayment = false;
-                            renderHome();
-                        }
-                    } catch (err) {
-                        console.warn('Status check error:', err);
-                        if (attempts >= maxAttempts) {
-                            clearInterval(paymentInterval);
-                            paymentInterval = null;
-                            completed = true;
-                            showToast('⏰ Payment status check timed out.', 'warning');
-                            processingPayment = false;
-                            renderHome();
-                        }
-                    }
-                }, 3000);
-
-            } catch (error) {
-                console.error('Payment error:', error);
-                showToast(error.message || 'Payment failed', 'error');
-                processingPayment = false;
-                renderHome();
-            }
-        }
-
-        function cancelPayment() {
-            if (paymentInterval) clearInterval(paymentInterval);
-            paymentInterval = null;
-            pendingCourse = null;
-            processingPayment = false;
-            renderHome();
-        }
-
-        // ============================================
-        // RENDER UI
-        // ============================================
-        function renderHome() {
-            const freeCount = courses.filter(c => safeNumber(c.price) === 0).length;
-            const totalModules = courses.reduce((sum, c) => sum + safeNumber(c.lessons_count), 0);
-
-            document.getElementById('app').innerHTML = `
-                <nav class="navbar">
-                    <div class="nav-container">
-                        <a class="logo" href="index.html">
-                            <div class="logo-icon">M</div>
-                            <span class="logo-full">MEI DRIVE <span>AFRICA</span></span>
-                        </a>
-                        <div class="mobile-menu" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
-                        <div class="nav-links" id="navLinks">
-                            <a class="nav-link active" href="index.html"><i class="fas fa-home"></i> Home</a>
-                            <a class="nav-link" href="#courses-section" onclick="scrollToCourses(event)"><i class="fas fa-graduation-cap"></i> Courses</a>
-                            <a class="nav-link" href="about.html"><i class="fas fa-circle-info"></i> About Us</a>
-                            <a class="nav-link" href="journal.html"><i class="fas fa-book-open"></i> Road Journal</a>
-                            <div id="authButtons"></div>
-                        </div>
-                    </div>
-                </nav>
-
-                <div class="hero">
-                    <h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1>
-                    <p>Professional driver training with ${courses.length} courses and 1000+ exam questions.</p>
-                    <button class="btn btn-primary" onclick="scrollToCourses()">🚀 Explore Courses</button>
-                </div>
-
-                <div class="container">
-                    <div class="stats-bar">
-                        <div class="stat-item"><h3>${courses.length}</h3><p>Professional Courses</p></div>
-                        <div class="stat-item"><h3>${freeCount}</h3><p>Free Courses</p></div>
-                        <div class="stat-item"><h3>${totalModules}</h3><p>Training Modules</p></div>
-                        <div class="stat-item"><h3>1000+</h3><p>Quiz Questions</p></div>
-                    </div>
-
-                    <h2 class="section-title" id="courses-section">Our <span>Professional Courses</span></h2>
-
-                    ${courses.length === 0 ? `
-                        <div class="empty-state">
-                            <i class="fas fa-book-open"></i>
-                            <h3>No Courses Available</h3>
-                            <p>Check back soon for new courses!</p>
-                        </div>
-                    ` : `
-                        <div class="grid">
-                            ${courses.map(c => `
-                                <div class="card" onclick="viewCourse(${c.id})">
-                                    <i class="fas ${safeString(c.icon) || 'fa-book'}"></i>
-                                    <h3>${escapeHtml(safeString(c.name))}${userEnrollments[c.id] ? '<span class="badge">Enrolled</span>' : ''}</h3>
-                                    <p>${escapeHtml((safeString(c.description)).substring(0, 120))}${(safeString(c.description)).length > 120 ? '...' : ''}</p>
-                                    <div class="course-price">${safeNumber(c.price) === 0 ? 'FREE' : `KES ${formatCurrency(c.price)}`}</div>
-                                    <button class="btn btn-primary" onclick="event.stopPropagation(); enrollCourse(${c.id})" ${enrollingCourseId === c.id ? 'disabled' : ''}>
-                                        ${enrollingCourseId === c.id ? '<i class="fas fa-spinner fa-spin"></i> Processing...' : (userEnrollments[c.id] ? '<i class="fas fa-play"></i> Continue' : '<i class="fas fa-graduation-cap"></i> Enroll Now')}
-                                    </button>
-                                </div>
-                            `).join('')}
-                        </div>
-                    `}
-                </div>
-
-                <footer>
-                    <div class="footer-links">
-                        <a href="index.html">Home</a>
-                        <a href="about.html">About Us</a>
-                        <a href="journal.html">Road Journal</a>
-                    </div>
-                    © 2026 MEI DRIVE AFRICA | Drive Safe, Arrive Alive
-                </footer>
-            `;
-
-            updateAuthUI();
-
-            // Deep link from about.html / journal.html (index.html#courses-section)
-            if (!hashHandled && location.hash === '#courses-section') {
-                hashHandled = true;
-                setTimeout(scrollToCourses, 50);
-            }
-        }
-
-        function scrollToCourses(e) {
-            if (e) e.preventDefault();
-            document.getElementById('courses-section')?.scrollIntoView({ behavior: 'smooth' });
-            document.getElementById('navLinks')?.classList.remove('show');
-        }
-
-        function updateAuthUI() {
-            const container = document.getElementById('authButtons');
-            if (!container) return;
-            if (currentUser) {
-                container.innerHTML = `
-                    <span style="color: var(--primary);">👋 ${escapeHtml(currentUser.email?.split('@')[0])}</span>
-                    <button onclick="logout()" class="btn-outline" style="padding: 6px 16px;">Logout</button>
-                    <a href="admin.html"><button class="btn-primary" style="padding: 6px 16px;"><i class="fas fa-crown"></i> Admin</button></a>
-                `;
-            } else {
-                container.innerHTML = `
-                    <button onclick="showAuthModal('login')" class="btn-outline">Login</button>
-                    <button onclick="showAuthModal('signup')" class="btn-primary">Sign Up</button>
-                `;
-            }
-        }
-
-        function toggleMobileMenu() {
-            document.getElementById('navLinks')?.classList.toggle('show');
-        }
-
-        function viewCourse(courseId) {
-            window.location.href = `course.html?id=${courseId}`;
-        }
-
-        // ============================================
-        // REALTIME SUBSCRIPTIONS
-        // ============================================
-        function subscribeRealtime() {
-            if (window._channels) window._channels.forEach(ch => supabase.removeChannel(ch));
-
-            const coursesChannel = supabase
-                .channel('public-courses-changes')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, async () => {
-                    await loadCourses();
-                })
-                .subscribe();
-
-            const enrollmentsChannel = supabase
-                .channel('public-enrollments-changes')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, async () => {
-                    if (currentUser) {
-                        await loadUserEnrollments();
-                        renderHome();
-                    }
-                })
-                .subscribe();
-
-            window._channels = [coursesChannel, enrollmentsChannel];
-        }
-
-        // ============================================
-        // INIT
-        // ============================================
-        async function initializeApp() {
-            await loadUser();
-            await loadCourses();
-            subscribeRealtime();
-        }
-
-        window.enrollCourse = enrollCourse;
-        window.processPayment = processPayment;
-        window.cancelPayment = cancelPayment;
-        window.toggleMobileMenu = toggleMobileMenu;
-        window.scrollToCourses = scrollToCourses;
-        window.showAuthModal = showAuthModal;
-        window.closeAuthModal = closeAuthModal;
-        window.handleLogin = handleLogin;
-        window.handleSignup = handleSignup;
-        window.logout = logout;
-        window.viewCourse = viewCourse;
-        window.loadCourses = loadCourses;
-
-        initializeApp();
-    </script>
+initializeApp().then(() => { lastUserId = currentUser?.id || null; });
+</script>
 </body>
 </html>
