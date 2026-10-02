@@ -1,368 +1,907 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0a192f">
-<title>Admin Dashboard | MEI DRIVE AFRICA</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a192f' rx='20'/%3E%3Cpath d='M50 20 L68 35 L62 35 L50 27 L38 35 L32 35 L50 20Z' fill='%2300ff88'/%3E%3Cpath d='M34 42 L66 42 L66 48 L34 48 Z' fill='%2300ff88'/%3E%3Cpath d='M36 50 L64 50 L60 80 L40 80 L36 50Z' fill='%2300ff88' opacity='0.85'/%3E%3Ccircle cx='50' cy='64' r='6' fill='%230a192f'/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0a1424;--surface:#101e33;--field:#0a1424;--line:rgba(255,255,255,.12);--text:#eef2f7;--muted:#9fb0c9;--green:#2be28f;--lane:#ffc933;--danger:#ff6b6b;
---head:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;--body:'DM Sans','Segoe UI',system-ui,sans-serif}
-body{font-family:var(--body);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5}
-a{color:inherit;text-decoration:none}
-:focus-visible{outline:2px solid var(--lane);outline-offset:2px}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | MEI DRIVE AFRICA</title>
 
-.navbar{position:fixed;top:0;width:100%;background:var(--bg);border-bottom:1px solid var(--line);padding:.7rem 2rem;z-index:1000;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem}
-.logo a{font-family:var(--head);font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:10px}
-.logo-icon{width:32px;height:32px;background:var(--green);color:var(--bg);border-radius:8px;display:flex;align-items:center;justify-content:center}
-.logo em{font-style:normal;font-weight:500;color:var(--muted);padding-left:10px;border-left:1px solid var(--line)}
-.nav-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.who{color:var(--muted);font-size:.9rem}
+    <!-- ===== FAVICON ===== -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a192f' rx='20'/%3E%3Cpath d='M50 20 L68 35 L62 35 L50 27 L38 35 L32 35 L50 20Z' fill='%2300ff88'/%3E%3Cpath d='M34 42 L66 42 L66 48 L34 48 Z' fill='%2300ff88'/%3E%3Cpath d='M36 50 L64 50 L60 80 L40 80 L36 50Z' fill='%2300ff88' opacity='0.85'/%3E%3Ccircle cx='50' cy='64' r='6' fill='%230a192f'/%3E%3Ctext x='50' y='84' font-size='12' text-anchor='middle' fill='%2300ff88' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGrSURBVHgB7VdLjsIwDDWNQOyKD5WwQd2wZ8EOsStnUWBYMEhQqX8lKvXpJGrlpZN2Ho6dxBOw2Ww2my/AJNurZdl/jmFd1zZ5yI+ygk+UD8d2yfL5gB8gWdd1+jAMoP0fSpIkhCFx1es5v/+yEOi67hCGIYwgiqKk67oX+AjGcRwf8CfwwjRNs5hhaZpmL8gFEo7j+C+P44CZ/6wsy08ulzAMQwjDMN+CIHhGm9frBZqm2R3H8ZeWZT0mSfJGlmUx+GEYhjeoG0IhHMcJqqpKMQxjuJPlF7Isy5FyHMffwzCMw3EcYBjG/zHGkGVZMAxD0DRtMQzDv+M4fgUhboL2lUIIMRLFccxtNpsN6SNZliVMCBGGIee2YZp1BBsFQRAy9nK5RM/nU3H7y+VyS9M0h8MhYYJhGMLv9wu2+QUi0ul0QlnTNB+M8ZcofRiGlIqi4LIsUz4ej5zf7/cTTiRJQtfrlc+Y+Q+hmWlZlhTOsvnFGIu+70PEfTweVItzHMdxFEUR3e93evr7/ULZ7/dLqZqm4XQ6hWma0vF4/DcAEdlRg+2X/IIAAAAASUVORK5CYII=">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a192f' rx='20'/%3E%3Cpath d='M50 20 L68 35 L62 35 L50 27 L38 35 L32 35 L50 20Z' fill='%2300ff88'/%3E%3Cpath d='M34 42 L66 42 L66 48 L34 48 Z' fill='%2300ff88'/%3E%3Cpath d='M36 50 L64 50 L60 80 L40 80 L36 50Z' fill='%2300ff88' opacity='0.85'/%3E%3Ccircle cx='50' cy='64' r='6' fill='%230a192f'/%3E%3Ctext x='50' y='84' font-size='12' text-anchor='middle' fill='%2300ff88' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E">
 
-.shell{max-width:1440px;margin:0 auto;padding:88px 24px 40px;display:grid;grid-template-columns:210px 1fr;gap:1.75rem;align-items:start}
-.tabs{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px}
-.tab{display:flex;align-items:center;gap:10px;padding:10px 14px;background:transparent;border:none;border-left:3px solid transparent;border-radius:0 8px 8px 0;color:var(--muted);font:inherit;font-weight:500;cursor:pointer;text-align:left;transition:background .15s,color .15s}
-.tab i{width:18px;text-align:center}
-.tab:hover{background:rgba(255,255,255,.05);color:var(--text)}
-.tab.active{background:rgba(255,255,255,.07);color:var(--text);border-left-color:var(--lane)}
-.main{min-width:0}
-
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.9rem;margin-bottom:1.5rem}
-.stat-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;cursor:pointer;transition:border-color .15s}
-.stat-card:hover{border-color:var(--green)}
-.stat-number{font-family:var(--head);font-size:1.6rem;font-weight:800;line-height:1.2}
-.stat-label{color:var(--muted);font-size:.88rem}
-
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.4rem;margin-bottom:1.25rem}
-.card h2{font-family:var(--head);font-size:1.15rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:10px}
-.card h2 i{color:var(--green)}
-table{width:100%;border-collapse:collapse}
-th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:.93rem}
-th{color:var(--muted);font-weight:600;font-size:.85rem;white-space:nowrap}
-tbody tr:hover{background:rgba(255,255,255,.03)}
-td code{background:var(--bg);padding:2px 6px;border-radius:5px;font-size:.85rem}
-
-.btn-sm,.btn-primary,.btn-warning,.btn-danger,.btn-outline,.view-site-btn{font-family:inherit;font-weight:700;cursor:pointer;border:none;border-radius:8px;transition:background .15s,border-color .15s}
-.btn-sm{padding:6px 12px;font-size:.82rem;margin:0 2px}
-.btn-primary{background:var(--green);color:#06210f;padding:8px 16px}
-.btn-primary:hover{background:#5af0a9}
-.btn-warning{background:var(--lane);color:#2a2000}
-.btn-danger{background:var(--danger);color:#2a0000}
-.btn-outline,.view-site-btn{background:transparent;border:1px solid rgba(255,255,255,.28);color:var(--text);padding:7px 14px;font-size:.88rem}
-.btn-outline:hover,.view-site-btn:hover{border-color:var(--green);color:var(--green)}
-
-.modal{display:none;position:fixed;inset:0;background:rgba(5,10,20,.88);z-index:2000;justify-content:center;align-items:center;padding:1rem;overflow-y:auto}
-.modal.active{display:flex}
-.modal-content{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--lane);border-radius:16px;padding:1.75rem;width:100%;max-width:500px;max-height:92vh;overflow-y:auto}
-.modal-content h2{font-family:var(--head);margin-bottom:.75rem}
-.modal-content input,.modal-content textarea,.modal-content select,.search-box{width:100%;padding:11px 13px;margin:6px 0;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit}
-.modal-content input:focus,.modal-content textarea:focus,.modal-content select:focus,.search-box:focus{outline:none;border-color:var(--green)}
-.modal-content button{margin:10px 10px 0 0;padding:9px 18px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
-.modal-content button:not(.btn-primary){background:transparent;border:1px solid rgba(255,255,255,.28);color:var(--text)}
-.search-box{max-width:320px;margin:0 0 1rem}
-
-.revenue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}
-.revenue-box{border:1px solid var(--line);border-left:4px solid var(--lane);border-radius:10px;padding:1rem 1.1rem}
-.revenue-box .label{font-size:.85rem;color:var(--muted);margin-bottom:2px}
-.revenue-box .value{font-family:var(--head);font-size:1.5rem;font-weight:800}
-
-.journal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
-.journal-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:1rem;transition:border-color .15s}
-.journal-card:hover{border-color:var(--green)}
-.journal-card h3{font-family:var(--head);margin-bottom:6px;font-size:1.05rem}
-.journal-card .meta{font-size:.78rem;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
-.journal-card .content{font-size:.9rem;color:#d0d8e0;white-space:pre-wrap;margin-bottom:10px}
-.journal-card .actions{display:flex;gap:6px;justify-content:flex-end}
-.empty-state{text-align:center;padding:30px;color:var(--muted)}
-
-.toast-container{position:fixed;bottom:20px;right:20px;z-index:3000}
-.toast{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--green);padding:11px 18px;border-radius:10px;margin-top:8px;animation:slideIn .25s ease;max-width:380px}
-.toast-error{border-left-color:var(--danger)}
-@keyframes slideIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:900px){
-.navbar{padding:.7rem 1rem}
-.shell{grid-template-columns:1fr;padding:96px 14px 32px;gap:1rem}
-.tabs{position:static;flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.tab{border-left:none;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;white-space:nowrap}
-.tab.active{border-bottom-color:var(--lane)}
-.who{display:none}
-table{font-size:.85rem}
-}
-</style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a192f;
+            color: #fff;
+            min-height: 100vh;
+        }
+        :root {
+            --primary: #00ff88;
+            --border: rgba(0, 255, 136, 0.25);
+            --card-bg: #0d2137;
+            --danger: #ff4757;
+            --warning: #ffa502;
+        }
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 25, 47, 0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), #00cc66);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            cursor: pointer;
+        }
+        .logo a {
+            text-decoration: none;
+            background: linear-gradient(135deg, var(--primary), #00cc66);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 90px 20px 40px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 10px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tab:hover,
+        .tab.active {
+            background: var(--primary);
+            color: #0a192f;
+            border-color: var(--primary);
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .card h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            color: var(--primary);
+        }
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            margin: 0 2px;
+        }
+        .btn-warning {
+            background: var(--warning);
+            color: #0a192f;
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #00cc66);
+            color: #0a192f;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--primary);
+            border-radius: 24px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+        }
+        .modal-content input,
+        .modal-content textarea,
+        .modal-content select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #0f1a2c;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: white;
+        }
+        .modal-content button {
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        .search-box {
+            background: #0f1a2c;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 15px;
+            width: 100%;
+            max-width: 300px;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1100;
+        }
+        .toast {
+            background: var(--card-bg);
+            border-left: 4px solid var(--primary);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-top: 8px;
+            animation: slideIn 0.3s ease;
+        }
+        .toast-error {
+            border-left-color: var(--danger);
+        }
+        .toast-success {
+            border-left-color: #28a745;
+        }
+        .view-site-btn {
+            background: rgba(0, 255, 136, 0.15);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .view-site-btn:hover {
+            background: rgba(0, 255, 136, 0.25);
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            table {
+                font-size: 12px;
+            }
+            .navbar {
+                padding: 0.8rem 1rem;
+            }
+        }
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #8899aa;
+        }
+        /* -------- Revenue breakdown -------- */
+        .revenue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+        .revenue-box {
+            background: rgba(0, 255, 136, 0.06);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .revenue-box .label {
+            font-size: 0.8rem;
+            color: #8899aa;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .revenue-box .value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        /* -------- Journal -------- */
+        .journal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .journal-card {
+            background: #0f1a2c;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem;
+            transition: 0.2s;
+        }
+        .journal-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .journal-card h3 {
+            color: var(--primary);
+            margin-bottom: 6px;
+            font-size: 1.05rem;
+        }
+        .journal-card .meta {
+            font-size: 0.75rem;
+            color: #8899aa;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .journal-card .content {
+            font-size: 0.9rem;
+            color: #d0d8e0;
+            white-space: pre-wrap;
+            margin-bottom: 10px;
+        }
+        .journal-card .actions {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+        }
+    </style>
 </head>
 <body>
-<div id="app"></div>
-<div id="toast-container" class="toast-container" aria-live="polite"></div>
-<script>
-const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
+    <div id="app"></div>
+    <div id="toast-container" class="toast-container"></div>
 
-let currentUser = null, currentTab = 'dashboard';
-let courses = [], users = [], enrollments = [], quizQuestions = [], journalEntries = [];
+    <script>
+        const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+            }
+        });
 
-// ---------- helpers ----------
-const $ = id => document.getElementById(id);
-const num = n => (n == null || isNaN(n)) ? 0 : Number(n);
-const money = n => num(n).toLocaleString('en-KE');
-const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
-// Supabase returns { error } instead of throwing; this makes failed writes (e.g. blocked by RLS) visible.
-const ok = async q => { const { error } = await q; if (error) throw error; };
+        let currentUser = null;
+        let isAdmin = false;
+        let currentTab = 'dashboard';
+        let courses = [];
+        let users = [];
+        let enrollments = [];
+        let quizQuestions = [];
+        let journalEntries = [];
 
-function toast(msg, type = 'info') {
-  const el = document.createElement('div');
-  el.className = 'toast' + (type === 'error' ? ' toast-error' : '');
-  el.textContent = `${{ success: '✅', error: '❌' }[type] || 'ℹ️'} ${msg}`;
-  $('toast-container').appendChild(el);
-  setTimeout(() => el.remove(), 4000);
-}
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const typeClass = type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : '';
+            toast.className = `toast ${typeClass}`;
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            toast.innerHTML = `${icon} ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
 
-const sameDay = (a, b) => a.toDateString() === b.toDateString();
-const sameMonth = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' } [m]));
+        }
 
-function computeRevenue() {
-  const now = new Date();
-  let daily = 0, monthly = 0, total = 0;
-  enrollments.forEach(e => {
-    const amt = num(e.amount_paid);
-    if (amt <= 0) return;
-    const d = new Date(e.enrolled_at);
-    total += amt;
-    if (sameDay(d, now)) daily += amt;
-    if (sameMonth(d, now)) monthly += amt;
-  });
-  return { daily, monthly, total };
-}
+        function safeNumber(val) {
+            return (val !== null && val !== undefined && !isNaN(val)) ? val : 0;
+        }
 
-// ---------- data ----------
-async function loadData() {
-  const res = await Promise.all([
-    sb.from('courses').select('*').order('id'),
-    sb.from('user_profiles').select('*').order('created_at', { ascending: false }),
-    sb.from('enrollments').select('*, user_profiles(email), courses(name)').order('enrolled_at', { ascending: false }),
-    sb.from('quiz_questions').select('*'),
-    sb.from('journal_entries').select('*').order('created_at', { ascending: false })
-  ]);
-  res.forEach(r => r.error && console.error('Load error:', r.error));
-  [courses, users, enrollments, quizQuestions, journalEntries] = res.map(r => r.data || []);
-}
+        function formatCurrency(amount) {
+            const num = safeNumber(amount);
+            return num.toLocaleString('en-KE');
+        }
 
-const refresh = async () => { await loadData(); renderDashboard(); };
+        // ---------- Revenue helpers ----------
+        function isSameDay(d1, d2) {
+            return d1.getFullYear() === d2.getFullYear() &&
+                   d1.getMonth() === d2.getMonth() &&
+                   d1.getDate() === d2.getDate();
+        }
 
-function subscribeRealtime() {
-  const soon = debounce(refresh, 400);
-  ['courses', 'enrollments', 'quiz_questions', 'user_profiles', 'journal_entries'].forEach(t =>
-    sb.channel(t + '-realtime').on('postgres_changes', { event: '*', schema: 'public', table: t }, soon).subscribe());
-}
+        function isSameMonth(d1, d2) {
+            return d1.getFullYear() === d2.getFullYear() &&
+                   d1.getMonth() === d2.getMonth();
+        }
 
-async function init() {
-  try {
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) { location.href = 'admin-login.html'; return; }
-    currentUser = session.user;
+        function computeRevenue() {
+            const now = new Date();
+            let daily = 0, monthly = 0, total = 0;
+            enrollments.forEach(e => {
+                const amt = safeNumber(e.amount_paid);
+                if (amt <= 0) return;
+                total += amt;
+                const d = new Date(e.enrolled_at);
+                if (isSameDay(d, now)) daily += amt;
+                if (isSameMonth(d, now)) monthly += amt;
+            });
+            return { daily, monthly, total };
+        }
 
-    const { data: profile } = await sb.from('user_profiles').select('is_admin').eq('id', currentUser.id).maybeSingle();
-    if (!profile?.is_admin && currentUser.email !== 'admin@meidriveafrica.com') {
-      await sb.auth.signOut();
-      location.href = 'admin-login.html';
-      return;
-    }
-    await loadData();
-    renderDashboard();
-    subscribeRealtime();
-  } catch (e) {
-    console.error('Init error:', e);
-    toast('Error initializing dashboard', 'error');
-  }
-}
+        // ---------- realtime subscriptions ----------
+        function subscribeRealtime() {
+            const coursesChannel = supabase
+                .channel('courses-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, async () => {
+                    await loadData();
+                    if (currentTab === 'courses' || currentTab === 'dashboard') renderDashboard();
+                })
+                .subscribe();
 
-// ---------- render ----------
-const tbl = (heads, rows, empty) => `<div style="overflow-x:auto"><table><thead><tr>${heads.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${
-  rows.length ? rows.join('') : `<tr><td colspan="${heads.length}" class="empty-state">${empty}</td></tr>`}</tbody></table></div>`;
+            const enrollChannel = supabase
+                .channel('enrollments-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, async () => {
+                    await loadData();
+                    if (currentTab === 'enrollments' || currentTab === 'payments' || currentTab === 'dashboard')
+                        renderDashboard();
+                })
+                .subscribe();
 
-const card = (icon, title, body, action = '') => `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px"><h2 style="margin:0"><i class="fas ${icon}"></i> ${title}</h2>${action}</div>${body}</div>`;
-const addBtn = (fn, label) => `<button class="btn-sm btn-primary" onclick="${fn}()">+ ${label}</button>`;
-const rowBtns = (edit, id, table) => `<button class="btn-sm btn-warning" onclick="${edit}(${id})">Edit</button><button class="btn-sm btn-danger" onclick="del('${table}',${id})">Delete</button>`;
-const amountText = e => num(e.amount_paid) > 0 ? `KES ${money(e.amount_paid)}` : 'FREE';
-const who = e => esc(e.user_profiles?.email || 'N/A');
-const what = e => esc(e.courses?.name || 'N/A');
+            const quizChannel = supabase
+                .channel('quiz-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'quiz_questions' }, async () => {
+                    await loadData();
+                    if (currentTab === 'quiz') renderDashboard();
+                })
+                .subscribe();
 
-function renderDashboard() {
-  const rev = computeRevenue();
-  $('app').innerHTML = `<header class="navbar">
-                <div class="logo"><a href="index.html"><span class="logo-icon">M</span> MEI DRIVE <em>Admin</em></a></div>
-                <div class="nav-right">
-                    <a href="index.html" class="view-site-btn"><i class="fas fa-external-link-alt"></i> View site</a>
-                    <span class="who">${escapeHtml(currentUser.email)}</span>
-                    <button onclick="logout()" class="btn-outline">Log out</button>
+            const usersChannel = supabase
+                .channel('users-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'user_profiles' }, async () => {
+                    await loadData();
+                    if (currentTab === 'users') renderDashboard();
+                })
+                .subscribe();
+
+            const journalChannel = supabase
+                .channel('journal-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'journal_entries' }, async () => {
+                    await loadData();
+                    if (currentTab === 'journal' || currentTab === 'dashboard') renderDashboard();
+                })
+                .subscribe();
+
+            window._channels = [coursesChannel, enrollChannel, quizChannel, usersChannel, journalChannel];
+        }
+
+        // ---------- init ----------
+        async function init() {
+            try {
+                const { data: { session } } = await supabase.auth.getSession();
+
+                if (!session) {
+                    if (!window.location.pathname.includes('admin-login.html')) {
+                        window.location.href = 'admin-login.html';
+                    }
+                    return;
+                }
+
+                currentUser = session.user;
+
+                const { data: profile } = await supabase
+                    .from('user_profiles')
+                    .select('is_admin')
+                    .eq('id', currentUser.id)
+                    .maybeSingle();
+
+                if (!profile?.is_admin && currentUser.email !== 'admin@meidriveafrica.com') {
+                    await supabase.auth.signOut();
+                    window.location.href = 'admin-login.html';
+                    return;
+                }
+
+                isAdmin = true;
+                await loadData();
+                renderDashboard();
+                subscribeRealtime();
+            } catch (error) {
+                console.error('Init error:', error);
+                showToast('Error initializing dashboard', 'error');
+            }
+        }
+
+        async function loadData() {
+            try {
+                const [coursesRes, usersRes, enrollRes, quizRes, journalRes] = await Promise.all([
+                    supabase.from('courses').select('*').order('id'),
+                    supabase.from('user_profiles').select('*').order('created_at', { ascending: false }),
+                    supabase.from('enrollments').select('*, user_profiles(email), courses(name)').order('enrolled_at', {
+                        ascending: false
+                    }),
+                    supabase.from('quiz_questions').select('*'),
+                    supabase.from('journal_entries').select('*').order('created_at', { ascending: false })
+                ]);
+                courses = coursesRes.data || [];
+                users = usersRes.data || [];
+                enrollments = enrollRes.data || [];
+                quizQuestions = quizRes.data || [];
+                journalEntries = journalRes.data || [];
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showToast('Error loading data', 'error');
+            }
+        }
+
+        // ---------- render ----------
+        async function renderDashboard() {
+            const rev = computeRevenue();
+
+            document.getElementById('app').innerHTML = `
+            <div class="navbar">
+                <div class="logo"><a href="index.html">MEI DRIVE ADMIN</a></div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <a href="index.html" class="view-site-btn"><i class="fas fa-external-link-alt"></i> View Site</a>
+                    <span style="color:var(--primary);font-size:0.9rem;">${escapeHtml(currentUser.email)}</span>
+                    <button onclick="logout()" class="btn-outline">Logout</button>
                 </div>
-            </header>
-            <div class="shell">
-                <nav class="tabs" aria-label="Admin sections">
-                    ${[['dashboard','fa-gauge','Dashboard'],['courses','fa-book','Courses'],['users','fa-users','Users'],['enrollments','fa-list-check','Enrollments'],['payments','fa-credit-card','Payments'],['quiz','fa-circle-question','Quiz'],['journal','fa-book-open','Journal']]
-                        .map(([k, ic, l]) => `<button class="tab ${currentTab === k ? 'active' : ''}" onclick="setTab('${k}')"><i class="fas ${ic}"></i> ${l}</button>`).join('')}
-                </nav>
-                <main class="main">
-                    <div class="stats-grid">
-                        <div class="stat-card" onclick="setTab('users')"><div class="stat-number">${users.length}</div><div class="stat-label">Users</div></div>
-                        <div class="stat-card" onclick="setTab('courses')"><div class="stat-number">${courses.length}</div><div class="stat-label">Courses</div></div>
-                        <div class="stat-card" onclick="setTab('enrollments')"><div class="stat-number">${enrollments.length}</div><div class="stat-label">Enrollments</div></div>
-                        <div class="stat-card" onclick="setTab('payments')"><div class="stat-number">KES ${formatCurrency(rev.total)}</div><div class="stat-label">Revenue</div></div>
-                        <div class="stat-card" onclick="setTab('quiz')"><div class="stat-number">${quizQuestions.length}</div><div class="stat-label">Quiz questions</div></div>
-                        <div class="stat-card" onclick="setTab('journal')"><div class="stat-number">${journalEntries.length}</div><div class="stat-label">Journal entries</div></div>
+            </div>
+            <div class="container">
+                <div class="stats-grid">
+                    <div class="stat-card" onclick="setTab('users')"><div class="stat-number">${users.length}</div><div>👥 Users</div></div>
+                    <div class="stat-card" onclick="setTab('courses')"><div class="stat-number">${courses.length}</div><div>📚 Courses</div></div>
+                    <div class="stat-card" onclick="setTab('enrollments')"><div class="stat-number">${enrollments.length}</div><div>📋 Enrollments</div></div>
+                    <div class="stat-card" onclick="setTab('payments')"><div class="stat-number">KES ${formatCurrency(rev.total)}</div><div>💰 Revenue</div></div>
+                    <div class="stat-card" onclick="setTab('quiz')"><div class="stat-number">${quizQuestions.length}</div><div>❓ Quiz</div></div>
+                    <div class="stat-card" onclick="setTab('journal')"><div class="stat-number">${journalEntries.length}</div><div>📓 Journal</div></div>
+                </div>
+                <div class="tabs">
+                    <div class="tab ${currentTab === 'dashboard' ? 'active' : ''}" onclick="setTab('dashboard')">📊 Dashboard</div>
+                    <div class="tab ${currentTab === 'courses' ? 'active' : ''}" onclick="setTab('courses')">📚 Courses</div>
+                    <div class="tab ${currentTab === 'users' ? 'active' : ''}" onclick="setTab('users')">👥 Users</div>
+                    <div class="tab ${currentTab === 'enrollments' ? 'active' : ''}" onclick="setTab('enrollments')">📋 Enrollments</div>
+                    <div class="tab ${currentTab === 'payments' ? 'active' : ''}" onclick="setTab('payments')">💰 Payments</div>
+                    <div class="tab ${currentTab === 'quiz' ? 'active' : ''}" onclick="setTab('quiz')">❓ Quiz</div>
+                    <div class="tab ${currentTab === 'journal' ? 'active' : ''}" onclick="setTab('journal')">📓 Journal</div>
+                </div>
+                <div id="tabContent"></div>
+            </div>
+          `;
+            await loadTabContent();
+        }
+
+        async function loadTabContent() {
+            const container = document.getElementById('tabContent');
+            if (!container) return;
+
+            if (currentTab === 'dashboard') {
+                const rev = computeRevenue();
+                container.innerHTML = `
+                    <div class="card">
+                        <h2><i class="fas fa-coins"></i> Revenue Breakdown</h2>
+                        <div class="revenue-grid">
+                            <div class="revenue-box">
+                                <div class="label">Today</div>
+                                <div class="value">KES ${formatCurrency(rev.daily)}</div>
+                            </div>
+                            <div class="revenue-box">
+                                <div class="label">This Month</div>
+                                <div class="value">KES ${formatCurrency(rev.monthly)}</div>
+                            </div>
+                            <div class="revenue-box">
+                                <div class="label">Total</div>
+                                <div class="value">KES ${formatCurrency(rev.total)}</div>
+                            </div>
+                        </div>
                     </div>
-                    <div id="tabContent"></div>
-                </main>
-            </div>`;
-  renderTab();
-}
+                    <div class="card">
+                        <h2><i class="fas fa-chart-line"></i> Recent Enrollments</h2>
+                        <div style="overflow-x:auto;">
+                            <table>
+                                <thead><tr><th>User</th><th>Course</th><th>Amount</th><th>Date</th></tr></thead>
+                                <tbody>${enrollments.slice(0, 10).map(e => `<tr><td>${escapeHtml(e.user_profiles?.email || 'N/A')}</td><td>${escapeHtml(e.courses?.name || 'N/A')}</td><td>${safeNumber(e.amount_paid) > 0 ? `KES ${formatCurrency(e.amount_paid)}` : 'FREE'}</td><td>${new Date(e.enrolled_at).toLocaleDateString()}</td></tr>`).join('') || '<tr><td colspan="4" class="empty-state">No enrollments yet</td></tr>'}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (currentTab === 'courses') {
+                container.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;"><h2><i class="fas fa-book"></i> Manage Courses</h2><button class="btn-sm btn-primary" onclick="showAddCourseModal()">+ Add Course</button></div><div style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Duration</th><th>Actions</th></tr></thead><tbody>${courses.length > 0 ? courses.map(c => `<tr><td>${c.id}</td><td>${escapeHtml(c.name)}</td><td>KES ${formatCurrency(c.price)}</td><td>${escapeHtml(c.duration || '-')}</td><td><button class="btn-sm btn-warning" onclick="editCourse(${c.id})">Edit</button><button class="btn-sm btn-danger" onclick="deleteCourse(${c.id})">Del</button></td></tr>`).join('') : '<tr><td colspan="5" class="empty-state">No courses available</td></tr>'}</tbody></table></div></div>`;
+            } else if (currentTab === 'users') {
+                container.innerHTML = `<div class="card"><h2><i class="fas fa-users"></i> Manage Users</h2><input type="text" class="search-box" id="userSearch" placeholder="Search users..." onkeyup="filterUsers()"><div style="overflow-x:auto;"><table id="usersTable"><thead><tr><th>Email</th><th>Name</th><th>Admin</th><th>Joined</th><th>Actions</th></tr></thead><tbody>${users.length > 0 ? users.map(u => `<tr data-email="${escapeHtml(u.email).toLowerCase()}"><td>${escapeHtml(u.email)}</td><td>${escapeHtml(u.full_name || '-')}</td><td>${u.is_admin ? '✅ Admin' : '👤 User'}</td><td>${new Date(u.created_at).toLocaleDateString()}</td><td><button class="btn-sm btn-warning" onclick="toggleAdmin('${u.id}', ${!u.is_admin})">${u.is_admin ? 'Remove Admin' : 'Make Admin'}</button></td></tr>`).join('') : '<tr><td colspan="5" class="empty-state">No users found</td></tr>'}</tbody></table></div></div>`;
+            } else if (currentTab === 'enrollments') {
+                container.innerHTML = `<div class="card"><h2><i class="fas fa-list"></i> All Enrollments</h2><div style="overflow-x:auto;"><table><thead><tr><th>User</th><th>Course</th><th>Amount</th><th>Date</th></tr></thead><tbody>${enrollments.length > 0 ? enrollments.map(e => `<tr><td>${escapeHtml(e.user_profiles?.email || 'N/A')}</td><td>${escapeHtml(e.courses?.name || 'N/A')}</td><td>${safeNumber(e.amount_paid) > 0 ? `KES ${formatCurrency(e.amount_paid)}` : 'FREE'}</td><td>${new Date(e.enrolled_at).toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">No enrollments</td></tr>'}</tbody></table></div></div>`;
+            } else if (currentTab === 'payments') {
+                const paid = enrollments.filter(e => safeNumber(e.amount_paid) > 0);
+                const total = paid.reduce((s, e) => s + safeNumber(e.amount_paid), 0);
+                container.innerHTML = `<div class="card"><h2><i class="fas fa-credit-card"></i> Payment Summary</h2><div class="stats-grid" style="margin-bottom:1rem;"><div class="stat-card"><div class="stat-number">${paid.length}</div><div>Paid Enrollments</div></div><div class="stat-card"><div class="stat-number">KES ${formatCurrency(total)}</div><div>Total Revenue</div></div></div><div style="overflow-x:auto;"><table><thead><tr><th>User</th><th>Course</th><th>Amount</th><th>Transaction ID</th><th>Date</th></tr></thead><tbody>${paid.length > 0 ? paid.map(e => `<tr><td>${escapeHtml(e.user_profiles?.email || 'N/A')}</td><td>${escapeHtml(e.courses?.name || 'N/A')}</td><td>KES ${formatCurrency(e.amount_paid)}</td><td><code>${escapeHtml(e.transaction_id || '-')}</code></td><td>${new Date(e.enrolled_at).toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="5" class="empty-state">No payments recorded</td></tr>'}</tbody></table></div></div>`;
+            } else if (currentTab === 'quiz') {
+                container.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;"><h2><i class="fas fa-question-circle"></i> Quiz Questions</h2><button class="btn-sm btn-primary" onclick="showAddQuestionModal()">+ Add Question</button></div><div style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Category</th><th>Question</th><th>Actions</th></tr></thead><tbody>${quizQuestions.length > 0 ? quizQuestions.map(q => `<tr><td>${q.id}</td><td>${escapeHtml(q.category || 'General')}</td><td>${escapeHtml((q.question || '').substring(0, 60))}...</td><td><button class="btn-sm btn-warning" onclick="editQuestion(${q.id})">Edit</button><button class="btn-sm btn-danger" onclick="deleteQuestion(${q.id})">Del</button></td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">No questions added yet</td></tr>'}</tbody></table></div></div>`;
+            } else if (currentTab === 'journal') {
+                container.innerHTML = `
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;">
+                            <h2><i class="fas fa-book-open"></i> Journal</h2>
+                            <button class="btn-sm btn-primary" onclick="showAddJournalModal()">+ Add Entry</button>
+                        </div>
+                        ${journalEntries.length > 0 ? `<div class="journal-grid">${journalEntries.map(j => `
+                            <div class="journal-card">
+                                <h3>${escapeHtml(j.title || 'Untitled')}</h3>
+                                <div class="meta">
+                                    <span><i class="fas fa-tag"></i> ${escapeHtml(j.category || 'General')}</span>
+                                    <span><i class="fas fa-calendar"></i> ${new Date(j.created_at).toLocaleDateString()}</span>
+                                </div>
+                                <div class="content">${escapeHtml((j.content || '').substring(0, 220))}${(j.content || '').length > 220 ? '…' : ''}</div>
+                                <div class="actions">
+                                    <button class="btn-sm btn-warning" onclick="editJournal(${j.id})">Edit</button>
+                                    <button class="btn-sm btn-danger" onclick="deleteJournal(${j.id})">Del</button>
+                                </div>
+                            </div>
+                        `).join('')}</div>` : '<div class="empty-state">No journal entries yet</div>'}
+                    </div>
+                `;
+            }
+        }
 
-function renderTab() {
-  const el = $('tabContent');
-  if (!el) return;
-  const rev = computeRevenue();
-  const views = {
-    dashboard: () => card('fa-coins', 'Revenue breakdown', `<div class="revenue-grid">
-        <div class="revenue-box"><div class="label">Today</div><div class="value">KES ${money(rev.daily)}</div></div>
-        <div class="revenue-box"><div class="label">This month</div><div class="value">KES ${money(rev.monthly)}</div></div>
-        <div class="revenue-box"><div class="label">Total</div><div class="value">KES ${money(rev.total)}</div></div></div>`)
-      + card('fa-chart-line', 'Recent enrollments', tbl(['User', 'Course', 'Amount', 'Date'],
-        enrollments.slice(0, 10).map(e => `<tr><td>${who(e)}</td><td>${what(e)}</td><td>${amountText(e)}</td><td>${new Date(e.enrolled_at).toLocaleDateString()}</td></tr>`), 'No enrollments yet')),
+        // ---------- globals for UI ----------
+        window.setTab = (tab) => { currentTab = tab;
+            renderDashboard(); };
+        window.filterUsers = () => {
+            const s = document.getElementById('userSearch')?.value.toLowerCase();
+            document.querySelectorAll('#usersTable tbody tr').forEach(r => {
+                const email = r.dataset.email || '';
+                r.style.display = email.includes(s || '') ? '' : 'none';
+            });
+        };
 
-    courses: () => card('fa-book', 'Manage courses', tbl(['ID', 'Name', 'Price', 'Duration', 'Actions'],
-      courses.map(c => `<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>KES ${money(c.price)}</td><td>${esc(c.duration || '-')}</td><td>${rowBtns('editCourse', c.id, 'courses')}</td></tr>`), 'No courses available'), addBtn('addCourse', 'Add course')),
+        // ----- Course CRUD -----
+        window.showAddCourseModal = () => {
+            document.body.insertAdjacentHTML('beforeend', `<div class="modal active" id="courseModal"><div class="modal-content"><h2>Add Course</h2><input type="text" id="courseName" placeholder="Name" required><input type="number" id="coursePrice" placeholder="Price" value="0" min="0"><input type="text" id="courseDuration" placeholder="Duration"><input type="text" id="courseIcon" placeholder="Icon" value="fa-book"><button class="btn-primary" onclick="saveCourse()">Save</button><button onclick="closeModal()">Cancel</button></div></div>`);
+        };
+        window.saveCourse = async () => {
+            const name = document.getElementById('courseName').value.trim();
+            if (!name) { showToast('Please enter a course name', 'error'); return; }
+            try {
+                const { data: maxId } = await supabase.from('courses').select('id').order('id', { ascending: false })
+                    .limit(1);
+                const newId = (maxId?.[0]?.id || 0) + 1;
+                await supabase.from('courses').insert({
+                    id: newId,
+                    name: name,
+                    price: parseInt(document.getElementById('coursePrice').value) || 0,
+                    duration: document.getElementById('courseDuration').value.trim() || null,
+                    icon: document.getElementById('courseIcon').value.trim() || 'fa-book'
+                });
+                showToast('Course added successfully', 'success');
+                closeModal();
+                await loadData();
+                renderDashboard();
+            } catch (error) {
+                showToast('Error adding course: ' + error.message, 'error');
+            }
+        };
+        window.editCourse = async (id) => {
+            const c = courses.find(c => c.id === id);
+            if (!c) { showToast('Course not found', 'error'); return; }
+            document.body.insertAdjacentHTML('beforeend', `<div class="modal active" id="courseModal"><div class="modal-content"><h2>Edit Course</h2><input type="text" id="courseName" value="${escapeHtml(c.name)}" required><input type="number" id="coursePrice" value="${safeNumber(c.price)}" min="0"><input type="text" id="courseDuration" value="${escapeHtml(c.duration || '')}"><input type="text" id="courseIcon" value="${escapeHtml(c.icon || 'fa-book')}"><button class="btn-primary" onclick="updateCourse(${id})">Update</button><button onclick="closeModal()">Cancel</button></div></div>`);
+        };
+        window.updateCourse = async (id) => {
+            const name = document.getElementById('courseName').value.trim();
+            if (!name) { showToast('Please enter a course name', 'error'); return; }
+            try {
+                await supabase.from('courses').update({
+                    name: name,
+                    price: parseInt(document.getElementById('coursePrice').value) || 0,
+                    duration: document.getElementById('courseDuration').value.trim() || null,
+                    icon: document.getElementById('courseIcon').value.trim() || 'fa-book'
+                }).eq('id', id);
+                showToast('Course updated successfully', 'success');
+                closeModal();
+                await loadData();
+                renderDashboard();
+            } catch (error) {
+                showToast('Error updating course: ' + error.message, 'error');
+            }
+        };
+        window.deleteCourse = async (id) => {
+            if (confirm('Delete this course?')) {
+                try {
+                    await supabase.from('courses').delete().eq('id', id);
+                    showToast('Course deleted', 'success');
+                    await loadData();
+                    renderDashboard();
+                } catch (error) {
+                    showToast('Error deleting course: ' + error.message, 'error');
+                }
+            }
+        };
 
-    users: () => card('fa-users', 'Manage users', `<input type="text" class="search-box" id="userSearch" placeholder="Search users..." oninput="filterUsers()">`
-      + `<div id="usersTable">${tbl(['Email', 'Name', 'Role', 'Joined', 'Actions'],
-      users.map(u => `<tr data-email="${esc(u.email).toLowerCase()}"><td>${esc(u.email)}</td><td>${esc(u.full_name || '-')}</td><td>${u.is_admin ? 'Admin' : 'User'}</td><td>${new Date(u.created_at).toLocaleDateString()}</td><td><button class="btn-sm btn-warning" onclick="toggleAdmin('${esc(u.id)}', ${!u.is_admin})">${u.is_admin ? 'Remove admin' : 'Make admin'}</button></td></tr>`), 'No users found')}</div>`),
+        // ----- Users admin toggle -----
+        window.toggleAdmin = async (uid, make) => {
+            try {
+                await supabase.from('user_profiles').update({ is_admin: make }).eq('id', uid);
+                showToast(`User ${make ? 'is now admin' : 'admin removed'}`, 'success');
+                await loadData();
+                renderDashboard();
+            } catch (error) {
+                showToast('Error updating user: ' + error.message, 'error');
+            }
+        };
 
-    enrollments: () => card('fa-list-check', 'All enrollments', tbl(['User', 'Course', 'Amount', 'Date'],
-      enrollments.map(e => `<tr><td>${who(e)}</td><td>${what(e)}</td><td>${amountText(e)}</td><td>${new Date(e.enrolled_at).toLocaleString()}</td></tr>`), 'No enrollments')),
+        // ----- Quiz CRUD -----
+        window.showAddQuestionModal = () => {
+            document.body.insertAdjacentHTML('beforeend', `<div class="modal active" id="quizModal"><div class="modal-content"><h2>Add Question</h2><select id="qCategory"><option>Road Signs</option><option>Highway Code</option><option>Defensive Driving</option><option>Traffic Rules</option></select><textarea id="qText" placeholder="Question" rows="2" required></textarea><input type="text" id="optA" placeholder="Option A" required><input type="text" id="optB" placeholder="Option B" required><input type="text" id="optC" placeholder="Option C" required><input type="text" id="optD" placeholder="Option D" required><select id="correctOpt"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select><textarea id="qExplanation" placeholder="Explanation" rows="2"></textarea><button class="btn-primary" onclick="saveQuestion()">Save</button><button onclick="closeModal()">Cancel</button></div></div>`);
+        };
+        window.saveQuestion = async () => {
+            const question = document.getElementById('qText').value.trim();
+            if (!question) { showToast('Please enter a question', 'error'); return; }
+            try {
+                await supabase.from('quiz_questions').insert({
+                    category: document.getElementById('qCategory').value,
+                    question: question,
+                    option_a: document.getElementById('optA').value.trim(),
+                    option_b: document.getElementById('optB').value.trim(),
+                    option_c: document.getElementById('optC').value.trim(),
+                    option_d: document.getElementById('optD').value.trim(),
+                    correct_option: parseInt(document.getElementById('correctOpt').value),
+                    explanation: document.getElementById('qExplanation').value.trim() || null
+                });
+                showToast('Question added successfully', 'success');
+                closeModal();
+                await loadData();
+                renderDashboard();
+            } catch (error) {
+                showToast('Error adding question: ' + error.message, 'error');
+            }
+        };
+        window.editQuestion = async (id) => {
+            const q = quizQuestions.find(q => q.id === id);
+            if (!q) { showToast('Question not found', 'error'); return; }
+            document.body.insertAdjacentHTML('beforeend', `<div class="modal active" id="quizModal"><div class="modal-content"><h2>Edit Question</h2><select id="qCategory">${['Road Signs','Highway Code','Defensive Driving','Traffic Rules'].map(c => `<option ${q.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select><textarea id="qText" rows="2" required>${escapeHtml(q.question)}</textarea><input type="text" id="optA" value="${escapeHtml(q.option_a)}" required><input type="text" id="optB" value="${escapeHtml(q.option_b)}" required><input type="text" id="optC" value="${escapeHtml(q.option_c)}" required><input type="text" id="optD" value="${escapeHtml(q.option_d)}" required><select id="correctOpt"><option value="0" ${q.correct_option === 0 ? 'selected' : ''}>A</option><option value="1" ${q.correct_option === 1 ? 'selected' : ''}>B</option><option value="2" ${q.correct_option === 2 ? 'selected' : ''}>C</option><option value="3" ${q.correct_option === 3 ? 'selected' : ''}>D</option></select><textarea id="qExplanation" rows="2">${escapeHtml(q.explanation || '')}</textarea><button class="btn-primary" onclick="updateQuestion(${id})">Update</button><button onclick="closeModal()">Cancel</button></div></div>`);
+        };
+        window.updateQuestion = async (id) => {
+            const question = document.getElementById('qText').value.trim();
+            if (!question) { showToast('Please enter a question', 'error'); return; }
+            try {
+                await supabase.from('quiz_questions').update({
+                    category: document.getElementById('qCategory').value,
+                    question: question,
+                    option_a: document.getElementById('optA').value.trim(),
+                    option_b: document.getElementById('optB').value.trim(),
+                    option_c: document.getElementById('optC').value.trim(),
+                    option_d: document.getElementById('optD').value.trim(),
+                    correct_option: parseInt(document.getElementById('correctOpt').value),
+                    explanation: document.getElementById('qExplanation').value.trim() || null
+                }).eq('id', id);
+                showToast('Question updated successfully', 'success');
+                closeModal();
+                await loadData();
+                renderDashboard();
+            } catch (error) {
+                showToast('Error updating question: ' + error.message, 'error');
+            }
+        };
+        window.deleteQuestion = async (id) => {
+            if (confirm('Delete this question?')) {
+                try {
+                    await supabase.from('quiz_questions').delete().eq('id', id);
+                    showToast('Question deleted', 'success');
+                    await loadData();
+                    renderDashboard();
+                } catch (error) {
+                    showToast('Error deleting question: ' + error.message, 'error');
+                }
+            }
+        };
 
-    payments: () => {
-      const paid = enrollments.filter(e => num(e.amount_paid) > 0);
-      return card('fa-credit-card', 'Payment summary', `<div class="stats-grid">
-        <div class="stat-card"><div class="stat-number">${paid.length}</div><div class="stat-label">Paid enrollments</div></div>
-        <div class="stat-card"><div class="stat-number">KES ${money(rev.total)}</div><div class="stat-label">Total revenue</div></div></div>`
-        + tbl(['User', 'Course', 'Amount', 'Transaction ID', 'Date'],
-          paid.map(e => `<tr><td>${who(e)}</td><td>${what(e)}</td><td>KES ${money(e.amount_paid)}</td><td><code>${esc(e.transaction_id || '-')}</code></td><td>${new Date(e.enrolled_at).toLocaleString()}</td></tr>`), 'No payments recorded'));
-    },
+        // ----- Journal CRUD -----
+        window.showAddJournalModal = () => {
+            document.body.insertAdjacentHTML('beforeend', `
+                <div class="modal active" id="journalModal">
+                    <div class="modal-content">
+                        <h2>Add Journal Entry</h2>
+                        <input type="text" id="journalTitle" placeholder="Title" required>
+                        <select id="journalCategory">
+                            <option>General</option>
+                            <option>Announcement</option>
+                            <option>Lesson Note</option>
+                            <option>Update</option>
+                            <option>Reminder</option>
+                        </select>
+                        <textarea id="journalContent" placeholder="Write your entry..." rows="6" required></textarea>
+                        <button class="btn-primary" onclick="saveJournal()">Save</button>
+                        <button onclick="closeModal()">Cancel</button>
+                    </div>
+                </div>
+            `);
+        };
+        window.saveJournal = async () => {
+            const title = document.getElementById('journalTitle').value.trim();
+            const content = document.getElementById('journalContent').value.trim();
+            if (!title) { showToast('Please enter a title', 'error'); return; }
+            if (!content) { showToast('Please enter some content', 'error'); return; }
+            try {
+                await supabase.from('journal_entries').insert({
+                    title: title,
+                    content: content,
+                    category: document.getElementById('journalCategory').value || 'General'
+                });
+                showToast('Journal entry added', 'success');
+                closeModal();
+                await loadData();
+                renderDashboard();
+            } catch (error) {
+                showToast('Error adding journal entry: ' + error.message, 'error');
+            }
+        };
+        window.editJournal = async (id) => {
+            const j = journalEntries.find(x => x.id === id);
+            if (!j) { showToast('Entry not found', 'error'); return; }
+            const cats = ['General', 'Announcement', 'Lesson Note', 'Update', 'Reminder'];
+            document.body.insertAdjacentHTML('beforeend', `
+                <div class="modal active" id="journalModal">
+                    <div class="modal-content">
+                        <h2>Edit Journal Entry</h2>
+                        <input type="text" id="journalTitle" value="${escapeHtml(j.title || '')}" required>
+                        <select id="journalCategory">
+                            ${cats.map(c => `<option ${j.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+                        <textarea id="journalContent" rows="6" required>${escapeHtml(j.content || '')}</textarea>
+                        <button class="btn-primary" onclick="updateJournal(${id})">Update</button>
+                        <button onclick="closeModal()">Cancel</button>
+                    </div>
+                </div>
+            `);
+        };
+        window.updateJournal = async (id) => {
+            const title = document.getElementById('journalTitle').value.trim();
+            const content = document.getElementById('journalContent').value.trim();
+            if (!title) { showToast('Please enter a title', 'error'); return; }
+            if (!content) { showToast('Please enter some content', 'error'); return; }
+            try {
+                await supabase.from('journal_entries').update({
+                    title: title,
+                    content: content,
+                    category: document.getElementById('journalCategory').value || 'General'
+                }).eq('id', id);
+                showToast('Journal entry updated', 'success');
+                closeModal();
+                await loadData();
+                renderDashboard();
+            } catch (error) {
+                showToast('Error updating journal entry: ' + error.message, 'error');
+            }
+        };
+        window.deleteJournal = async (id) => {
+            if (confirm('Delete this journal entry?')) {
+                try {
+                    await supabase.from('journal_entries').delete().eq('id', id);
+                    showToast('Journal entry deleted', 'success');
+                    await loadData();
+                    renderDashboard();
+                } catch (error) {
+                    showToast('Error deleting journal entry: ' + error.message, 'error');
+                }
+            }
+        };
 
-    quiz: () => card('fa-circle-question', 'Quiz questions', tbl(['ID', 'Category', 'Question', 'Actions'],
-      quizQuestions.map(q => `<tr><td>${q.id}</td><td>${esc(q.category || 'General')}</td><td>${esc((q.question || '').slice(0, 60))}${(q.question || '').length > 60 ? '...' : ''}</td><td>${rowBtns('editQuestion', q.id, 'quiz_questions')}</td></tr>`), 'No questions added yet'), addBtn('addQuestion', 'Add question')),
+        window.closeModal = () => { document.querySelectorAll('.modal').forEach(m => m.remove()); };
+        window.logout = async () => {
+            await supabase.auth.signOut();
+            window.location.href = 'admin-login.html';
+        };
 
-    journal: () => card('fa-book-open', 'Journal', journalEntries.length ? `<div class="journal-grid">${journalEntries.map(j => `
-      <div class="journal-card"><h3>${esc(j.title || 'Untitled')}</h3>
-        <div class="meta"><span><i class="fas fa-tag"></i> ${esc(j.category || 'General')}</span><span><i class="fas fa-calendar"></i> ${new Date(j.created_at).toLocaleDateString()}</span></div>
-        <div class="content">${esc((j.content || '').slice(0, 220))}${(j.content || '').length > 220 ? '…' : ''}</div>
-        <div class="actions">${rowBtns('editJournal', j.id, 'journal_entries')}</div></div>`).join('')}</div>`
-      : '<div class="empty-state">No journal entries yet</div>', addBtn('addJournal', 'Add entry'))
-  };
-  el.innerHTML = (views[currentTab] || views.dashboard)();
-}
+        // Handle unauthenticated access
+        async function checkAuth() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                window.location.href = 'admin-login.html';
+                return false;
+            }
+            return true;
+        }
 
-// ---------- forms (one modal builder for courses, quiz and journal) ----------
-function openForm(title, fields, values, save) {
-  const inputs = fields.map(f => {
-    const v = values[f.key] ?? f.def ?? '';
-    const a = `id="f_${f.key}" aria-label="${esc(f.label)}"`;
-    if (f.options) return `<select ${a}>${f.options.map(([val, text]) => `<option value="${val}" ${String(val) === String(v) ? 'selected' : ''}>${text}</option>`).join('')}</select>`;
-    if (f.rows) return `<textarea ${a} rows="${f.rows}" placeholder="${esc(f.label)}">${esc(v)}</textarea>`;
-    return `<input ${a} type="${f.type || 'text'}" placeholder="${esc(f.label)}" value="${esc(v)}" ${f.min != null ? `min="${f.min}"` : ''}>`;
-  }).join('');
-  document.body.insertAdjacentHTML('beforeend', `<div class="modal active"><div class="modal-content"><h2>${title}</h2>${inputs}<button class="btn-primary" id="formSave">Save</button><button onclick="closeModal()">Cancel</button></div></div>`);
-  $('formSave').onclick = async () => {
-    const btn = $('formSave');
-    btn.disabled = true;
-    try {
-      const vals = {};
-      fields.forEach(f => { vals[f.key] = $('f_' + f.key).value.trim(); });
-      await save(vals);
-      toast('Saved', 'success');
-      closeModal();
-      await refresh();
-    } catch (e) { toast(e.message || 'Save failed', 'error'); btn.disabled = false; }
-  };
-}
-
-const opts = list => list.map(x => [x, x]);
-const need = (v, msg) => { if (!v) throw new Error(msg); };
-const find = (list, id, label) => { const x = list.find(i => i.id === id); if (!x) toast(label + ' not found', 'error'); return x; };
-
-const courseFields = [
-  { key: 'name', label: 'Name' },
-  { key: 'price', label: 'Price (KES)', type: 'number', min: 0, def: 0 },
-  { key: 'duration', label: 'Duration' },
-  { key: 'icon', label: 'Icon (Font Awesome class)', def: 'fa-book' }
-];
-const coursePayload = v => { need(v.name, 'Please enter a course name'); return { name: v.name, price: parseInt(v.price) || 0, duration: v.duration || null, icon: v.icon || 'fa-book' }; };
-
-const quizFields = [
-  { key: 'category', label: 'Category', options: opts(['Road Signs', 'Highway Code', 'Defensive Driving', 'Traffic Rules']) },
-  { key: 'question', label: 'Question', rows: 2 },
-  { key: 'option_a', label: 'Option A' }, { key: 'option_b', label: 'Option B' },
-  { key: 'option_c', label: 'Option C' }, { key: 'option_d', label: 'Option D' },
-  { key: 'correct_option', label: 'Correct option', options: [[0, 'A'], [1, 'B'], [2, 'C'], [3, 'D']], def: 0 },
-  { key: 'explanation', label: 'Explanation', rows: 2 }
-];
-const quizPayload = v => { need(v.question, 'Please enter a question'); return { ...v, correct_option: parseInt(v.correct_option) || 0, explanation: v.explanation || null }; };
-
-const journalFields = [
-  { key: 'title', label: 'Title' },
-  { key: 'category', label: 'Category', options: opts(['General', 'Announcement', 'Lesson Note', 'Update', 'Reminder']) },
-  { key: 'content', label: 'Write your entry...', rows: 6 }
-];
-const journalPayload = v => { need(v.title, 'Please enter a title'); need(v.content, 'Please enter some content'); return { title: v.title, content: v.content, category: v.category || 'General' }; };
-
-// ---------- actions (called from inline handlers) ----------
-Object.assign(window, {
-  setTab: tab => { currentTab = tab; renderDashboard(); },
-  closeModal: () => document.querySelectorAll('.modal').forEach(m => m.remove()),
-  logout: async () => { await sb.auth.signOut(); location.href = 'admin-login.html'; },
-
-  filterUsers: () => {
-    const s = ($('userSearch')?.value || '').toLowerCase();
-    document.querySelectorAll('#usersTable tbody tr[data-email]').forEach(r => { r.style.display = r.dataset.email.includes(s) ? '' : 'none'; });
-  },
-
-  del: async (table, id) => {
-    if (!confirm('Delete this entry? This cannot be undone.')) return;
-    try { await ok(sb.from(table).delete().eq('id', id)); toast('Deleted', 'success'); await refresh(); }
-    catch (e) { toast('Delete failed: ' + e.message, 'error'); }
-  },
-
-  toggleAdmin: async (uid, make) => {
-    if (uid === currentUser.id && !make) return toast('You cannot remove your own admin access', 'error');
-    try { await ok(sb.from('user_profiles').update({ is_admin: make }).eq('id', uid)); toast(make ? 'User is now an admin' : 'Admin removed', 'success'); await refresh(); }
-    catch (e) { toast('Error updating user: ' + e.message, 'error'); }
-  },
-
-  addCourse: () => openForm('Add course', courseFields, {}, async v => {
-    const p = coursePayload(v);
-    const { data } = await sb.from('courses').select('id').order('id', { ascending: false }).limit(1);
-    await ok(sb.from('courses').insert({ id: (data?.[0]?.id || 0) + 1, ...p }));
-  }),
-  editCourse: id => { const c = find(courses, id, 'Course'); if (c) openForm('Edit course', courseFields, c, v => ok(sb.from('courses').update(coursePayload(v)).eq('id', id))); },
-
-  addQuestion: () => openForm('Add question', quizFields, {}, v => ok(sb.from('quiz_questions').insert(quizPayload(v)))),
-  editQuestion: id => { const q = find(quizQuestions, id, 'Question'); if (q) openForm('Edit question', quizFields, q, v => ok(sb.from('quiz_questions').update(quizPayload(v)).eq('id', id))); },
-
-  addJournal: () => openForm('Add journal entry', journalFields, {}, v => ok(sb.from('journal_entries').insert(journalPayload(v)))),
-  editJournal: id => { const j = find(journalEntries, id, 'Entry'); if (j) openForm('Edit journal entry', journalFields, j, v => ok(sb.from('journal_entries').update(journalPayload(v)).eq('id', id))); }
-});
-
-init();
-
-</script>
+        // start
+        checkAuth().then(authenticated => {
+            if (authenticated) {
+                init();
+            }
+        });
+    </script>
 </body>
 </html>
