@@ -146,14 +146,12 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const BACKEND_URL = 'https://meidriveafrica-backend.onrender.com';
 
 /* ============ SITE ROUTES ============
-   MEI DRIVE AFRICA uses root-relative website routes.
-   The Road Journal is served at /journal, NOT /journal.html.
-   Single source of truth: never write literal URLs elsewhere.
+   Using .html file paths so links work on every host (no server rewrites needed).
 */
 const ROUTES = Object.freeze({
   home:    '/',
-  about:   '/about',
-  journal: '/journal',
+  about:   '/about.html',
+  journal: '/journal.html',
   courses: '/#courses-section',
   admin:   '/admin.html'
 });
