@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | MEI DRIVE AFRICA</title>
-    
+
     <!-- ===== FAVICON ===== -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a192f' rx='20'/%3E%3Cpath d='M50 20 L68 35 L62 35 L50 27 L38 35 L32 35 L50 20Z' fill='%2300ff88'/%3E%3Cpath d='M34 42 L66 42 L66 48 L34 48 Z' fill='%2300ff88'/%3E%3Cpath d='M36 50 L64 50 L60 80 L40 80 L36 50Z' fill='%2300ff88' opacity='0.85'/%3E%3Ccircle cx='50' cy='64' r='6' fill='%230a192f'/%3E%3Ctext x='50' y='84' font-size='12' text-anchor='middle' fill='%2300ff88' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E">
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAGrSURBVHgB7VdLjsIwDDWNQOyKD5WwQd2wZ8EOsStnUWBYMEhQqX8lKvXpJGrlpZN2Ho6dxBOw2Ww2my/AJNurZdl/jmFd1zZ5yI+ygk+UD8d2yfL5gB8gWdd1+jAMoP0fSpIkhCFx1es5v/+yEOi67hCGIYwgiqKk67oX+AjGcRwf8CfwwjRNs5hhaZpmL8gFEo7j+C+P44CZ/6wsy08ulzAMQwjDMN+CIHhGm9frBZqm2R3H8ZeWZT0mSfJGlmUx+GEYhjeoG0IhHMcJqqpKMQxjuJPlF7Isy5FyHMffwzCMw3EcYBjG/zHGkGVZMAxD0DRtMQzDv+M4fgUhboL2lUIIMRLFccxtNpsN6SNZliVMCBGGIee2YZp1BBsFQRAy9nK5RM/nU3H7y+VyS9M0h8MhYYJhGMLv9wu2+QUi0ul0QlnTNB+M8ZcofRiGlIqi4LIsUz4ej5zf7/cTTiRJQtfrlc+Y+Q+hmWlZlhTOsvnFGIu+70PEfTweVItzHMdxFEUR3e93evr7/ULZ7/dLqZqm4XQ6hWma0vF4/DcAEdlRg+2X/IIAAAAASUVORK5CYII=">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a192f' rx='20'/%3E%3Cpath d='M50 20 L68 35 L62 35 L50 27 L38 35 L32 35 L50 20Z' fill='%2300ff88'/%3E%3Cpath d='M34 42 L66 42 L66 48 L34 48 Z' fill='%2300ff88'/%3E%3Cpath d='M36 50 L64 50 L60 80 L40 80 L36 50Z' fill='%2300ff88' opacity='0.85'/%3E%3Ccircle cx='50' cy='64' r='6' fill='%230a192f'/%3E%3Ctext x='50' y='84' font-size='12' text-anchor='middle' fill='%2300ff88' font-weight='bold'%3EM%3C/text%3E%3C/svg%3E">
-    
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js">
@@ -282,6 +282,72 @@
             padding: 30px;
             color: #8899aa;
         }
+        /* -------- Revenue breakdown -------- */
+        .revenue-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+        .revenue-box {
+            background: rgba(0, 255, 136, 0.06);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .revenue-box .label {
+            font-size: 0.8rem;
+            color: #8899aa;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .revenue-box .value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        /* -------- Journal -------- */
+        .journal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .journal-card {
+            background: #0f1a2c;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem;
+            transition: 0.2s;
+        }
+        .journal-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .journal-card h3 {
+            color: var(--primary);
+            margin-bottom: 6px;
+            font-size: 1.05rem;
+        }
+        .journal-card .meta {
+            font-size: 0.75rem;
+            color: #8899aa;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .journal-card .content {
+            font-size: 0.9rem;
+            color: #d0d8e0;
+            white-space: pre-wrap;
+            margin-bottom: 10px;
+        }
+        .journal-card .actions {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+        }
     </style>
 </head>
 <body>
@@ -306,6 +372,7 @@
         let users = [];
         let enrollments = [];
         let quizQuestions = [];
+        let journalEntries = [];
 
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
@@ -330,6 +397,32 @@
         function formatCurrency(amount) {
             const num = safeNumber(amount);
             return num.toLocaleString('en-KE');
+        }
+
+        // ---------- Revenue helpers ----------
+        function isSameDay(d1, d2) {
+            return d1.getFullYear() === d2.getFullYear() &&
+                   d1.getMonth() === d2.getMonth() &&
+                   d1.getDate() === d2.getDate();
+        }
+
+        function isSameMonth(d1, d2) {
+            return d1.getFullYear() === d2.getFullYear() &&
+                   d1.getMonth() === d2.getMonth();
+        }
+
+        function computeRevenue() {
+            const now = new Date();
+            let daily = 0, monthly = 0, total = 0;
+            enrollments.forEach(e => {
+                const amt = safeNumber(e.amount_paid);
+                if (amt <= 0) return;
+                total += amt;
+                const d = new Date(e.enrolled_at);
+                if (isSameDay(d, now)) daily += amt;
+                if (isSameMonth(d, now)) monthly += amt;
+            });
+            return { daily, monthly, total };
         }
 
         // ---------- realtime subscriptions ----------
@@ -367,21 +460,29 @@
                 })
                 .subscribe();
 
-            window._channels = [coursesChannel, enrollChannel, quizChannel, usersChannel];
+            const journalChannel = supabase
+                .channel('journal-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'journal_entries' }, async () => {
+                    await loadData();
+                    if (currentTab === 'journal' || currentTab === 'dashboard') renderDashboard();
+                })
+                .subscribe();
+
+            window._channels = [coursesChannel, enrollChannel, quizChannel, usersChannel, journalChannel];
         }
 
         // ---------- init ----------
         async function init() {
             try {
                 const { data: { session } } = await supabase.auth.getSession();
-                
+
                 if (!session) {
                     if (!window.location.pathname.includes('admin-login.html')) {
                         window.location.href = 'admin-login.html';
                     }
                     return;
                 }
-                
+
                 currentUser = session.user;
 
                 const { data: profile } = await supabase
@@ -389,13 +490,13 @@
                     .select('is_admin')
                     .eq('id', currentUser.id)
                     .maybeSingle();
-                    
+
                 if (!profile?.is_admin && currentUser.email !== 'admin@meidriveafrica.com') {
                     await supabase.auth.signOut();
                     window.location.href = 'admin-login.html';
                     return;
                 }
-                
+
                 isAdmin = true;
                 await loadData();
                 renderDashboard();
@@ -408,18 +509,20 @@
 
         async function loadData() {
             try {
-                const [coursesRes, usersRes, enrollRes, quizRes] = await Promise.all([
+                const [coursesRes, usersRes, enrollRes, quizRes, journalRes] = await Promise.all([
                     supabase.from('courses').select('*').order('id'),
                     supabase.from('user_profiles').select('*').order('created_at', { ascending: false }),
                     supabase.from('enrollments').select('*, user_profiles(email), courses(name)').order('enrolled_at', {
                         ascending: false
                     }),
-                    supabase.from('quiz_questions').select('*')
+                    supabase.from('quiz_questions').select('*'),
+                    supabase.from('journal_entries').select('*').order('created_at', { ascending: false })
                 ]);
                 courses = coursesRes.data || [];
                 users = usersRes.data || [];
                 enrollments = enrollRes.data || [];
                 quizQuestions = quizRes.data || [];
+                journalEntries = journalRes.data || [];
             } catch (error) {
                 console.error('Error loading data:', error);
                 showToast('Error loading data', 'error');
@@ -428,8 +531,8 @@
 
         // ---------- render ----------
         async function renderDashboard() {
-            const totalRevenue = enrollments.reduce((sum, e) => sum + safeNumber(e.amount_paid), 0);
-            
+            const rev = computeRevenue();
+
             document.getElementById('app').innerHTML = `
             <div class="navbar">
                 <div class="logo"><a href="index.html">MEI DRIVE ADMIN</a></div>
@@ -444,8 +547,9 @@
                     <div class="stat-card" onclick="setTab('users')"><div class="stat-number">${users.length}</div><div>👥 Users</div></div>
                     <div class="stat-card" onclick="setTab('courses')"><div class="stat-number">${courses.length}</div><div>📚 Courses</div></div>
                     <div class="stat-card" onclick="setTab('enrollments')"><div class="stat-number">${enrollments.length}</div><div>📋 Enrollments</div></div>
-                    <div class="stat-card" onclick="setTab('payments')"><div class="stat-number">KES ${formatCurrency(totalRevenue)}</div><div>💰 Revenue</div></div>
+                    <div class="stat-card" onclick="setTab('payments')"><div class="stat-number">KES ${formatCurrency(rev.total)}</div><div>💰 Revenue</div></div>
                     <div class="stat-card" onclick="setTab('quiz')"><div class="stat-number">${quizQuestions.length}</div><div>❓ Quiz</div></div>
+                    <div class="stat-card" onclick="setTab('journal')"><div class="stat-number">${journalEntries.length}</div><div>📓 Journal</div></div>
                 </div>
                 <div class="tabs">
                     <div class="tab ${currentTab === 'dashboard' ? 'active' : ''}" onclick="setTab('dashboard')">📊 Dashboard</div>
@@ -454,6 +558,7 @@
                     <div class="tab ${currentTab === 'enrollments' ? 'active' : ''}" onclick="setTab('enrollments')">📋 Enrollments</div>
                     <div class="tab ${currentTab === 'payments' ? 'active' : ''}" onclick="setTab('payments')">💰 Payments</div>
                     <div class="tab ${currentTab === 'quiz' ? 'active' : ''}" onclick="setTab('quiz')">❓ Quiz</div>
+                    <div class="tab ${currentTab === 'journal' ? 'active' : ''}" onclick="setTab('journal')">📓 Journal</div>
                 </div>
                 <div id="tabContent"></div>
             </div>
@@ -464,9 +569,37 @@
         async function loadTabContent() {
             const container = document.getElementById('tabContent');
             if (!container) return;
-            
+
             if (currentTab === 'dashboard') {
-                container.innerHTML = `<div class="card"><h2><i class="fas fa-chart-line"></i> Recent Enrollments</h2><div style="overflow-x:auto;"><table><thead><tr><th>User</th><th>Course</th><th>Amount</th><th>Date</th></tr></thead><tbody>${enrollments.slice(0, 10).map(e => `<tr><td>${escapeHtml(e.user_profiles?.email || 'N/A')}</td><td>${escapeHtml(e.courses?.name || 'N/A')}</td><td>${safeNumber(e.amount_paid) > 0 ? `KES ${formatCurrency(e.amount_paid)}` : 'FREE'}</td><td>${new Date(e.enrolled_at).toLocaleDateString()}</td></tr>`).join('') || '<tr><td colspan="4" class="empty-state">No enrollments yet</td></tr>'}</tbody></table></div></div>`;
+                const rev = computeRevenue();
+                container.innerHTML = `
+                    <div class="card">
+                        <h2><i class="fas fa-coins"></i> Revenue Breakdown</h2>
+                        <div class="revenue-grid">
+                            <div class="revenue-box">
+                                <div class="label">Today</div>
+                                <div class="value">KES ${formatCurrency(rev.daily)}</div>
+                            </div>
+                            <div class="revenue-box">
+                                <div class="label">This Month</div>
+                                <div class="value">KES ${formatCurrency(rev.monthly)}</div>
+                            </div>
+                            <div class="revenue-box">
+                                <div class="label">Total</div>
+                                <div class="value">KES ${formatCurrency(rev.total)}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h2><i class="fas fa-chart-line"></i> Recent Enrollments</h2>
+                        <div style="overflow-x:auto;">
+                            <table>
+                                <thead><tr><th>User</th><th>Course</th><th>Amount</th><th>Date</th></tr></thead>
+                                <tbody>${enrollments.slice(0, 10).map(e => `<tr><td>${escapeHtml(e.user_profiles?.email || 'N/A')}</td><td>${escapeHtml(e.courses?.name || 'N/A')}</td><td>${safeNumber(e.amount_paid) > 0 ? `KES ${formatCurrency(e.amount_paid)}` : 'FREE'}</td><td>${new Date(e.enrolled_at).toLocaleDateString()}</td></tr>`).join('') || '<tr><td colspan="4" class="empty-state">No enrollments yet</td></tr>'}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
             } else if (currentTab === 'courses') {
                 container.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;"><h2><i class="fas fa-book"></i> Manage Courses</h2><button class="btn-sm btn-primary" onclick="showAddCourseModal()">+ Add Course</button></div><div style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Duration</th><th>Actions</th></tr></thead><tbody>${courses.length > 0 ? courses.map(c => `<tr><td>${c.id}</td><td>${escapeHtml(c.name)}</td><td>KES ${formatCurrency(c.price)}</td><td>${escapeHtml(c.duration || '-')}</td><td><button class="btn-sm btn-warning" onclick="editCourse(${c.id})">Edit</button><button class="btn-sm btn-danger" onclick="deleteCourse(${c.id})">Del</button></td></tr>`).join('') : '<tr><td colspan="5" class="empty-state">No courses available</td></tr>'}</tbody></table></div></div>`;
             } else if (currentTab === 'users') {
@@ -479,6 +612,29 @@
                 container.innerHTML = `<div class="card"><h2><i class="fas fa-credit-card"></i> Payment Summary</h2><div class="stats-grid" style="margin-bottom:1rem;"><div class="stat-card"><div class="stat-number">${paid.length}</div><div>Paid Enrollments</div></div><div class="stat-card"><div class="stat-number">KES ${formatCurrency(total)}</div><div>Total Revenue</div></div></div><div style="overflow-x:auto;"><table><thead><tr><th>User</th><th>Course</th><th>Amount</th><th>Transaction ID</th><th>Date</th></tr></thead><tbody>${paid.length > 0 ? paid.map(e => `<tr><td>${escapeHtml(e.user_profiles?.email || 'N/A')}</td><td>${escapeHtml(e.courses?.name || 'N/A')}</td><td>KES ${formatCurrency(e.amount_paid)}</td><td><code>${escapeHtml(e.transaction_id || '-')}</code></td><td>${new Date(e.enrolled_at).toLocaleString()}</td></tr>`).join('') : '<tr><td colspan="5" class="empty-state">No payments recorded</td></tr>'}</tbody></table></div></div>`;
             } else if (currentTab === 'quiz') {
                 container.innerHTML = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;"><h2><i class="fas fa-question-circle"></i> Quiz Questions</h2><button class="btn-sm btn-primary" onclick="showAddQuestionModal()">+ Add Question</button></div><div style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Category</th><th>Question</th><th>Actions</th></tr></thead><tbody>${quizQuestions.length > 0 ? quizQuestions.map(q => `<tr><td>${q.id}</td><td>${escapeHtml(q.category || 'General')}</td><td>${escapeHtml((q.question || '').substring(0, 60))}...</td><td><button class="btn-sm btn-warning" onclick="editQuestion(${q.id})">Edit</button><button class="btn-sm btn-danger" onclick="deleteQuestion(${q.id})">Del</button></td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">No questions added yet</td></tr>'}</tbody></table></div></div>`;
+            } else if (currentTab === 'journal') {
+                container.innerHTML = `
+                    <div class="card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;">
+                            <h2><i class="fas fa-book-open"></i> Journal</h2>
+                            <button class="btn-sm btn-primary" onclick="showAddJournalModal()">+ Add Entry</button>
+                        </div>
+                        ${journalEntries.length > 0 ? `<div class="journal-grid">${journalEntries.map(j => `
+                            <div class="journal-card">
+                                <h3>${escapeHtml(j.title || 'Untitled')}</h3>
+                                <div class="meta">
+                                    <span><i class="fas fa-tag"></i> ${escapeHtml(j.category || 'General')}</span>
+                                    <span><i class="fas fa-calendar"></i> ${new Date(j.created_at).toLocaleDateString()}</span>
+                                </div>
+                                <div class="content">${escapeHtml((j.content || '').substring(0, 220))}${(j.content || '').length > 220 ? '…' : ''}</div>
+                                <div class="actions">
+                                    <button class="btn-sm btn-warning" onclick="editJournal(${j.id})">Edit</button>
+                                    <button class="btn-sm btn-danger" onclick="deleteJournal(${j.id})">Del</button>
+                                </div>
+                            </div>
+                        `).join('')}</div>` : '<div class="empty-state">No journal entries yet</div>'}
+                    </div>
+                `;
             }
         }
 
@@ -629,6 +785,97 @@
                     renderDashboard();
                 } catch (error) {
                     showToast('Error deleting question: ' + error.message, 'error');
+                }
+            }
+        };
+
+        // ----- Journal CRUD -----
+        window.showAddJournalModal = () => {
+            document.body.insertAdjacentHTML('beforeend', `
+                <div class="modal active" id="journalModal">
+                    <div class="modal-content">
+                        <h2>Add Journal Entry</h2>
+                        <input type="text" id="journalTitle" placeholder="Title" required>
+                        <select id="journalCategory">
+                            <option>General</option>
+                            <option>Announcement</option>
+                            <option>Lesson Note</option>
+                            <option>Update</option>
+                            <option>Reminder</option>
+                        </select>
+                        <textarea id="journalContent" placeholder="Write your entry..." rows="6" required></textarea>
+                        <button class="btn-primary" onclick="saveJournal()">Save</button>
+                        <button onclick="closeModal()">Cancel</button>
+                    </div>
+                </div>
+            `);
+        };
+        window.saveJournal = async () => {
+            const title = document.getElementById('journalTitle').value.trim();
+            const content = document.getElementById('journalContent').value.trim();
+            if (!title) { showToast('Please enter a title', 'error'); return; }
+            if (!content) { showToast('Please enter some content', 'error'); return; }
+            try {
+                await supabase.from('journal_entries').insert({
+                    title: title,
+                    content: content,
+                    category: document.getElementById('journalCategory').value || 'General'
+                });
+                showToast('Journal entry added', 'success');
+                closeModal();
+                await loadData();
+                renderDashboard();
+            } catch (error) {
+                showToast('Error adding journal entry: ' + error.message, 'error');
+            }
+        };
+        window.editJournal = async (id) => {
+            const j = journalEntries.find(x => x.id === id);
+            if (!j) { showToast('Entry not found', 'error'); return; }
+            const cats = ['General', 'Announcement', 'Lesson Note', 'Update', 'Reminder'];
+            document.body.insertAdjacentHTML('beforeend', `
+                <div class="modal active" id="journalModal">
+                    <div class="modal-content">
+                        <h2>Edit Journal Entry</h2>
+                        <input type="text" id="journalTitle" value="${escapeHtml(j.title || '')}" required>
+                        <select id="journalCategory">
+                            ${cats.map(c => `<option ${j.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+                        <textarea id="journalContent" rows="6" required>${escapeHtml(j.content || '')}</textarea>
+                        <button class="btn-primary" onclick="updateJournal(${id})">Update</button>
+                        <button onclick="closeModal()">Cancel</button>
+                    </div>
+                </div>
+            `);
+        };
+        window.updateJournal = async (id) => {
+            const title = document.getElementById('journalTitle').value.trim();
+            const content = document.getElementById('journalContent').value.trim();
+            if (!title) { showToast('Please enter a title', 'error'); return; }
+            if (!content) { showToast('Please enter some content', 'error'); return; }
+            try {
+                await supabase.from('journal_entries').update({
+                    title: title,
+                    content: content,
+                    category: document.getElementById('journalCategory').value || 'General'
+                }).eq('id', id);
+                showToast('Journal entry updated', 'success');
+                closeModal();
+                await loadData();
+                renderDashboard();
+            } catch (error) {
+                showToast('Error updating journal entry: ' + error.message, 'error');
+            }
+        };
+        window.deleteJournal = async (id) => {
+            if (confirm('Delete this journal entry?')) {
+                try {
+                    await supabase.from('journal_entries').delete().eq('id', id);
+                    showToast('Journal entry deleted', 'success');
+                    await loadData();
+                    renderDashboard();
+                } catch (error) {
+                    showToast('Error deleting journal entry: ' + error.message, 'error');
                 }
             }
         };
