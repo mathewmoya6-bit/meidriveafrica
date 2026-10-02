@@ -141,6 +141,7 @@
         .stat-title { color: var(--text-muted); font-size: 13px; margin-bottom: 4px; }
         .stat-value { font-size: 26px; font-weight: 800; color: var(--primary); }
         .stat-value.gold { color: var(--gold); }
+        .stat-sub { font-size: 0.7rem; color: var(--text-muted); margin-top: 2px; }
 
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
@@ -2128,10 +2129,30 @@
         }
 
         // ============================================================
-        // STATS TAB
+        // STATS TAB — with Today / Month / Total revenue
         // ============================================================
         function renderStats(container) {
+            const now = new Date();
+            const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
             const totalRevenue = allPayments.reduce((sum, p) => sum + (p.amount_paid || 0), 0);
+
+            const todayRevenue = allPayments.reduce((sum, p) => {
+                if (!p.enrolled_at) return sum;
+                const t = new Date(p.enrolled_at).getTime();
+                return t >= startOfToday ? sum + (p.amount_paid || 0) : sum;
+            }, 0);
+
+            const monthRevenue = allPayments.reduce((sum, p) => {
+                if (!p.enrolled_at) return sum;
+                const t = new Date(p.enrolled_at).getTime();
+                return t >= startOfMonth ? sum + (p.amount_paid || 0) : sum;
+            }, 0);
+
+            const paidCountToday = allPayments.filter(p => p.enrolled_at && new Date(p.enrolled_at).getTime() >= startOfToday).length;
+            const paidCountMonth = allPayments.filter(p => p.enrolled_at && new Date(p.enrolled_at).getTime() >= startOfMonth).length;
+
             const totalEnrollments = allEnrollments.length;
             const totalUsers = allUsers.length;
             const totalCourses = allCourses.length;
@@ -2145,33 +2166,67 @@
 
             container.innerHTML = `
                 <div class="stats-grid">
-                    <div class="stat-card"><div class="stat-title">Total Users</div><div class="stat-value">${totalUsers}</div></div>
-                    <div class="stat-card"><div class="stat-title">Courses</div><div class="stat-value">${totalCourses}</div></div>
-                    <div class="stat-card"><div class="stat-title">Units / Lessons</div><div class="stat-value">${totalUnits}</div></div>
-                    <div class="stat-card"><div class="stat-title">Quiz Questions</div><div class="stat-value">${totalQuiz}</div></div>
-                    <div class="stat-card"><div class="stat-title">Journal Articles</div><div class="stat-value">${totalArticles}</div></div>
-                    <div class="stat-card"><div class="stat-title">Resources</div><div class="stat-value">${totalResources}</div></div>
-                    <div class="stat-card"><div class="stat-title">Enrollments</div><div class="stat-value">${totalEnrollments}</div></div>
-                    <div class="stat-card"><div class="stat-title">Total Revenue</div><div class="stat-value">KES ${totalRevenue.toLocaleString()}</div></div>
-                    ${hasEncyclopedia ? `
-                        <div class="stat-card gold-stat" style="border-color:rgba(255,215,0,0.3);">
-                            <div class="stat-title">⭐ Premium Course</div>
-                            <div class="stat-value gold">Encyclopedia</div>
-                            <div style="font-size:0.7rem;color:var(--text-muted);">${encyclopediaUnits} volumes loaded</div>
-                        </div>
-                    ` : ''}
+                    <div class="stat-card">
+                        <div class="stat-title">Total Users</div>
+                        <div class="stat-value">${totalUsers}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Courses</div>
+                        <div class="stat-value">${totalCourses}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Units / Lessons</div>
+                        <div class="stat-value">${totalUnits}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Quiz Questions</div>
+                        <div class="stat-value">${totalQuiz}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Journal Articles</div>
+                        <div class="stat-value">${totalArticles}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Resources</div>
+                        <div class="stat-value">${totalResources}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">Enrollments</div>
+                        <div class="stat-value">${totalEnrollments}</div>
+                    </div>
                 </div>
+
+                <h2 style="margin:1.5rem 0 0.8rem;font-size:1.2rem;"><i class="fas fa-coins" style="color:var(--primary);"></i> Revenue</h2>
+                <div class="stats-grid">
+                    <div class="stat-card" style="border-color:rgba(0,255,136,0.35);">
+                        <div class="stat-title">Today's Revenue</div>
+                        <div class="stat-value">KES ${todayRevenue.toLocaleString()}</div>
+                        <div class="stat-sub">${paidCountToday} payment${paidCountToday === 1 ? '' : 's'} today</div>
+                    </div>
+                    <div class="stat-card" style="border-color:rgba(0,255,136,0.35);">
+                        <div class="stat-title">This Month's Revenue</div>
+                        <div class="stat-value">KES ${monthRevenue.toLocaleString()}</div>
+                        <div class="stat-sub">${paidCountMonth} payment${paidCountMonth === 1 ? '' : 's'} this month</div>
+                    </div>
+                    <div class="stat-card" style="border-color:rgba(0,255,136,0.35);">
+                        <div class="stat-title">Total Revenue</div>
+                        <div class="stat-value">KES ${totalRevenue.toLocaleString()}</div>
+                        <div class="stat-sub">${allPayments.length} payment${allPayments.length === 1 ? '' : 's'} all time</div>
+                    </div>
+                </div>
+
                 <div class="card">
                     <h2><i class="fas fa-database"></i> System Status</h2>
                     <p>✅ Real-time sync active — changes appear instantly</p>
                     <p>✅ Supabase Single Source of Truth</p>
-                    <p>✅ ${allPayments.length} payments processed</p>
+                    <p>✅ ${allPayments.length} payments processed · Today: ${paidCountToday} · This month: ${paidCountMonth}</p>
                     <p>✅ ${allEnrollments.length} active enrollments</p>
                     <p>✅ ${hasEncyclopedia ? '⭐ Professional Driver\'s Encyclopedia is ACTIVE' : '📚 Encyclopedia not loaded'}</p>
                     <p>✅ ${encyclopediaUnits} of 9 volumes loaded for Encyclopedia</p>
                     <p>✅ ${totalResources} resources available</p>
                     <p>✅ ${totalArticles} journal articles published</p>
                 </div>
+
                 <div class="card">
                     <h2><i class="fas fa-image"></i> Storage Buckets</h2>
                     <p><code>course-images</code> — used for course & unit images</p>
@@ -2181,6 +2236,7 @@
                         Admin can upload/update images when creating or editing courses, units and quiz questions.
                     </p>
                 </div>
+
                 ${renderResourcesPanel()}
             `;
         }
