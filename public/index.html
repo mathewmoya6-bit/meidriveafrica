@@ -60,12 +60,6 @@
         .logo span { color: var(--primary); }
 
         .nav-links { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-        .nav-links button {
-            background: transparent; border: none; color: #a0b3d9;
-            padding: 8px 14px; border-radius: 50px; cursor: pointer;
-            transition: 0.2s; font-weight: 500; font-size: 0.9rem;
-        }
-        .nav-links button:hover { background: rgba(0, 255, 136, 0.1); color: var(--primary); }
         .nav-links a.nav-link {
             color: var(--text-muted); padding: 8px 14px; border-radius: 50px;
             font-weight: 500; font-size: 0.9rem; transition: 0.2s;
@@ -81,51 +75,8 @@
         .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 255, 136, 0.3); }
         .btn-outline { border: 1px solid var(--primary); color: var(--primary); background: transparent; }
         .btn-outline:hover { background: rgba(0, 255, 136, 0.1); }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        .btn-loading { position: relative; color: transparent !important; }
-        .btn-loading::after {
-            content: ""; position: absolute; width: 16px; height: 16px;
-            top: 50%; left: 50%; margin-left: -8px; margin-top: -8px;
-            border: 2px solid rgba(0, 0, 0, 0.2); border-top-color: #0a192f;
-            border-radius: 50%; animation: spin 0.6s linear infinite;
-        }
 
         .mobile-menu { display: none; font-size: 1.5rem; cursor: pointer; color: var(--primary); }
-
-        .hero { text-align: center; padding: 130px 20px 60px; }
-        .hero h1 { font-size: 3rem; margin-bottom: 1rem; line-height: 1.2; }
-        .hero h1 span { color: var(--primary); }
-        .hero p { font-size: 1.1rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 1.5rem; }
-
-        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
-        .stats-bar {
-            background: var(--card-bg); backdrop-filter: blur(10px);
-            padding: 1.5rem; display: flex; justify-content: space-around;
-            flex-wrap: wrap; gap: 1.5rem; text-align: center;
-            border-radius: 20px; margin-bottom: 2rem; border: 1px solid var(--border);
-        }
-        .stat-item h3 { font-size: 2rem; color: var(--primary); }
-        .stat-item p { color: var(--text-muted); font-size: 0.9rem; }
-
-        .section-title { text-align: center; font-size: 1.8rem; margin: 2rem 0; scroll-margin-top: 90px; }
-        .section-title span { color: var(--primary); }
-
-        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
-        .card {
-            background: var(--card-bg); backdrop-filter: blur(10px);
-            border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem;
-            transition: 0.2s; cursor: pointer; display: flex; flex-direction: column;
-        }
-        .card:hover { border-color: var(--primary); transform: translateY(-3px); }
-        .card i { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
-        .card h3 { font-size: 1.2rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .card p { color: var(--text-muted); font-size: 0.9rem; flex: 1; margin-bottom: 0.5rem; }
-        .course-price { font-size: 1.3rem; font-weight: 800; color: var(--primary); margin: 0.5rem 0; }
-        .badge {
-            display: inline-block; background: rgba(0, 255, 136, 0.2); color: var(--primary);
-            font-size: 0.7rem; padding: 4px 10px; border-radius: 50px; margin-left: 8px;
-        }
-        .card .btn { align-self: flex-start; margin-top: 0.5rem; }
 
         .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1100; }
         .toast {
@@ -187,34 +138,10 @@
             content: ""; flex: 1; height: 1px; background: var(--border);
         }
 
-        .payment-modal {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0, 0, 0, 0.95); backdrop-filter: blur(8px);
-            z-index: 2000; display: flex; align-items: center; justify-content: center;
-        }
-        .payment-card {
-            background: #0d2137; border-radius: 28px; padding: 2rem;
-            max-width: 450px; width: 90%; border: 1px solid var(--primary); text-align: center;
-        }
-        .payment-card .mpesa-logo { font-size: 3rem; color: #00ff88; margin-bottom: 1rem; }
-        .phone-input {
-            display: flex; gap: 10px; align-items: center; background: #0f1a2c;
-            border: 1px solid var(--border); border-radius: 12px; padding: 5px 15px; margin: 15px 0;
-        }
-        .phone-input span { color: var(--primary); font-weight: bold; }
-        .phone-input input {
-            border: none; margin: 0; padding: 12px 0; background: transparent;
-            color: white; width: 100%; font-size: 16px;
-        }
-        .phone-input input:focus { outline: none; }
-
         footer { text-align: center; padding: 2rem; border-top: 1px solid var(--border); color: var(--text-muted); margin-top: 3rem; }
         .footer-links { display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; margin-bottom: 0.8rem; }
         .footer-links a { color: var(--text-muted); font-size: 0.9rem; transition: 0.2s; }
         .footer-links a:hover { color: var(--primary); }
-
-        .empty-state { text-align: center; padding: 40px; color: var(--text-muted); }
-        .empty-state i { font-size: 3rem; color: var(--primary); margin-bottom: 1rem; }
 
         :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
@@ -222,13 +149,10 @@
         @keyframes spin { to { transform: rotate(360deg); } }
 
         @media (max-width: 768px) {
-            .hero h1 { font-size: 2rem; }
             .mobile-menu { display: block; }
             .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding: 1rem 0; }
             .nav-links.show { display: flex; }
-            .grid { grid-template-columns: 1fr; }
             .auth-modal { margin: 1rem; padding: 1.5rem; }
-            .stats-bar { flex-direction: column; gap: 1rem; }
         }
 
         /* ============ LANDING / REDIRECT STYLES ============ */
@@ -281,7 +205,6 @@
     <script>
         const SUPABASE_URL = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
-        const BACKEND_URL = 'https://meidriveafrica-backend.onrender.com';
 
         const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
             auth: {
@@ -291,30 +214,89 @@
             }
         });
 
-        let courses = [];
-        let currentUser = null;
-        let userEnrollments = {};
-        let pendingCourse = null;
-        let paymentInterval = null;
-        let enrollingCourseId = null;
-        let processingPayment = false;
-
-        // Redirect target (change if your About page uses a different filename)
+        // ============ REDIRECT TARGET ============
+        // Change this if your About page has a different filename.
         const REDIRECT_TARGET = 'about.html';
 
-        // ============================================
-        // SAFE HELPERS
-        // ============================================
-        function safeString(str) { return str || ''; }
+        // ============ IMMEDIATE REDIRECT ============
+        // Fire the redirect right away — do not wait for Supabase or auth.
+        // We still render a fallback landing in case the redirect is blocked.
+        (function immediateRedirect() {
+            try {
+                // Use replace so back-button doesn't bounce back here
+                window.location.replace(REDIRECT_TARGET);
+            } catch (e) {
+                console.warn('Redirect failed:', e);
+            }
+        })();
 
-        function safeNumber(num) {
-            return (num !== null && num !== undefined && !isNaN(num)) ? num : 0;
+        // ============ FALLBACK LANDING (only visible if redirect is slow) ============
+        function renderLanding() {
+            const app = document.getElementById('app');
+            if (!app) return;
+            app.innerHTML = `
+                <nav class="navbar">
+                    <div class="nav-container">
+                        <a class="logo" href="about.html">
+                            <div class="logo-icon">M</div>
+                            <span class="logo-full">MEI DRIVE <span>AFRICA</span></span>
+                        </a>
+                        <div class="mobile-menu" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+                        <div class="nav-links" id="navLinks">
+                            <a class="nav-link active" href="about.html"><i class="fas fa-circle-info"></i> About Us</a>
+                            <a class="nav-link" href="journal.html"><i class="fas fa-book-open"></i> Road Journal</a>
+                            <div id="authButtons"></div>
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="landing-wrap">
+                    <div class="logo-icon">M</div>
+                    <h1>MEI DRIVE <span>AFRICA</span></h1>
+                    <p><span class="spinner"></span> Redirecting to About Us…</p>
+                    <div class="landing-actions">
+                        <a class="btn btn-primary" href="about.html"><i class="fas fa-circle-info"></i> About Us</a>
+                        <a class="btn btn-outline" href="journal.html"><i class="fas fa-book-open"></i> Road Journal</a>
+                    </div>
+                    <div class="redirect-note">
+                        Not redirected? <a href="about.html" style="color: var(--primary); font-weight: 600;">Click here</a>.
+                    </div>
+                </div>
+
+                <footer>
+                    <div class="footer-links">
+                        <a href="about.html">About Us</a>
+                        <a href="journal.html">Road Journal</a>
+                    </div>
+                    © 2026 MEI DRIVE AFRICA | Drive Safe, Arrive Alive
+                </footer>
+            `;
+            updateAuthUI();
         }
 
-        function formatCurrency(amount) {
-            return safeNumber(amount).toLocaleString('en-KE');
+        function updateAuthUI() {
+            const container = document.getElementById('authButtons');
+            if (!container) return;
+            // If Supabase session already loaded, show logged in state
+            if (window._currentUser) {
+                container.innerHTML = `
+                    <span style="color: var(--primary);">👋 ${escapeHtml(window._currentUser.email?.split('@')[0])}</span>
+                    <button onclick="logout()" class="btn-outline" style="padding: 6px 16px;">Logout</button>
+                    <a href="admin.html"><button class="btn-primary" style="padding: 6px 16px;"><i class="fas fa-crown"></i> Admin</button></a>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="showAuthModal('login')" class="btn-outline">Login</button>
+                    <button onclick="showAuthModal('signup')" class="btn-primary">Sign Up</button>
+                `;
+            }
         }
 
+        function toggleMobileMenu() {
+            document.getElementById('navLinks')?.classList.toggle('show');
+        }
+
+        // ============ SAFE HELPERS ============
         function escapeHtml(str) {
             if (!str) return '';
             return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
@@ -322,6 +304,7 @@
 
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const toast = document.createElement('div');
             const typeClass = type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : type === 'warning' ? 'toast-warning' : '';
             toast.className = `toast ${typeClass}`;
@@ -331,31 +314,11 @@
             setTimeout(() => toast.remove(), 5000);
         }
 
-        function setButtonLoading(button, loading) {
-            if (!button) return;
-            if (loading) {
-                button.classList.add('btn-loading');
-                button.disabled = true;
-            } else {
-                button.classList.remove('btn-loading');
-                button.disabled = false;
-            }
-        }
-
-        function formatPhone(phone) {
-            let cleaned = phone.replace(/\D/g, '');
-            if (cleaned.startsWith('0')) cleaned = '254' + cleaned.slice(1);
-            else if (cleaned.startsWith('+254')) cleaned = cleaned.substring(1);
-            else if (!cleaned.startsWith('254')) cleaned = '254' + cleaned;
-            return cleaned;
-        }
-
-        // ============================================
-        // AUTH
-        // ============================================
+        // ============ AUTH (kept for other pages) ============
         function showAuthModal(mode = 'login') {
             const modal = document.getElementById('authModal');
             const content = document.getElementById('authModalContent');
+            if (!modal || !content) return;
 
             if (mode === 'login') {
                 content.innerHTML = `
@@ -370,8 +333,6 @@
                         <button type="submit" class="btn-auth" id="loginBtn">Login</button>
                     </form>
                     <div class="auth-footer">Don't have an account? <span onclick="showAuthModal('signup')">Sign Up</span></div>
-                    <div class="divider">or</div>
-                    <div class="auth-footer"><span onclick="closeAuthModal()">Continue as Guest</span></div>
                 `;
             } else {
                 content.innerHTML = `
@@ -389,15 +350,13 @@
                         <button type="submit" class="btn-auth" id="signupBtn">Sign Up</button>
                     </form>
                     <div class="auth-footer">Already have an account? <span onclick="showAuthModal('login')">Login</span></div>
-                    <div class="divider">or</div>
-                    <div class="auth-footer"><span onclick="closeAuthModal()">Continue as Guest</span></div>
                 `;
             }
             modal.classList.add('active');
         }
 
         function closeAuthModal() {
-            document.getElementById('authModal').classList.remove('active');
+            document.getElementById('authModal')?.classList.remove('active');
         }
 
         async function handleLogin() {
@@ -405,14 +364,19 @@
             const password = document.getElementById('loginPassword')?.value;
             const btn = document.getElementById('loginBtn');
             if (!email || !password) { showToast('Please enter email and password', 'error'); return; }
-            setButtonLoading(btn, true);
+            btn.disabled = true; btn.textContent = 'Logging in…';
             try {
                 const { error } = await supabase.auth.signInWithPassword({ email, password });
                 if (error) throw error;
                 showToast('Login successful!', 'success');
                 closeAuthModal();
-                await initializeApp();
-            } catch (error) { showToast(error.message, 'error'); } finally { setButtonLoading(btn, false); }
+                window._currentUser = (await supabase.auth.getUser()).data.user;
+                updateAuthUI();
+            } catch (error) {
+                showToast(error.message, 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Login';
+            }
         }
 
         async function handleSignup() {
@@ -422,193 +386,47 @@
             const btn = document.getElementById('signupBtn');
             if (!email || !password) { showToast('Please enter email and password', 'error'); return; }
             if (password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
-            setButtonLoading(btn, true);
+            btn.disabled = true; btn.textContent = 'Creating…';
             try {
                 const { error } = await supabase.auth.signUp({
-                    email,
-                    password,
+                    email, password,
                     options: { data: { full_name: fullName || email.split('@')[0] } }
                 });
                 if (error) throw error;
                 showToast('Account created! Please verify your email.', 'success');
                 closeAuthModal();
-            } catch (error) { showToast(error.message, 'error'); } finally { setButtonLoading(btn, false); }
+            } catch (error) {
+                showToast(error.message, 'error');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Sign Up';
+            }
         }
 
         async function logout() {
             await supabase.auth.signOut();
-            await initializeApp();
-            showToast('Logged out', 'success');
+            window._currentUser = null;
+            window.location.replace('about.html');
         }
 
-        // ============================================
-        // DATA LOADING
-        // ============================================
-        async function loadCourses() {
-            try {
-                const { data, error } = await supabase.from('courses').select('*').order('id');
-                if (error) throw error;
-                courses = data || [];
-            } catch (error) {
-                console.error('Error loading courses:', error);
-                courses = [];
-            }
-        }
+        // ============ INIT ============
+        // 1. Render fallback immediately (in case redirect is slow / blocked)
+        renderLanding();
 
-        async function loadUserEnrollments() {
-            if (!currentUser) return;
-            try {
-                const { data, error } = await supabase
-                    .from('enrollments')
-                    .select('course_id')
-                    .eq('user_id', currentUser.id)
-                    .eq('status', 'active');
-                if (error && error.code !== 'PGRST301') throw error;
-                userEnrollments = {};
-                (data || []).forEach(e => { userEnrollments[e.course_id] = true; });
-            } catch (error) {
-                console.error('Error loading enrollments:', error);
-                userEnrollments = {};
-            }
-        }
-
-        async function loadUser() {
-            try {
-                const { data: { session } } = await supabase.auth.getSession();
-                currentUser = session?.user || null;
-                if (currentUser) await loadUserEnrollments();
-                else userEnrollments = {};
-            } catch (error) {
-                currentUser = null;
-                userEnrollments = {};
-            }
-        }
-
-        // ============================================
-        // RENDER LANDING (redirect-only)
-        // ============================================
-        function renderLanding() {
-            document.getElementById('app').innerHTML = `
-                <nav class="navbar">
-                    <div class="nav-container">
-                        <a class="logo" href="about.html">
-                            <div class="logo-icon">M</div>
-                            <span class="logo-full">MEI DRIVE <span>AFRICA</span></span>
-                        </a>
-                        <div class="mobile-menu" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
-                        <div class="nav-links" id="navLinks">
-                            <a class="nav-link" href="about.html"><i class="fas fa-circle-info"></i> About Us</a>
-                            <a class="nav-link" href="journal.html"><i class="fas fa-book-open"></i> Road Journal</a>
-                            <div id="authButtons"></div>
-                        </div>
-                    </div>
-                </nav>
-
-                <div class="landing-wrap">
-                    <div class="logo-icon">M</div>
-                    <h1>MEI DRIVE <span>AFRICA</span></h1>
-                    <p>
-                        <span class="spinner"></span>
-                        Taking you to <strong>About Us</strong>…
-                    </p>
-                    <div class="landing-actions">
-                        <a class="btn btn-primary" href="about.html">
-                            <i class="fas fa-circle-info"></i> About Us
-                        </a>
-                        <a class="btn btn-outline" href="journal.html">
-                            <i class="fas fa-book-open"></i> Road Journal
-                        </a>
-                    </div>
-                    <div class="redirect-note">
-                        If you are not redirected automatically,
-                        <a href="about.html" style="color: var(--primary); font-weight: 600;">click here</a>.
-                    </div>
-                </div>
-
-                <footer>
-                    <div class="footer-links">
-                        <a href="about.html">About Us</a>
-                        <a href="journal.html">Road Journal</a>
-                    </div>
-                    © 2026 MEI DRIVE AFRICA | Drive Safe, Arrive Alive
-                </footer>
-            `;
-
+        // 2. Load user session in the background — does NOT block redirect
+        supabase.auth.getSession().then(({ data }) => {
+            window._currentUser = data?.session?.user || null;
             updateAuthUI();
-        }
+        }).catch(() => {
+            window._currentUser = null;
+        });
 
-        function updateAuthUI() {
-            const container = document.getElementById('authButtons');
-            if (!container) return;
-            if (currentUser) {
-                container.innerHTML = `
-                    <span style="color: var(--primary);">👋 ${escapeHtml(currentUser.email?.split('@')[0])}</span>
-                    <button onclick="logout()" class="btn-outline" style="padding: 6px 16px;">Logout</button>
-                    <a href="admin.html"><button class="btn-primary" style="padding: 6px 16px;"><i class="fas fa-crown"></i> Admin</button></a>
-                `;
-            } else {
-                container.innerHTML = `
-                    <button onclick="showAuthModal('login')" class="btn-outline">Login</button>
-                    <button onclick="showAuthModal('signup')" class="btn-primary">Sign Up</button>
-                `;
-            }
-        }
-
-        function toggleMobileMenu() {
-            document.getElementById('navLinks')?.classList.toggle('show');
-        }
-
-        // ============================================
-        // REALTIME SUBSCRIPTIONS
-        // (kept for other pages that import this file's scripts; safe to keep)
-        // ============================================
-        function subscribeRealtime() {
-            if (window._channels) window._channels.forEach(ch => supabase.removeChannel(ch));
-
-            const coursesChannel = supabase
-                .channel('public-courses-changes')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, async () => {
-                    await loadCourses();
-                })
-                .subscribe();
-
-            const enrollmentsChannel = supabase
-                .channel('public-enrollments-changes')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, async () => {
-                    if (currentUser) await loadUserEnrollments();
-                })
-                .subscribe();
-
-            window._channels = [coursesChannel, enrollmentsChannel];
-        }
-
-        // ============================================
-        // INIT — load session then redirect
-        // ============================================
-        async function initializeApp() {
-            renderLanding();
-            await loadUser();
-            renderLanding();
-            subscribeRealtime();
-
-            // Auto-redirect to About Us after a brief moment
-            setTimeout(() => {
-                // Only redirect if we're still on this page
-                if (document.getElementById('app')) {
-                    window.location.replace(REDIRECT_TARGET);
-                }
-            }, 900);
-        }
-
+        // ============ EXPOSE TO WINDOW ============
         window.toggleMobileMenu = toggleMobileMenu;
         window.showAuthModal = showAuthModal;
         window.closeAuthModal = closeAuthModal;
         window.handleLogin = handleLogin;
         window.handleSignup = handleSignup;
         window.logout = logout;
-        window.loadCourses = loadCourses;
-
-        initializeApp();
     </script>
 </body>
 </html>
