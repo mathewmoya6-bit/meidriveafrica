@@ -1,0 +1,11 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/about",   "destination": "/about.html" },
+    { "source": "/journal", "destination": "/journal.html" },
+    { "source": "/admin",   "destination": "/admin.html" },
+    { "source": "/course",  "destination": "/course.html" },
+    { "source": "/privacy-policy", "destination": "/privacy-policy.html" }
+  ]
+}
