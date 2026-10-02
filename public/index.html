@@ -155,29 +155,34 @@ function formatPhone(raw) {
   return '254' + p;
 }
 
-// fetch with timeout + one retry; Render free tier can take ~50s to wake up.
-async function api(path, options = {}, { timeout = 60000, retries = 1 } = {}) {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// The backend's default callback URL is /api/payments/mpesa/callback, so that mount is tried first.
+// If the route 404s, the older /api/v1/payments mount is tried, and whichever works is remembered.
+const PAYMENT_BASES = ['/api/payments', '/api/v1/payments'];
+let paymentBase = PAYMENT_BASES[0];
+
+// Returns { ok, status, data }. Retries once on network errors and 502/503/504 (Render waking up).
+async function payApi(route, options = {}, timeout = 60000) {
   let lastErr;
-  for (let i = 0; i <= retries; i++) {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), timeout);
-    try {
-      const res = await fetch(BACKEND_URL + path, { ...options, signal: ctrl.signal });
-      clearTimeout(t);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const err = new Error(data.error || `Server error (${res.status})`);
-        err.status = res.status;
-        // 502/503/504 = server waking up, so retry; other errors are final
-        if (![502, 503, 504].includes(res.status)) throw err;
-        lastErr = err;
-      } else return data;
-    } catch (e) {
-      clearTimeout(t);
-      if (e.status && ![502, 503, 504].includes(e.status)) throw e;
-      lastErr = e;
+  for (const base of [paymentBase, ...PAYMENT_BASES.filter(b => b !== paymentBase)]) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeout);
+      try {
+        const res = await fetch(BACKEND_URL + base + route, { ...options, signal: ctrl.signal });
+        clearTimeout(t);
+        if (res.status === 404) { lastErr = new Error('Payment route not found on server'); break; }
+        if ([502, 503, 504].includes(res.status)) { lastErr = new Error(`Server unavailable (${res.status})`); await sleep(3000); continue; }
+        const data = await res.json().catch(() => ({}));
+        paymentBase = base;
+        return { ok: res.ok, status: res.status, data };
+      } catch (e) {
+        clearTimeout(t);
+        lastErr = e;
+        if (attempt === 0) await sleep(3000);
+      }
     }
-    if (i < retries) await new Promise(r => setTimeout(r, 3000));
   }
   const offline = lastErr?.name === 'AbortError' || lastErr instanceof TypeError;
   throw new Error(offline
@@ -267,6 +272,15 @@ async function loadUser() {
 }
 
 // ---------- enrollment & payment ----------
+async function createEnrollment(course, amountPaid, transactionId) {
+  const { error } = await sb.from('enrollments').insert({
+    user_id: currentUser.id, course_id: course.id, amount_paid: amountPaid,
+    transaction_id: transactionId, status: 'active', enrolled_at: new Date().toISOString()
+  });
+  if (error && error.code !== '23505') throw error; // 23505 = already enrolled
+  userEnrollments[course.id] = true;
+}
+
 async function enrollCourse(courseId) {
   if (enrollingCourseId === courseId) return;
   if (!currentUser) { showToast('Please log in to enroll', 'info'); return showAuthModal('login'); }
@@ -278,14 +292,9 @@ async function enrollCourse(courseId) {
   enrollingCourseId = courseId;
   renderHome();
   try {
-    await api('/api/v1/enroll', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId: currentUser.id, courseId, amount: 0, transactionId: null })
-    });
-    userEnrollments[courseId] = true;
+    await createEnrollment(course, 0, null);
     showToast(`Enrolled in "${course.name}"`, 'success');
-  } catch (e) { showToast(e.message, 'error'); }
+  } catch (e) { showToast(e.message || 'Enrollment failed', 'error'); }
   finally { enrollingCourseId = null; renderHome(); }
 }
 
@@ -328,16 +337,22 @@ async function processPayment() {
   $('payHint').textContent = 'Contacting payment server. This can take up to a minute the first time.';
 
   try {
-    const data = await api('/api/v1/payments/mpesa/initiate', {
+    const { ok, data } = await payApi('/mpesa/initiate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        phoneNumber: phone, amount: course.price, courseId: course.id,
-        userId: currentUser.id, email: currentUser.email
+        phone,                                   // backend reads "phone"
+        amount: course.price,
+        courseId: course.id,
+        courseName: course.name,
+        userId: currentUser.id,
+        email: currentUser.email,
+        accountReference: `C${course.id}`,
+        transactionDesc: 'Course fee'
       })
     });
-    if (!data.success) throw new Error(data.error || 'Payment initiation failed');
-    const checkoutId = data.checkoutRequestID || data.mpesa?.checkoutRequestID;
+    if (!ok || !data.success) throw new Error(data.error || 'Payment initiation failed');
+    const checkoutId = data.checkoutRequestID;
     if (!checkoutId) throw new Error('No checkout request ID received');
 
     showToast('Check your phone and enter your M-Pesa PIN.', 'success');
@@ -353,53 +368,46 @@ async function processPayment() {
   }
 }
 
+// Polls POST /mpesa/status, which returns { status: 'completed' | 'pending', resultCode, resultDesc }.
+// While Safaricom is still processing, the backend answers HTTP 500, so non-OK replies keep polling.
+// An OK reply with a non-zero resultCode means the payment was cancelled or declined.
 function pollPayment(course, checkoutId) {
   let attempts = 0, busy = false;
-  const MAX = 40; // 40 x 3s = 2 minutes
+  const MAX = 36; // 36 x 5s = 3 minutes
 
   paymentTimer = setInterval(async () => {
     if (busy) return;
     busy = true;
     attempts++;
     try {
-      const res = await fetch(`${BACKEND_URL}/api/v1/payments/status/${encodeURIComponent(checkoutId)}`);
-      const payment = res.ok ? ((await res.json()).payment || {}) : {};
+      const r = await payApi('/mpesa/status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ checkoutRequestID: checkoutId })
+      }, 20000).catch(() => null);
+      const d = r?.ok ? r.data : null;
 
-      if (['completed', 'success'].includes(payment.status)) {
+      if (d?.status === 'completed') {
         clearInterval(paymentTimer);
-        // The backend should have recorded the enrollment from the M-Pesa callback.
-        // If not, ask it to confirm; it must verify the payment server-side.
-        await loadEnrollments();
-        if (!userEnrollments[course.id]) {
-          try {
-            await api('/api/v1/enroll', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                userId: currentUser.id, courseId: course.id, amount: course.price,
-                transactionId: payment.transaction_id || payment.mpesa_receipt || checkoutId
-              })
-            });
-            await loadEnrollments();
-          } catch (e) { console.error(e); }
+        try {
+          await createEnrollment(course, course.price, checkoutId);
+          showToast(`Enrolled in "${course.name}"`, 'success');
+        } catch (e) {
+          console.error('Enrollment error:', e);
+          showToast('Payment received but enrollment failed. Contact support with your M-Pesa receipt.', 'error');
         }
-        if (userEnrollments[course.id]) showToast(`Enrolled in "${course.name}"`, 'success');
-        else showToast('Payment received but enrollment is pending. Contact support with your M-Pesa receipt.', 'warning');
         endPayment(); renderHome();
-      } else if (payment.status === 'failed') {
+      } else if (d && d.resultCode !== undefined && String(d.resultCode) !== '0') {
         clearInterval(paymentTimer);
-        showToast(`Payment failed: ${payment.failure_reason || 'cancelled or declined'}`, 'error');
+        showToast(`Payment not completed: ${d.resultDesc || 'cancelled or declined'}`, 'error');
         endPayment();
       } else if (attempts >= MAX) {
         clearInterval(paymentTimer);
         showToast('No confirmation yet. If money was deducted, contact support with your M-Pesa receipt.', 'warning');
         endPayment();
       }
-    } catch (e) {
-      console.warn('Status check error:', e);
-      if (attempts >= MAX) { clearInterval(paymentTimer); showToast('Payment status check timed out.', 'warning'); endPayment(); }
     } finally { busy = false; }
-  }, 3000);
+  }, 5000);
 }
 
 // ---------- render ----------
