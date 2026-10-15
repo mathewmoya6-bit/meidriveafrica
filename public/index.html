@@ -11,13 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-<!-- Supabase library: self-hosted copy first, CDN as backup. js/supabase.js is loaded by init() below. -->
-<script src="js/supabase.min.js"></script>
-<script>
-if (!(window.supabase && window.supabase.createClient)) {
-  document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"><\/script>');
-}
-</script>
+<!-- Load the Supabase library first; the shared wrapper also has its own fallback loader. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
 
 <style>
 :root{--bg:#0a192f;--panel:#0d2137;--green:#00ff88;--muted:#a0b3d9;--border:rgba(0,255,136,.24);--gradient:linear-gradient(135deg,#00ff88,#00cc66)}
@@ -26,7 +22,6 @@ html{scroll-behavior:smooth}
 body{font-family:Inter,Arial,sans-serif;background:linear-gradient(135deg,#0a192f,#0d2137 55%,#0a192f);background-attachment:fixed;color:#fff;line-height:1.6;min-height:100vh}
 a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-[hidden]{display:none!important}
 .navbar{position:sticky;top:0;z-index:10;background:rgba(10,25,47,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
 .nav-inner{max-width:1200px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(1rem,2.8vw,1.35rem)}
@@ -53,7 +48,6 @@ main{max-width:1200px;margin:auto;padding:0 22px}
 .price{color:var(--green);font-size:1.25rem;font-weight:800;margin:14px 0}
 .course-card .btn{align-self:flex-start}
 .notice{padding:26px;text-align:center;margin:30px auto;color:var(--muted);max-width:720px}.notice h2{color:#fff;margin-bottom:8px}.notice .error-icon{font-size:2rem;color:#ffb020;margin-bottom:8px}
-.notice .btn{margin-top:12px}
 footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);color:var(--muted);margin-top:40px}
 .footer-links{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:10px}.footer-links a:hover{color:var(--green)}
 .toast-wrap{position:fixed;right:16px;bottom:16px;z-index:50;display:grid;gap:8px;max-width:min(420px,calc(100vw - 32px))}
@@ -93,18 +87,17 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     <div class="stat"><strong>1000+</strong><span>Quiz Questions</span></div>
   </section>
 
-  <section id="pageError" class="notice" hidden role="alert">
-    <div class="error-icon"><i class="fas fa-triangle-exclamation"></i></div>
-    <h2>Service temporarily unavailable</h2>
-    <p id="pageErrorText">Login and payments could not be started.</p>
-    <button class="btn btn-primary" id="retryBtn">Retry</button>
-  </section>
-
   <section id="courses">
     <h2 class="section-heading">Our <span>Professional Courses</span></h2>
     <div id="courseGrid" class="course-grid">
       <div class="notice" role="status"><i class="fas fa-spinner fa-spin"></i> Loading courses…</div>
     </div>
+  </section>
+  <section id="pageError" class="notice" hidden role="alert">
+    <div class="error-icon"><i class="fas fa-triangle-exclamation"></i></div>
+    <h2>Configuration Error</h2>
+    <p id="pageErrorText">The MEI Drive service could not be initialized.</p>
+    <button class="btn btn-primary" id="retryBtn">Retry</button>
   </section>
 </main>
 
@@ -114,7 +107,6 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
 </footer>
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
-
 <div class="overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
   <div class="modal"><button class="close" id="closeAuth" aria-label="Close dialog">&times;</button>
     <h2 id="authTitle">Welcome back</h2>
@@ -128,7 +120,6 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     <div class="switch-auth"><span id="authSwitchText">Don't have an account?</span> <button id="authSwitch" type="button">Sign up</button></div>
   </div>
 </div>
-
 <div class="overlay" id="paymentOverlay" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
   <div class="modal"><button class="close" id="closePayment" aria-label="Close dialog">&times;</button>
     <h2 id="paymentTitle"><i class="fas fa-mobile-screen-button"></i> M-Pesa payment</h2>
@@ -146,7 +137,6 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
 
   const $ = id => document.getElementById(id);
   const BACKEND_URL = 'https://meidriveafrica-e0po.onrender.com';
-  const API_SCRIPT = 'js/supabase.js';
   const FALLBACK_COURSES = [
     {id:1,name:'🚗 LEARNER HUB',description:'Complete driver training for new drivers covering road rules, vehicle controls, observation, speed management, parking and exam preparation.',price:2999,icon:'fa-car',lessons_count:21},
     {id:2,name:'🚌 PSV PROFESSIONAL',description:'Professional passenger-service training covering passenger care, safety protocols and compliance.',price:3999,icon:'fa-bus',lessons_count:16},
@@ -160,12 +150,11 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
 
   let api = null, sb = null, courses = [], currentUser = null, enrollments = {};
   let authMode = 'login', selectedCourse = null, paymentTimer = null, paymentBusy = false;
-
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const number = value => Number.isFinite(Number(value)) ? Number(value) : 0;
   const money = value => number(value).toLocaleString('en-KE');
 
-  function toast(message, type = 'info') {
+  function toast(message, type='info') {
     const node = document.createElement('div');
     node.className = 'toast' + (type === 'error' ? ' error' : type === 'warning' ? ' warning' : '');
     node.textContent = message;
@@ -173,15 +162,10 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     setTimeout(() => node.remove(), 5000);
   }
 
-  function serviceReady() {
-    if (api && sb) return true;
-    toast('Service is unavailable right now. Please refresh the page.', 'error');
-    return false;
-  }
-
   function showError(message) {
     $('pageErrorText').textContent = message;
     $('pageError').hidden = false;
+    $('courses').hidden = true;
     $('retryBtn').onclick = () => location.reload();
   }
 
@@ -190,7 +174,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     $('menuBtn').setAttribute('aria-expanded', String(open));
   }
 
-  function openAuth(mode = 'login') {
+  function openAuth(mode='login') {
     authMode = mode;
     const signup = mode === 'signup';
     $('authTitle').textContent = signup ? 'Create your account' : mode === 'reset' ? 'Reset password' : 'Welcome back';
@@ -209,7 +193,6 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
   }
 
   function closeAuth() { $('authOverlay').classList.remove('active'); }
-
   function closePayment() {
     if (paymentTimer) clearInterval(paymentTimer);
     paymentTimer = null; paymentBusy = false; selectedCourse = null;
@@ -226,7 +209,6 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     const username = escapeHtml((currentUser.email || 'Account').split('@')[0]);
     host.innerHTML = `<span style="color:var(--green)">Hi, ${username}</span><button class="btn btn-outline" id="logoutBtn">Log out</button>`;
     $('logoutBtn').addEventListener('click', async () => {
-      if (!serviceReady()) return;
       const result = await api.signOut();
       if (!result.success) return toast(result.error || 'Could not log out.', 'error');
       currentUser = null; enrollments = {}; updateAuthActions(); renderCourses();
@@ -235,7 +217,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
   }
 
   async function refreshUser() {
-    const { data, error } = await sb.auth.getSession();
+    const {data, error} = await sb.auth.getSession();
     if (error) throw error;
     currentUser = data.session?.user || null;
     enrollments = {};
@@ -249,7 +231,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
   function renderCourses() {
     $('courseCount').textContent = courses.length;
     $('freeCount').textContent = courses.filter(c => number(c.price) === 0).length;
-    $('moduleCount').textContent = courses.reduce((total, c) => total + number(c.lessons_count), 0);
+    $('moduleCount').textContent = courses.reduce((total,c) => total + number(c.lessons_count), 0);
     $('courseGrid').innerHTML = courses.length ? courses.map(course => {
       const icon = String(course.icon || 'fa-car').replace(/[^\w -]/g, '');
       const enrolled = !!enrollments[course.id];
@@ -277,7 +259,6 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
 
   async function submitAuth(event) {
     event.preventDefault();
-    if (!serviceReady()) return;
     const email = $('email').value.trim();
     const password = $('password').value;
     const button = $('authSubmit');
@@ -310,7 +291,6 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
   async function enroll(courseId) {
     const course = courses.find(c => Number(c.id) === Number(courseId));
     if (!course) return;
-    if (!serviceReady()) return;
     if (!currentUser) return openAuth('login');
     if (enrollments[courseId]) {
       location.href = 'course.html?id=' + encodeURIComponent(courseId);
@@ -339,7 +319,6 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
 
   async function startPayment() {
     if (paymentBusy || !selectedCourse) return;
-    if (!serviceReady()) return;
     if (!currentUser) { closePayment(); return openAuth('login'); }
     const phone = formatPhone($('mpesaPhone').value);
     if (!/^254[17]\d{8}$/.test(phone)) return toast('Enter a valid Kenyan mobile number, for example 0712345678.', 'error');
@@ -348,12 +327,10 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     $('paymentMessage').textContent = 'Please wait. Check your phone for the M-Pesa prompt.';
     try {
       const response = await fetch(BACKEND_URL + '/api/payments/mpesa/initiate', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          phone, amount: Math.round(number(selectedCourse.price)), courseId: selectedCourse.id,
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({phone, amount: Math.round(number(selectedCourse.price)), courseId: selectedCourse.id,
           userId: currentUser.id, email: currentUser.email, courseName: selectedCourse.name,
-          accountReference: 'C' + selectedCourse.id, transactionDesc: 'MEI DRIVE - ' + selectedCourse.name
-        })
+          accountReference: 'C' + selectedCourse.id, transactionDesc: 'MEI DRIVE - ' + selectedCourse.name})
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.success || !data.checkoutRequestID) throw new Error(data.error || 'Payment request failed. Please try again.');
@@ -364,17 +341,16 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
         attempts++;
         try {
           const check = await fetch(BACKEND_URL + '/api/payments/mpesa/status', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ checkoutRequestID: data.checkoutRequestID })
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({checkoutRequestID: data.checkoutRequestID})
           });
           const status = await check.json().catch(() => ({}));
           if (status.status === 'completed') {
             clearInterval(paymentTimer); paymentTimer = null;
-            const course = selectedCourse;
-            const enrollResult = await api.createEnrollment(currentUser.id, course.id, course.price, data.checkoutRequestID);
+            const enrollResult = await api.createEnrollment(currentUser.id, selectedCourse.id, selectedCourse.price, data.checkoutRequestID);
             if (!enrollResult.success) throw new Error('Payment confirmed, but enrollment could not be saved. Please contact support with your M-Pesa receipt.');
-            enrollments[course.id] = true;
-            closePayment(); renderCourses(); toast('Payment confirmed. Enrolled in ' + course.name + '.');
+            enrollments[selectedCourse.id] = true; const name = selectedCourse.name;
+            closePayment(); renderCourses(); toast('Payment confirmed. Enrolled in ' + name + '.');
           } else if (status.resultCode !== undefined && String(status.resultCode) !== '0') {
             clearInterval(paymentTimer); paymentTimer = null;
             closePayment(); toast(status.resultDesc || 'Payment was cancelled or declined.', 'error');
@@ -391,64 +367,32 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     }
   }
 
-  // ---------- API loader (cache-busting + one retry) ----------
-  function loadScript(src) {
-    return new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.onload = resolve;
-      s.onerror = () => reject(new Error('Could not load ' + src));
-      document.head.appendChild(s);
-    });
-  }
-
-  async function ensureApiScript() {
-    if (window.MEIDriveReady) return;
-    let lastError;
-    for (let attempt = 0; attempt < 2 && !window.MEIDriveReady; attempt++) {
-      try { await loadScript(API_SCRIPT + '?v=' + Date.now()); }
-      catch (error) { lastError = error; console.warn(error.message); }
-    }
-    if (!window.MEIDriveReady) {
-      throw lastError || new Error('The shared API loader (js/supabase.js) did not initialize.');
-    }
-  }
-
-  function failService(stage, error) {
-    console.error('MEI Drive failed while ' + stage + ':', error);
-    api = null; sb = null;
-    courses = FALLBACK_COURSES;
-    renderCourses();
-    const detail = (error && error.message) ? error.message : String(error);
-    showError('Login and payments are temporarily unavailable. Courses are shown below. Technical detail [' + stage + ']: ' + detail);
-  }
-
   async function init() {
-    let stage = 'loading js/supabase.js';
     try {
-      await ensureApiScript();
-      stage = 'starting the Supabase client (library or wrapper)';
+      if (!window.MEIDriveReady || typeof window.MEIDriveReady.then !== 'function') {
+        throw new Error('The shared API loader (js/supabase.js) did not initialize. Check that the file exists and loads successfully.');
+      }
       api = await window.MEIDriveReady;
       if (!api || !api.supabase || typeof api.getAllCourses !== 'function') {
-        throw new Error('The MEI Drive API loaded incompletely.');
+        throw new Error('The MEI Drive API loaded incompletely. Check the shared js/supabase.js wrapper.');
       }
       sb = api.supabase;
-    } catch (error) {
-      return failService(stage, error);
-    }
-
-    // From here on the API works; problems below must not disable it.
-    try { await refreshUser(); }
-    catch (error) { console.warn('Could not read session; continuing logged out.', error); }
-    await loadCourses();
-    try {
-      sb.auth.onAuthStateChange(() => {
+      await refreshUser();
+      await loadCourses();
+      sb.auth.onAuthStateChange((event, session) => {
+        // Avoid Supabase auth callback deadlocks by scheduling work after this callback returns.
         setTimeout(async () => {
-          try { await refreshUser(); renderCourses(); }
-          catch (error) { console.error('Auth state refresh failed:', error); }
+          try {
+            currentUser = session?.user || null;
+            await refreshUser();
+            renderCourses();
+          } catch (error) { console.error('Auth state refresh failed:', error); }
         }, 0);
       });
-    } catch (error) { console.warn('Auth listener not attached:', error); }
+    } catch (error) {
+      console.error('MEI Drive initialization failed:', error);
+      showError(error.message || 'MEI Drive API not loaded. Please check the Supabase scripts.');
+    }
   }
 
   $('menuBtn').addEventListener('click', toggleMenu);
