@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MEI DRIVE AFRICA | Professional Driver Training</title>
+<meta name="description" content="Professional driver training, road-safety education and exam preparation across Africa.">
+<meta name="theme-color" content="#0a192f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a192f'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='%2300ff88'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<!-- Load the Supabase library first; the shared wrapper also has its own fallback loader. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+<script src="js/supabase.js"></script>
+
+<style>
+:root{--bg:#0a192f;--panel:#0d2137;--green:#00ff88;--muted:#a0b3d9;--border:rgba(0,255,136,.24);--gradient:linear-gradient(135deg,#00ff88,#00cc66)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,Arial,sans-serif;background:linear-gradient(135deg,#0a192f,#0d2137 55%,#0a192f);background-attachment:fixed;color:#fff;line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+.navbar{position:sticky;top:0;z-index:10;background:rgba(10,25,47,.97);border-bottom:1px solid var(--border);backdrop-filter:blur(12px)}
+.nav-inner{max-width:1200px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(1rem,2.8vw,1.35rem)}
+.logo-mark{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--gradient);color:var(--bg);font-size:22px}
+.logo .accent{color:var(--green)}
+.nav-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.nav-links a{color:var(--muted);font-size:.9rem}.nav-links a:hover{color:var(--green)}
+.nav-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.menu-btn{display:none;background:none;border:0;color:var(--green);font-size:1.5rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:10px 18px;font-weight:700;font-size:.9rem}
+.btn-primary{background:var(--gradient);color:var(--bg)}.btn-outline{border-color:var(--green);background:transparent;color:var(--green)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+main{max-width:1200px;margin:auto;padding:0 22px}
+.hero{text-align:center;padding:72px 12px 40px}.hero h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.15;margin-bottom:18px}.hero h1 span{color:var(--green)}
+.hero p{max-width:680px;margin:0 auto 24px;color:var(--muted);font-size:1.05rem}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 44px}
+.stat,.course-card,.notice{background:rgba(13,33,55,.9);border:1px solid var(--border);border-radius:18px}
+.stat{text-align:center;padding:18px 10px}.stat strong{display:block;color:var(--green);font-size:1.8rem}.stat span{color:var(--muted);font-size:.82rem}
+.section-heading{text-align:center;margin:24px 0;font-size:clamp(1.5rem,3vw,2rem)}.section-heading span{color:var(--green)}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-bottom:50px}
+.course-card{padding:22px;display:flex;flex-direction:column;min-height:260px;transition:transform .2s,border-color .2s}
+.course-card:hover{transform:translateY(-3px);border-color:var(--green)}
+.course-icon{color:var(--green);font-size:1.8rem;margin-bottom:10px}.course-card h3{font-size:1.08rem;margin-bottom:8px}.course-card p{color:var(--muted);font-size:.9rem;flex:1}
+.price{color:var(--green);font-size:1.25rem;font-weight:800;margin:14px 0}
+.course-card .btn{align-self:flex-start}
+.notice{padding:26px;text-align:center;margin:30px auto;color:var(--muted);max-width:720px}.notice h2{color:#fff;margin-bottom:8px}.notice .error-icon{font-size:2rem;color:#ffb020;margin-bottom:8px}
+footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);color:var(--muted);margin-top:40px}
+.footer-links{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:10px}.footer-links a:hover{color:var(--green)}
+.toast-wrap{position:fixed;right:16px;bottom:16px;z-index:50;display:grid;gap:8px;max-width:min(420px,calc(100vw - 32px))}
+.toast{padding:12px 16px;border-radius:10px;background:#102a43;border-left:4px solid var(--green);box-shadow:0 8px 24px #0005}.toast.error{border-color:#ff6262}.toast.warning{border-color:#ffb020}
+.overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:#000b}
+.overlay.active{display:flex}.modal{position:relative;background:var(--panel);border:1px solid var(--green);border-radius:20px;padding:28px;width:min(100%,440px);max-height:90vh;overflow:auto}
+.modal h2{margin-bottom:18px}.modal input{width:100%;padding:13px 14px;margin:0 0 12px;border:1px solid var(--border);border-radius:10px;background:#0a192f;color:#fff}
+.modal .btn{width:100%;margin-top:8px}.close{position:absolute;right:14px;top:10px;border:0;background:none;color:var(--muted);font-size:1.4rem}
+.modal p{color:var(--muted);margin-bottom:12px}.switch-auth{margin-top:14px;text-align:center;color:var(--muted)}.switch-auth button{background:none;border:0;color:var(--green)}
+#authMessage{min-height:1.3em;color:#ffb020;font-size:.88rem}
+@media(max-width:760px){.nav-inner{padding:12px 16px}.menu-btn{display:block}.nav-links{display:none;width:100%;align-items:stretch;flex-direction:column;gap:12px;padding:8px 0}.nav-links.open{display:flex}.nav-actions{width:100%}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:48px}.course-card{min-height:240px}}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="logo" href="index.html" aria-label="MEI Drive Africa home"><span class="logo-mark">M</span><span>MEI DRIVE <span class="accent">AFRICA</span></span></a>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false"><i class="fas fa-bars"></i></button>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a><a href="#courses">Courses</a><a href="about.html">About Us</a><a href="journal.html">Road Journal</a>
+      <div class="nav-actions" id="authActions"><button class="btn btn-outline" data-auth="login">Log in</button><button class="btn btn-primary" data-auth="signup">Sign up</button></div>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <header class="hero">
+    <h1>Practice Daily.<br><span>Revise Smarter. Pass with Confidence.</span></h1>
+    <p>Professional driver training, road-safety education and exam preparation to help you become a safer, more confident road user.</p>
+    <a class="btn btn-primary" href="#courses"><i class="fas fa-graduation-cap"></i> Explore courses</a>
+  </header>
+
+  <section class="stats" aria-label="Course statistics">
+    <div class="stat"><strong id="courseCount">—</strong><span>Professional Courses</span></div>
+    <div class="stat"><strong id="freeCount">—</strong><span>Free Courses</span></div>
+    <div class="stat"><strong id="moduleCount">—</strong><span>Training Modules</span></div>
+    <div class="stat"><strong>1000+</strong><span>Quiz Questions</span></div>
+  </section>
+
+  <section id="courses">
+    <h2 class="section-heading">Our <span>Professional Courses</span></h2>
+    <div id="courseGrid" class="course-grid">
+      <div class="notice" role="status"><i class="fas fa-spinner fa-spin"></i> Loading courses…</div>
+    </div>
+  </section>
+  <section id="pageError" class="notice" hidden role="alert">
+    <div class="error-icon"><i class="fas fa-triangle-exclamation"></i></div>
+    <h2>Configuration Error</h2>
+    <p id="pageErrorText">The MEI Drive service could not be initialized.</p>
+    <button class="btn btn-primary" id="retryBtn">Retry</button>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-links"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="journal.html">Road Journal</a></div>
+  © 2026 MEI DRIVE AFRICA — Drive Safe, Arrive Alive.
+</footer>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+<div class="overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal"><button class="close" id="closeAuth" aria-label="Close dialog">&times;</button>
+    <h2 id="authTitle">Welcome back</h2>
+    <form id="authForm">
+      <input id="fullName" type="text" placeholder="Full name" autocomplete="name" hidden>
+      <input id="email" type="email" placeholder="Email address" autocomplete="email" required>
+      <input id="password" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password" minlength="6" required>
+      <p id="authMessage"></p>
+      <button class="btn btn-primary" id="authSubmit" type="submit">Log in</button>
+    </form>
+    <div class="switch-auth"><span id="authSwitchText">Don't have an account?</span> <button id="authSwitch" type="button">Sign up</button></div>
+  </div>
+</div>
+<div class="overlay" id="paymentOverlay" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+  <div class="modal"><button class="close" id="closePayment" aria-label="Close dialog">&times;</button>
+    <h2 id="paymentTitle"><i class="fas fa-mobile-screen-button"></i> M-Pesa payment</h2>
+    <p id="paymentCourse"></p><p id="paymentPrice" style="font-size:1.5rem;color:var(--green);font-weight:800"></p>
+    <input id="mpesaPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="M-Pesa number e.g. 0712345678">
+    <p id="paymentMessage">Enter the phone number registered with M-Pesa.</p>
+    <button class="btn btn-primary" id="payBtn">Pay now</button>
+    <button class="btn btn-outline" id="cancelPay">Cancel</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const BACKEND_URL = 'https://meidriveafrica-e0po.onrender.com';
+  const FALLBACK_COURSES = [
+    {id:1,name:'🚗 LEARNER HUB',description:'Complete driver training for new drivers covering road rules, vehicle controls, observation, speed management, parking and exam preparation.',price:2999,icon:'fa-car',lessons_count:21},
+    {id:2,name:'🚌 PSV PROFESSIONAL',description:'Professional passenger-service training covering passenger care, safety protocols and compliance.',price:3999,icon:'fa-bus',lessons_count:16},
+    {id:3,name:'⚡ EV DRIVER & RIDER',description:'Electric vehicle operation, charging safety, battery management, regenerative braking and eco-driving.',price:1999,icon:'fa-car-battery',lessons_count:10},
+    {id:4,name:'🔄 DRIVER REFRESHER',description:'Defensive driving, hazard perception, skill improvement and safer driving habits.',price:1499,icon:'fa-arrows-rotate',lessons_count:8},
+    {id:5,name:'🏍️ BODA BODA SAFETY',description:'Motorcycle rider safety, protective equipment, defensive riding and passenger safety.',price:2499,icon:'fa-motorcycle',lessons_count:26},
+    {id:6,name:'🏫 SCHOOL BUS/VAN',description:'School transport safety, child safeguarding, boarding procedures and emergency response.',price:2999,icon:'fa-school',lessons_count:7},
+    {id:7,name:'🛡️ DEFENSIVE DRIVER',description:'Hazard perception, risk management, safe following distance and collision avoidance.',price:2499,icon:'fa-shield-halved',lessons_count:30},
+    {id:8,name:'📚 QUIZ BANK',description:'Practice road signs, highway code, traffic rules, defensive driving and professional conduct.',price:999,icon:'fa-circle-question',lessons_count:15}
+  ];
+
+  let api = null, sb = null, courses = [], currentUser = null, enrollments = {};
+  let authMode = 'login', selectedCourse = null, paymentTimer = null, paymentBusy = false;
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const number = value => Number.isFinite(Number(value)) ? Number(value) : 0;
+  const money = value => number(value).toLocaleString('en-KE');
+
+  function toast(message, type='info') {
+    const node = document.createElement('div');
+    node.className = 'toast' + (type === 'error' ? ' error' : type === 'warning' ? ' warning' : '');
+    node.textContent = message;
+    $('toastWrap').appendChild(node);
+    setTimeout(() => node.remove(), 5000);
+  }
+
+  function showError(message) {
+    $('pageErrorText').textContent = message;
+    $('pageError').hidden = false;
+    $('courses').hidden = true;
+    $('retryBtn').onclick = () => location.reload();
+  }
+
+  function toggleMenu() {
+    const open = $('navLinks').classList.toggle('open');
+    $('menuBtn').setAttribute('aria-expanded', String(open));
+  }
+
+  function openAuth(mode='login') {
+    authMode = mode;
+    const signup = mode === 'signup';
+    $('authTitle').textContent = signup ? 'Create your account' : mode === 'reset' ? 'Reset password' : 'Welcome back';
+    $('authSubmit').textContent = signup ? 'Sign up' : mode === 'reset' ? 'Send reset link' : 'Log in';
+    $('fullName').hidden = !signup;
+    $('fullName').required = signup;
+    $('password').hidden = mode === 'reset';
+    $('password').required = mode !== 'reset';
+    $('password').autocomplete = signup ? 'new-password' : 'current-password';
+    $('authSwitchText').textContent = signup ? 'Already registered?' : "Don't have an account?";
+    $('authSwitch').textContent = signup ? 'Log in' : 'Sign up';
+    $('authSwitch').hidden = mode === 'reset';
+    $('authMessage').textContent = '';
+    $('authOverlay').classList.add('active');
+    $('email').focus();
+  }
+
+  function closeAuth() { $('authOverlay').classList.remove('active'); }
+  function closePayment() {
+    if (paymentTimer) clearInterval(paymentTimer);
+    paymentTimer = null; paymentBusy = false; selectedCourse = null;
+    $('paymentOverlay').classList.remove('active');
+    $('payBtn').disabled = false; $('payBtn').textContent = 'Pay now';
+  }
+
+  function updateAuthActions() {
+    const host = $('authActions');
+    if (!currentUser) {
+      host.innerHTML = '<button class="btn btn-outline" data-auth="login">Log in</button><button class="btn btn-primary" data-auth="signup">Sign up</button>';
+      return;
+    }
+    const username = escapeHtml((currentUser.email || 'Account').split('@')[0]);
+    host.innerHTML = `<span style="color:var(--green)">Hi, ${username}</span><button class="btn btn-outline" id="logoutBtn">Log out</button>`;
+    $('logoutBtn').addEventListener('click', async () => {
+      const result = await api.signOut();
+      if (!result.success) return toast(result.error || 'Could not log out.', 'error');
+      currentUser = null; enrollments = {}; updateAuthActions(); renderCourses();
+      toast('Logged out successfully.');
+    });
+  }
+
+  async function refreshUser() {
+    const {data, error} = await sb.auth.getSession();
+    if (error) throw error;
+    currentUser = data.session?.user || null;
+    enrollments = {};
+    if (currentUser) {
+      const result = await sb.from('enrollments').select('course_id').eq('user_id', currentUser.id).eq('status', 'active');
+      if (!result.error) (result.data || []).forEach(row => enrollments[row.course_id] = true);
+    }
+    updateAuthActions();
+  }
+
+  function renderCourses() {
+    $('courseCount').textContent = courses.length;
+    $('freeCount').textContent = courses.filter(c => number(c.price) === 0).length;
+    $('moduleCount').textContent = courses.reduce((total,c) => total + number(c.lessons_count), 0);
+    $('courseGrid').innerHTML = courses.length ? courses.map(course => {
+      const icon = String(course.icon || 'fa-car').replace(/[^\w -]/g, '');
+      const enrolled = !!enrollments[course.id];
+      return `<article class="course-card">
+        <i class="course-icon fas ${escapeHtml(icon)}" aria-hidden="true"></i>
+        <h3>${escapeHtml(course.name || 'Driver Training Course')}</h3>
+        <p>${escapeHtml(course.description || 'Professional driver training and road-safety education.')}</p>
+        <div class="price">${number(course.price) === 0 ? 'FREE' : 'KES ' + money(course.price)}</div>
+        <button class="btn btn-primary enroll-btn" data-course-id="${Number(course.id)}">${enrolled ? 'Continue learning' : 'Enroll now'} <i class="fas fa-arrow-right"></i></button>
+      </article>`;
+    }).join('') : '<div class="notice">No courses are available right now. Please check again soon.</div>';
+    document.querySelectorAll('.enroll-btn').forEach(btn => btn.addEventListener('click', () => enroll(Number(btn.dataset.courseId))));
+  }
+
+  async function loadCourses() {
+    try {
+      const data = await api.getAllCourses();
+      courses = Array.isArray(data) && data.length ? data : FALLBACK_COURSES;
+    } catch (error) {
+      console.warn('Could not load courses from Supabase; using fallback course list.', error);
+      courses = FALLBACK_COURSES;
+    }
+    renderCourses();
+  }
+
+  async function submitAuth(event) {
+    event.preventDefault();
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    const button = $('authSubmit');
+    button.disabled = true;
+    $('authMessage').textContent = '';
+    try {
+      let result;
+      if (authMode === 'signup') result = await api.signUp(email, password, $('fullName').value.trim());
+      else if (authMode === 'reset') result = await api.resetPassword(email);
+      else result = await api.signIn(email, password);
+      if (!result.success) throw new Error(result.error || 'Authentication failed.');
+      if (authMode === 'signup') {
+        $('authMessage').textContent = result.message || 'Account created. Check your email.';
+        toast('Account created. Check your email for verification.');
+        return;
+      }
+      if (authMode === 'reset') {
+        $('authMessage').textContent = 'If the email is registered, a password reset link has been sent.';
+        return;
+      }
+      closeAuth();
+      await refreshUser();
+      await loadCourses();
+      toast('You are now logged in.');
+    } catch (error) {
+      $('authMessage').textContent = error.message || 'Something went wrong. Please try again.';
+    } finally { button.disabled = false; }
+  }
+
+  async function enroll(courseId) {
+    const course = courses.find(c => Number(c.id) === Number(courseId));
+    if (!course) return;
+    if (!currentUser) return openAuth('login');
+    if (enrollments[courseId]) {
+      location.href = 'course.html?id=' + encodeURIComponent(courseId);
+      return;
+    }
+    if (number(course.price) > 0) {
+      selectedCourse = course;
+      $('paymentCourse').textContent = course.name;
+      $('paymentPrice').textContent = 'KES ' + money(course.price);
+      $('paymentMessage').textContent = 'Enter the phone number registered with M-Pesa.';
+      $('mpesaPhone').value = '';
+      $('paymentOverlay').classList.add('active');
+      return;
+    }
+    const result = await api.createEnrollment(currentUser.id, course.id, 0, null);
+    if (!result.success) return toast(result.error || 'Could not enroll. Please try again.', 'error');
+    enrollments[course.id] = true; renderCourses(); toast('You are enrolled in ' + course.name + '.');
+  }
+
+  function formatPhone(value) {
+    let digits = String(value || '').replace(/\D/g, '');
+    if (digits.startsWith('254')) return digits;
+    if (digits.startsWith('0')) digits = digits.slice(1);
+    return '254' + digits;
+  }
+
+  async function startPayment() {
+    if (paymentBusy || !selectedCourse) return;
+    if (!currentUser) { closePayment(); return openAuth('login'); }
+    const phone = formatPhone($('mpesaPhone').value);
+    if (!/^254[17]\d{8}$/.test(phone)) return toast('Enter a valid Kenyan mobile number, for example 0712345678.', 'error');
+    paymentBusy = true;
+    $('payBtn').disabled = true; $('payBtn').textContent = 'Sending request…';
+    $('paymentMessage').textContent = 'Please wait. Check your phone for the M-Pesa prompt.';
+    try {
+      const response = await fetch(BACKEND_URL + '/api/payments/mpesa/initiate', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({phone, amount: Math.round(number(selectedCourse.price)), courseId: selectedCourse.id,
+          userId: currentUser.id, email: currentUser.email, courseName: selectedCourse.name,
+          accountReference: 'C' + selectedCourse.id, transactionDesc: 'MEI DRIVE - ' + selectedCourse.name})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success || !data.checkoutRequestID) throw new Error(data.error || 'Payment request failed. Please try again.');
+      $('payBtn').textContent = 'Waiting for confirmation…';
+      $('paymentMessage').textContent = 'Complete the M-Pesa prompt on your phone. Waiting for confirmation…';
+      let attempts = 0;
+      paymentTimer = setInterval(async () => {
+        attempts++;
+        try {
+          const check = await fetch(BACKEND_URL + '/api/payments/mpesa/status', {
+            method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({checkoutRequestID: data.checkoutRequestID})
+          });
+          const status = await check.json().catch(() => ({}));
+          if (status.status === 'completed') {
+            clearInterval(paymentTimer); paymentTimer = null;
+            const enrollResult = await api.createEnrollment(currentUser.id, selectedCourse.id, selectedCourse.price, data.checkoutRequestID);
+            if (!enrollResult.success) throw new Error('Payment confirmed, but enrollment could not be saved. Please contact support with your M-Pesa receipt.');
+            enrollments[selectedCourse.id] = true; const name = selectedCourse.name;
+            closePayment(); renderCourses(); toast('Payment confirmed. Enrolled in ' + name + '.');
+          } else if (status.resultCode !== undefined && String(status.resultCode) !== '0') {
+            clearInterval(paymentTimer); paymentTimer = null;
+            closePayment(); toast(status.resultDesc || 'Payment was cancelled or declined.', 'error');
+          } else if (attempts >= 45) {
+            clearInterval(paymentTimer); paymentTimer = null;
+            closePayment(); toast('No confirmation yet. If money was deducted, contact support with your M-Pesa receipt.', 'warning');
+          }
+        } catch (error) { console.warn('Payment status check failed:', error); }
+      }, 4000);
+    } catch (error) {
+      $('paymentMessage').textContent = error.message || 'Payment could not be started.';
+      toast(error.message || 'Payment could not be started.', 'error');
+      paymentBusy = false; $('payBtn').disabled = false; $('payBtn').textContent = 'Try again';
+    }
+  }
+
+  async function init() {
+    try {
+      if (!window.MEIDriveReady || typeof window.MEIDriveReady.then !== 'function') {
+        throw new Error('The shared API loader (js/supabase.js) did not initialize. Check that the file exists and loads successfully.');
+      }
+      api = await window.MEIDriveReady;
+      if (!api || !api.supabase || typeof api.getAllCourses !== 'function') {
+        throw new Error('The MEI Drive API loaded incompletely. Check the shared js/supabase.js wrapper.');
+      }
+      sb = api.supabase;
+      await refreshUser();
+      await loadCourses();
+      sb.auth.onAuthStateChange((event, session) => {
+        // Avoid Supabase auth callback deadlocks by scheduling work after this callback returns.
+        setTimeout(async () => {
+          try {
+            currentUser = session?.user || null;
+            await refreshUser();
+            renderCourses();
+          } catch (error) { console.error('Auth state refresh failed:', error); }
+        }, 0);
+      });
+    } catch (error) {
+      console.error('MEI Drive initialization failed:', error);
+      showError(error.message || 'MEI Drive API not loaded. Please check the Supabase scripts.');
+    }
+  }
+
+  $('menuBtn').addEventListener('click', toggleMenu);
+  $('navLinks').addEventListener('click', event => {
+    if (event.target.closest('a')) $('navLinks').classList.remove('open');
+  });
+  document.addEventListener('click', event => {
+    const authButton = event.target.closest('[data-auth]');
+    if (authButton) openAuth(authButton.dataset.auth);
+  });
+  $('authForm').addEventListener('submit', submitAuth);
+  $('authSwitch').addEventListener('click', () => openAuth(authMode === 'signup' ? 'login' : 'signup'));
+  $('closeAuth').addEventListener('click', closeAuth);
+  $('closePayment').addEventListener('click', closePayment);
+  $('cancelPay').addEventListener('click', closePayment);
+  $('payBtn').addEventListener('click', startPayment);
+  $('authOverlay').addEventListener('click', event => { if (event.target === $('authOverlay')) closeAuth(); });
+  $('paymentOverlay').addEventListener('click', event => { if (event.target === $('paymentOverlay') && !paymentBusy) closePayment(); });
+  window.addEventListener('online', () => { if (!api) init(); });
+  init();
+})();
+</script>
+</body>
+</html>
