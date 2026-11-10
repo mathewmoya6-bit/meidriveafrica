@@ -1,4 +1,3 @@
-
 /* =========================================================
    MEI DRIVE AFRICA - DIMS KENYA
    Shared interface stylesheet
@@ -51,6 +50,8 @@ body.dims-body {
     inset: 0 auto 0 0;
     overflow-y: auto;
     z-index: 100;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
 }
 
 .dims-brand {
@@ -143,6 +144,10 @@ body.dims-body {
 .dims-topbar {
     min-height: 76px;
     padding: 16px 30px;
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    position: sticky;
+    top: 0;
+    z-index: 50;
     background: var(--dims-white);
     border-bottom: 1px solid var(--dims-border);
     display: flex;
@@ -485,6 +490,16 @@ body.dims-body {
     display: none;
 }
 
+@media (max-width: 760px) {
+    .dims-sidebar.open ~ .dims-main::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: rgba(10,25,47,.55);
+        z-index: 90;
+    }
+}
+
 @media (max-width: 1050px) {
     .dims-grid {
         grid-template-columns: repeat(2, minmax(0,1fr));
@@ -508,6 +523,11 @@ body.dims-body {
 
     .dims-topbar {
         padding: 14px 17px;
+        padding-top: calc(14px + env(safe-area-inset-top, 0px));
+    }
+
+    .dims-user span {
+        display: none;
     }
 
     .dims-mobile-menu {
