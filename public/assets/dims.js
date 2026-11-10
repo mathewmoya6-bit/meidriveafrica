@@ -1,4 +1,3 @@
-
 /* =========================================================
    MEI DRIVE AFRICA - DIMS KENYA
    Shared application engine
@@ -446,8 +445,18 @@
             </div>
         `;
 
-        $("#dims-menu")?.addEventListener("click", () => {
+        $("#dims-menu")?.addEventListener("click", event => {
+            event.stopPropagation();
             $("#dims-sidebar")?.classList.toggle("open");
+        });
+
+        // Close the mobile menu when tapping outside it or choosing a link.
+        document.addEventListener("click", event => {
+            const sidebar = $("#dims-sidebar");
+            if (!sidebar?.classList.contains("open")) return;
+            if (!sidebar.contains(event.target) || event.target.closest("a")) {
+                sidebar.classList.remove("open");
+            }
         });
     }
 
