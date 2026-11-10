@@ -12,8 +12,8 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+
     <style>
         * {
             margin: 0;
@@ -487,13 +487,18 @@
 
                 currentUser = session.user;
 
-                const { data: profile } = await supabase
-                    .from('user_profiles')
-                    .select('is_admin')
-                    .eq('id', currentUser.id)
-                    .maybeSingle();
+                // Verify DIMS platform-administrator access via RPC
+                const { data: platformAdmin, error: adminError } =
+                    await supabase.rpc('dims_is_platform_admin');
 
-                if (!profile?.is_admin && currentUser.email !== 'admin@meidriveafrica.com') {
+                if (adminError) {
+                    console.error('DIMS administrator verification failed:', adminError);
+                    showToast('Could not verify administrator access: ' + adminError.message, 'error');
+                    return;
+                }
+
+                if (platformAdmin !== true) {
+                    showToast('This account does not have DIMS platform administrator access.', 'error');
                     await supabase.auth.signOut();
                     window.location.href = 'admin-login.html';
                     return;
@@ -526,14 +531,18 @@
                 quizQuestions = quizRes.data || [];
                 journalEntries = journalRes.data || [];
 
-                // Driving schools (DIMS). Kept separate so the rest of the
-                // admin still works if the DIMS tables are not installed yet.
-                const schoolRes = await supabase
-                    .from('dims_schools')
-                    .select('*, dims_memberships(count), dims_students(count), dims_instructors(count), dims_vehicles(count)')
-                    .order('created_at', { ascending: false });
-                schoolsError = schoolRes.error ? schoolRes.error.message : null;
-                schools = schoolRes.error ? [] : (schoolRes.data || []);
+                // DIMS schools: load through the secure administrator RPC.
+                // This bypasses per-school membership visibility but enforces
+                // the dims_platform_admins check inside the function.
+                const schoolRes = await supabase.rpc('dims_admin_list_schools');
+
+                schoolsError = schoolRes.error
+                    ? schoolRes.error.message
+                    : null;
+
+                schools = schoolRes.error
+                    ? []
+                    : (schoolRes.data || []);
             } catch (error) {
                 console.error('Error loading data:', error);
                 showToast('Error loading data', 'error');
@@ -650,39 +659,202 @@
                     </div>
                 `;
             } else if (currentTab === 'schools') {
-                const count = (row, key) => (row[key] && row[key][0] && row[key][0].count) || 0;
-                const active = schools.filter(x => x.status === 'active').length;
+
+                const pending   = schools.filter(x => x.status === 'pending').length;
+                const approved  = schools.filter(x => x.status === 'approved').length;
+                const rejected  = schools.filter(x => x.status === 'rejected').length;
+                const suspended = schools.filter(x => x.status === 'suspended').length;
+
                 container.innerHTML = `
                     <div class="card">
-                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px;">
-                            <h2><i class="fas fa-school"></i> Driving Schools (DIMS)</h2>
-                            <a class="btn-sm btn-primary" href="dims/index.html" style="text-decoration:none;">Open DIMS</a>
+
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1rem;">
+                            <h2><i class="fas fa-school"></i> School Applications</h2>
+
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button class="btn-outline" onclick="refreshDimsSchools()">
+                                    <i class="fas fa-sync"></i> Refresh
+                                </button>
+
+                                <a class="btn-sm btn-primary"
+                                   href="dims/index.html"
+                                   style="text-decoration:none;padding:10px 14px;">
+                                    Open DIMS
+                                </a>
+                            </div>
                         </div>
-                        ${schoolsError ? `<div class="empty-state">Could not load schools: ${escapeHtml(schoolsError)}.<br>If this is the first setup, run <code>sql/dims_schema.sql</code> in the Supabase SQL Editor.</div>` : `
-                        <div class="stats-grid" style="margin-bottom:1rem;">
-                            <div class="stat-card"><div class="stat-number">${schools.length}</div><div>Registered</div></div>
-                            <div class="stat-card"><div class="stat-number">${active}</div><div>Active</div></div>
-                            <div class="stat-card"><div class="stat-number">${schools.length - active}</div><div>Suspended</div></div>
-                        </div>
-                        <input type="text" class="search-box" id="schoolSearch" placeholder="Search schools..." onkeyup="filterSchools()">
-                        <div style="overflow-x:auto;">
-                            <table id="schoolsTable">
-                                <thead><tr><th>School</th><th>County</th><th>Contact</th><th>Staff</th><th>Students</th><th>Instructors</th><th>Vehicles</th><th>Status</th><th>Registered</th><th>Actions</th></tr></thead>
-                                <tbody>${schools.length > 0 ? schools.map(x => `
-                                    <tr data-name="${escapeHtml((x.name || '') + ' ' + (x.county || '')).toLowerCase()}">
-                                        <td>${escapeHtml(x.name)}</td>
-                                        <td>${escapeHtml(x.county || '-')}</td>
-                                        <td>${escapeHtml(x.phone || x.email || '-')}</td>
-                                        <td>${count(x, 'dims_memberships')}</td>
-                                        <td>${count(x, 'dims_students')}</td>
-                                        <td>${count(x, 'dims_instructors')}</td>
-                                        <td>${count(x, 'dims_vehicles')}</td>
-                                        <td>${x.status === 'active' ? '✅ Active' : '⛔ Suspended'}</td>
-                                        <td>${new Date(x.created_at).toLocaleDateString()}</td>
-                                        <td><button class="btn-sm ${x.status === 'active' ? 'btn-danger' : 'btn-warning'}" onclick="toggleSchool('${x.id}', '${x.status === 'active' ? 'suspended' : 'active'}')">${x.status === 'active' ? 'Suspend' : 'Reactivate'}</button></td>
-                                    </tr>`).join('') : '<tr><td colspan="10" class="empty-state">No driving schools registered yet</td></tr>'}</tbody>
-                            </table>
-                        </div>`}
+
+                        ${schoolsError ? `
+                            <div class="empty-state">
+                                <strong>Could not load school applications.</strong>
+                                <p>${escapeHtml(schoolsError)}</p>
+                            </div>
+                        ` : `
+
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-number">${schools.length}</div>
+                                    <div>Registered</div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-number">${pending}</div>
+                                    <div>Pending Approval</div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-number">${approved}</div>
+                                    <div>Approved</div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-number">${rejected}</div>
+                                    <div>Rejected</div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-number">${suspended}</div>
+                                    <div>Suspended</div>
+                                </div>
+                            </div>
+
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1rem;">
+                                <input
+                                    type="text"
+                                    class="search-box"
+                                    id="schoolSearch"
+                                    placeholder="Search school, county, phone or email..."
+                                    oninput="filterSchools()"
+                                >
+
+                                <select
+                                    id="schoolStatusFilter"
+                                    class="search-box"
+                                    style="max-width:200px;"
+                                    onchange="filterSchools()"
+                                >
+                                    <option value="">All statuses</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="approved">Approved</option>
+                                    <option value="rejected">Rejected</option>
+                                    <option value="suspended">Suspended</option>
+                                </select>
+                            </div>
+
+                            <div style="overflow-x:auto;">
+                                <table id="schoolsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>School</th>
+                                            <th>County</th>
+                                            <th>Contact</th>
+                                            <th>Staff</th>
+                                            <th>Students</th>
+                                            <th>Instructors</th>
+                                            <th>Vehicles</th>
+                                            <th>Status</th>
+                                            <th>Registered</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        ${schools.length ? schools.map(x => `
+                                            <tr
+                                                data-name="${escapeHtml(
+                                                    [x.name, x.county, x.phone, x.email]
+                                                        .filter(Boolean).join(' ').toLowerCase()
+                                                )}"
+                                                data-status="${escapeHtml(x.status)}"
+                                            >
+                                                <td><strong>${escapeHtml(x.name)}</strong></td>
+
+                                                <td>${escapeHtml(x.county || '-')}</td>
+
+                                                <td>
+                                                    ${escapeHtml(x.phone || '-')}
+                                                    <br>
+                                                    <small>${escapeHtml(x.email || '')}</small>
+                                                </td>
+
+                                                <td>${x.membership_count ?? '—'}</td>
+                                                <td>${x.student_count ?? '—'}</td>
+                                                <td>${x.instructor_count ?? '—'}</td>
+                                                <td>${x.vehicle_count ?? '—'}</td>
+
+                                                <td>
+                                                    <span style="
+                                                        display:inline-block;
+                                                        padding:5px 9px;
+                                                        border-radius:8px;
+                                                        background:${x.status === 'approved'
+                                                            ? 'rgba(0,255,136,.15)'
+                                                            : x.status === 'pending'
+                                                            ? 'rgba(255,165,2,.15)'
+                                                            : 'rgba(255,71,87,.15)'};
+                                                        color:${x.status === 'approved'
+                                                            ? '#00ff88'
+                                                            : x.status === 'pending'
+                                                            ? '#ffa502'
+                                                            : '#ff4757'};
+                                                    ">
+                                                        ${escapeHtml(x.status || 'unknown').toUpperCase()}
+                                                    </span>
+                                                </td>
+
+                                                <td>
+                                                    ${x.created_at
+                                                        ? new Date(x.created_at).toLocaleDateString()
+                                                        : '-'}
+                                                </td>
+
+                                                <td>
+                                                    <div style="display:flex;gap:5px;flex-wrap:wrap;min-width:150px;">
+
+                                                        <button
+                                                            class="btn-sm btn-primary"
+                                                            onclick="reviewDimsSchool('${x.id}')">
+                                                            Review
+                                                        </button>
+
+                                                        ${x.status !== 'approved' ? `
+                                                            <button
+                                                                class="btn-sm btn-warning"
+                                                                onclick="updateDimsSchool('${x.id}','approved')">
+                                                                Approve
+                                                            </button>
+                                                        ` : ''}
+
+                                                        ${x.status !== 'rejected' ? `
+                                                            <button
+                                                                class="btn-sm btn-danger"
+                                                                onclick="updateDimsSchool('${x.id}','rejected')">
+                                                                Reject
+                                                            </button>
+                                                        ` : ''}
+
+                                                        ${x.status !== 'suspended' ? `
+                                                            <button
+                                                                class="btn-sm btn-danger"
+                                                                onclick="updateDimsSchool('${x.id}','suspended')">
+                                                                Suspend
+                                                            </button>
+                                                        ` : ''}
+
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        `).join('') : `
+                                            <tr>
+                                                <td colspan="10" class="empty-state">
+                                                    No school applications have been submitted yet.
+                                                </td>
+                                            </tr>
+                                        `}
+                                    </tbody>
+                                </table>
+                            </div>
+                        `}
                     </div>
                 `;
             }
@@ -762,22 +934,6 @@
         };
 
         // ----- Users admin toggle -----
-        window.filterSchools = () => {
-            const q = (document.getElementById('schoolSearch')?.value || '').toLowerCase();
-            document.querySelectorAll('#schoolsTable tbody tr').forEach(r => {
-                r.style.display = (r.dataset.name || '').includes(q) ? '' : 'none';
-            });
-        };
-        window.toggleSchool = async (id, status) => {
-            const verb = status === 'suspended' ? 'suspend' : 'reactivate';
-            if (!confirm(`Are you sure you want to ${verb} this driving school?` +
-                (status === 'suspended' ? ' Its staff will be able to view records but not add or change them.' : ''))) return;
-            const { error } = await supabase.from('dims_schools').update({ status }).eq('id', id);
-            if (error) { showToast('Could not update school: ' + error.message, 'error'); return; }
-            showToast(`School ${status === 'suspended' ? 'suspended' : 'reactivated'}`, 'success');
-            await loadData();
-            renderDashboard();
-        };
         window.toggleAdmin = async (uid, make) => {
             try {
                 await supabase.from('user_profiles').update({ is_admin: make }).eq('id', uid);
@@ -943,6 +1099,108 @@
                 } catch (error) {
                     showToast('Error deleting journal entry: ' + error.message, 'error');
                 }
+            }
+        };
+
+        // ----- School administration (DIMS) -----
+        window.filterSchools = () => {
+            const query = (
+                document.getElementById('schoolSearch')?.value || ''
+            ).toLowerCase();
+
+            const status = (
+                document.getElementById('schoolStatusFilter')?.value || ''
+            );
+
+            document.querySelectorAll('#schoolsTable tbody tr').forEach(row => {
+                const matchesSearch = (row.dataset.name || '').includes(query);
+                const matchesStatus = !status || row.dataset.status === status;
+
+                row.style.display = matchesSearch && matchesStatus ? '' : 'none';
+            });
+        };
+
+        window.refreshDimsSchools = async () => {
+            await loadData();
+            await renderDashboard();
+            showToast('School applications refreshed', 'success');
+        };
+
+        window.reviewDimsSchool = (id) => {
+            const school = schools.find(x => x.id === id);
+            if (!school) {
+                showToast('School application not found', 'error');
+                return;
+            }
+
+            alert(
+                'SCHOOL APPLICATION\n\n' +
+                'School: ' + (school.name || '-') + '\n' +
+                'County: ' + (school.county || '-') + '\n' +
+                'Phone: ' + (school.phone || '-') + '\n' +
+                'Email: ' + (school.email || '-') + '\n' +
+                'Status: ' + (school.status || '-') + '\n' +
+                'Registered: ' + (school.created_at || '-') + '\n' +
+                'Admin notes: ' + (school.admin_notes || 'None')
+            );
+        };
+
+        window.updateDimsSchool = async (id, status) => {
+            if (!isAdmin) {
+                showToast('Administrator access required.', 'error');
+                return;
+            }
+
+            const school = schools.find(x => x.id === id);
+            if (!school) {
+                showToast('School application not found.', 'error');
+                return;
+            }
+
+            const action = status === 'approved'
+                ? 'approve'
+                : status === 'rejected'
+                ? 'reject'
+                : 'suspend';
+
+            if (!confirm(`Are you sure you want to ${action} ${school.name}?`)) {
+                return;
+            }
+
+            let notes = null;
+
+            if (status === 'rejected' || status === 'suspended') {
+                notes = prompt('Enter the reason or administrator notes:');
+                if (notes === null) return;
+
+                notes = notes.trim();
+
+                if (!notes) {
+                    showToast('Please provide a reason.', 'error');
+                    return;
+                }
+            }
+
+            try {
+                const { error } = await supabase.rpc(
+                    'dims_admin_update_school_status',
+                    {
+                        p_school_id: id,
+                        p_status: status,
+                        p_notes: notes
+                    }
+                );
+
+                if (error) throw error;
+
+                showToast(`School ${action}d successfully.`, 'success');
+
+                await loadData();
+                await renderDashboard();
+
+            } catch (error) {
+                console.error('School status update failed:', error);
+                showToast('Could not update school: ' + error.message, 'error');
             }
         };
 
