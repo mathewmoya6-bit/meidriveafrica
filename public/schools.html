@@ -1,43 +1,145 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <!-- Required document configuration -->
     <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0a192f">
+    <meta name="color-scheme" content="light">
     <meta name="robots" content="noindex, nofollow">
-    <title>School Profile | MEI Drive DIMS</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a192f'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='%2300ff88'%3EM%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="../assets/dims.css?v=4">
 
-    <!-- 1 Supabase library -> 2 shared MEI Drive wrapper (creates the ONE client) -> 3 DIMS app -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
-    <script src="../js/supabase.js?v=4"></script>
-    <script src="../assets/dims.js?v=4" defer></script>
+    <!-- SEO and page identification -->
+    <title>School Profile | MEI Drive DIMS</title>
+    <meta name="description" content="Manage your driving school's profile, registration information and account details using MEI Drive DIMS.">
+    <meta name="application-name" content="MEI Drive DIMS">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a192f'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='%2300ff88'%3EM%3C/text%3E%3C/svg%3E">
+
+    <!-- DIMS stylesheet -->
+    <link rel="stylesheet" href="../assets/dims.css?v=5">
+
+    <!-- Shared MEI Drive API must load before DIMS -->
+    <script src="../js/supabase.js?v=5" defer></script>
+
+    <!-- DIMS application -->
+    <script src="../assets/dims.js?v=5" defer></script>
 </head>
+
 <body class="dims-body">
-    <div id="dims-app" data-page="schools">
-        <div id="dims-boot" role="status" aria-live="polite"
-             style="max-width:520px;margin:18vh auto;padding:24px;text-align:center;color:#718096">
-            Loading school profile…
+
+    <!-- Main application -->
+    <main id="dims-app" data-page="schools">
+
+        <!-- Initial loading state -->
+        <div id="dims-boot"
+             role="status"
+             aria-live="polite"
+             aria-atomic="true"
+             style="max-width:520px;margin:18vh auto;padding:24px;text-align:center;color:#718096;">
+
+            <div style="margin-bottom:14px;">
+                <strong style="color:#0a192f;font-size:20px;">
+                    MEI Drive DIMS
+                </strong>
+            </div>
+
+            <p>Loading school profile…</p>
+
         </div>
-    </div>
+
+    </main>
+
+    <!-- No JavaScript fallback -->
     <noscript>
-        <p style="max-width:520px;margin:18vh auto;padding:24px;text-align:center">
-            Driving School DIMS needs JavaScript. Please enable it and reload.
-        </p>
+        <div style="max-width:520px;margin:18vh auto;padding:24px;text-align:center;">
+            <h2>JavaScript Required</h2>
+            <p>
+                MEI Drive DIMS requires JavaScript to operate.
+                Please enable JavaScript in your browser and reload this page.
+            </p>
+        </div>
     </noscript>
+
+    <!-- Startup diagnostics -->
     <script>
-        // If a script path is wrong, say so instead of hanging on "Loading…".
-        window.addEventListener("load", function () {
-            setTimeout(function () {
-                var boot = document.getElementById("dims-boot");
-                if (!boot || !boot.isConnected) return;
-                boot.style.color = "#b42332";
-                boot.textContent = !window.MEIDriveReady
-                    ? "The shared API (js/supabase.js) did not load. Check that /js/supabase.js is deployed inside the public folder."
-                    : "The DIMS app (assets/dims.js) did not start. Check that /assets/dims.js is deployed.";
-            }, 8000);
+    (function () {
+
+        "use strict";
+
+        window.addEventListener("load", async function () {
+
+            const boot = document.getElementById("dims-boot");
+
+            if (!boot) return;
+
+            try {
+
+                if (!window.MEIDriveReady) {
+                    throw new Error(
+                        "The shared MEI Drive API was not loaded. Check public/js/supabase.js."
+                    );
+                }
+
+                const api = await window.MEIDriveReady;
+
+                if (!api || typeof api.getSupabaseClient !== "function") {
+                    throw new Error(
+                        "The MEI Drive API did not expose getSupabaseClient()."
+                    );
+                }
+
+                const client = api.getSupabaseClient();
+
+                if (!client || typeof client.from !== "function") {
+                    throw new Error(
+                        "The Supabase client was not initialized correctly."
+                    );
+                }
+
+                console.info(
+                    "MEI Drive DIMS: Shared Supabase client verified."
+                );
+
+                // The DIMS application manages its own loading state.
+
+            } catch (error) {
+
+                console.error(
+                    "MEI Drive DIMS startup diagnostic:",
+                    error
+                );
+
+                if (boot.isConnected) {
+
+                    boot.style.color = "#b42332";
+
+                    boot.innerHTML = "";
+
+                    const heading = document.createElement("h3");
+                    heading.textContent = "DIMS Initialization Error";
+
+                    const message = document.createElement("p");
+                    message.textContent = error.message;
+
+                    const instruction = document.createElement("p");
+                    instruction.textContent =
+                        "Check that the shared API and DIMS JavaScript files are deployed correctly.";
+
+                    boot.appendChild(heading);
+                    boot.appendChild(message);
+                    boot.appendChild(instruction);
+
+                }
+
+            }
+
         });
+
+    })();
     </script>
+
 </body>
 </html>
