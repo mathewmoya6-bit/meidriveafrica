@@ -1,22 +1,43 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0a192f">
-  <title>Driving Schools | MEI Drive DIMS</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../assets/dims.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
-  <script src="../js/supabase.js"></script>
-  <script src="../assets/dims.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0a192f">
+    <meta name="robots" content="noindex, nofollow">
+    <title>School Profile | MEI Drive DIMS</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a192f'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='%2300ff88'%3EM%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="../assets/dims.css?v=4">
+
+    <!-- 1 Supabase library -> 2 shared MEI Drive wrapper (creates the ONE client) -> 3 DIMS app -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+    <script src="../js/supabase.js?v=4"></script>
+    <script src="../assets/dims.js?v=4" defer></script>
 </head>
-<body>
-  <div id="dims-app" data-page="schools">
-    <div style="padding:40px;text-align:center;font-family:Inter,sans-serif">Loading driving schools...</div>
-  </div>
+<body class="dims-body">
+    <div id="dims-app" data-page="schools">
+        <div id="dims-boot" role="status" aria-live="polite"
+             style="max-width:520px;margin:18vh auto;padding:24px;text-align:center;color:#718096">
+            Loading school profile…
+        </div>
+    </div>
+    <noscript>
+        <p style="max-width:520px;margin:18vh auto;padding:24px;text-align:center">
+            Driving School DIMS needs JavaScript. Please enable it and reload.
+        </p>
+    </noscript>
+    <script>
+        // If a script path is wrong, say so instead of hanging on "Loading…".
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                var boot = document.getElementById("dims-boot");
+                if (!boot || !boot.isConnected) return;
+                boot.style.color = "#b42332";
+                boot.textContent = !window.MEIDriveReady
+                    ? "The shared API (js/supabase.js) did not load. Check that /js/supabase.js is deployed inside the public folder."
+                    : "The DIMS app (assets/dims.js) did not start. Check that /assets/dims.js is deployed.";
+            }, 8000);
+        });
+    </script>
 </body>
 </html>
