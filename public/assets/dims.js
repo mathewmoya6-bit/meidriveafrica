@@ -1592,7 +1592,7 @@
        START APPLICATION
        ===================================================== */
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function startDims() {
         const root = $("#dims-app");
 
         if (!root) return;
@@ -1606,6 +1606,13 @@
                 error.message || "Unable to initialise DIMS."
             );
         });
-    });
+    }
+
+    // Works whether this script loads before or after DOMContentLoaded.
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startDims);
+    } else {
+        startDims();
+    }
 
 })();
