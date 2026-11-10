@@ -1,144 +1,525 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <!-- Required document configuration -->
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0a192f">
-    <meta name="color-scheme" content="light">
     <meta name="robots" content="noindex, nofollow">
-
-    <!-- SEO and page identification -->
-    <title>School Profile | MEI Drive DIMS</title>
-    <meta name="description" content="Manage your driving school's profile, registration information and account details using MEI Drive DIMS.">
     <meta name="application-name" content="MEI Drive DIMS">
 
-    <!-- Favicon -->
+    <title>School Profile & Compliance | MEI Drive DIMS</title>
+
+    <meta name="description" content="Manage driving school registration, NTSA licensing, approved training categories and compliance documents.">
+
     <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a192f'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='%2300ff88'%3EM%3C/text%3E%3C/svg%3E">
 
-    <!-- DIMS stylesheet -->
-    <link rel="stylesheet" href="../assets/dims.css?v=5">
+    <link rel="stylesheet" href="../assets/dims.css?v=6">
 
-    <!-- Shared MEI Drive API must load before DIMS -->
-    <script src="../js/supabase.js?v=5" defer></script>
+    <!-- Shared MEI Drive API -->
+    <script src="../js/supabase.js?v=6" defer></script>
 
     <!-- DIMS application -->
-    <script src="../assets/dims.js?v=5" defer></script>
+    <script src="../assets/dims.js?v=6" defer></script>
 </head>
 
 <body class="dims-body">
 
-    <!-- Main application -->
     <main id="dims-app" data-page="schools">
 
-        <!-- Initial loading state -->
         <div id="dims-boot"
              role="status"
              aria-live="polite"
-             aria-atomic="true"
              style="max-width:520px;margin:18vh auto;padding:24px;text-align:center;color:#718096;">
 
-            <div style="margin-bottom:14px;">
-                <strong style="color:#0a192f;font-size:20px;">
-                    MEI Drive DIMS
-                </strong>
-            </div>
+            <strong style="font-size:20px;color:#0a192f;">
+                MEI Drive DIMS
+            </strong>
 
-            <p>Loading school profile…</p>
+            <p>Loading school profile and compliance records...</p>
 
         </div>
 
     </main>
 
-    <!-- No JavaScript fallback -->
+    <!--
+      SCHOOL PROFILE COMPLIANCE TEMPLATE
+
+      The DIMS application can clone this template into
+      its school profile view.
+
+      Actual saving, uploading and verification must be
+      connected through dims.js and Supabase.
+    -->
+
+    <template id="dims-school-compliance-template">
+
+        <section class="dims-section" id="school-compliance">
+
+            <header>
+                <h2>School Profile & Compliance</h2>
+                <p>
+                    Maintain your driving school's registration,
+                    licensing and authorised training categories.
+                </p>
+            </header>
+
+            <!-- SCHOOL LICENCE CATEGORY -->
+
+            <section class="dims-card" aria-labelledby="school-licence-heading">
+
+                <h3 id="school-licence-heading">
+                    NTSA Driving School Licence
+                </h3>
+
+                <p>
+                    Select the school licence category shown on
+                    your NTSA driving school licence.
+                </p>
+
+                <fieldset>
+                    <legend>School licence category</legend>
+
+                    <label>
+                        <input type="radio"
+                               name="ntsa_school_licence_category"
+                               value="A">
+                        Class A — All categories of vehicles
+                    </label>
+
+                    <label>
+                        <input type="radio"
+                               name="ntsa_school_licence_category"
+                               value="B">
+                        Class B — Motor cars not exceeding 3,500 kg
+                        and motorcycles
+                    </label>
+
+                    <label>
+                        <input type="radio"
+                               name="ntsa_school_licence_category"
+                               value="C">
+                        Class C — Motorcycles
+                    </label>
+                </fieldset>
+
+                <div class="dims-form-group">
+                    <label for="ntsa_school_licence_number">
+                        NTSA school licence number
+                    </label>
+
+                    <input type="text"
+                           id="ntsa_school_licence_number"
+                           name="ntsa_school_licence_number"
+                           autocomplete="off"
+                           placeholder="Enter licence number">
+                </div>
+
+                <div class="dims-form-group">
+                    <label for="ntsa_school_licence_issue">
+                        Date of issue
+                    </label>
+
+                    <input type="date"
+                           id="ntsa_school_licence_issue"
+                           name="ntsa_school_licence_issue">
+                </div>
+
+                <div class="dims-form-group">
+                    <label for="ntsa_school_licence_expiry">
+                        Expiry date
+                    </label>
+
+                    <input type="date"
+                           id="ntsa_school_licence_expiry"
+                           name="ntsa_school_licence_expiry">
+                </div>
+
+            </section>
+
+            <!-- AUTHORISED TRAINING CATEGORIES -->
+
+            <section class="dims-card" aria-labelledby="training-categories-heading">
+
+                <h3 id="training-categories-heading">
+                    Authorised Driving Training Categories
+                </h3>
+
+                <p>
+                    Select only the vehicle licence categories
+                    authorised for training under the school's
+                    current NTSA licence and endorsements.
+                </p>
+
+                <fieldset>
+                    <legend>Motorcycles — Category A</legend>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="AM">
+                        AM — Moped
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="A1">
+                        A1 — Light motorcycle
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="A2">
+                        A2 — Motorcycle taxi and courier
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="A3">
+                        A3 — Three-wheeler motorcycle
+                    </label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Light vehicles — Category B</legend>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="B1">
+                        B1 — Automatic light vehicle
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="B2">
+                        B2 — Light vehicle, manual or automatic
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="B3">
+                        B3 — Professional light vehicle
+                    </label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Commercial vehicles — Category C</legend>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="C1">
+                        C1 — Light truck
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="C">
+                        C — Medium truck
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="CE">
+                        CE — Heavy truck with trailer
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="CD">
+                        CD — Hazardous goods
+                    </label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Passenger vehicles — Category D</legend>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="D1">
+                        D1 — Van
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="D2">
+                        D2 — Minibus
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="D3">
+                        D3 — Large bus
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="D4">
+                        D4 — Articulated bus
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="DE">
+                        DE — Special professional category
+                    </label>
+                </fieldset>
+
+                <fieldset>
+                    <legend>Other authorised categories</legend>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="F">
+                        F — Special drivers' licence for persons with disabilities
+                    </label>
+
+                    <label>
+                        <input type="checkbox"
+                               name="training_categories"
+                               value="G">
+                        G — Industrial, construction and agricultural plant
+                    </label>
+                </fieldset>
+
+                <p class="dims-help-text">
+                    Category selection is a record of the school's
+                    claimed authorisation. DIMS must not treat a
+                    selected category as verified until it has been
+                    checked against the school's NTSA licence.
+                </p>
+
+            </section>
+
+            <!-- COMPLIANCE DOCUMENTS -->
+
+            <section class="dims-card" aria-labelledby="compliance-documents-heading">
+
+                <h3 id="compliance-documents-heading">
+                    Business Registration & Compliance Documents
+                </h3>
+
+                <p>
+                    Upload clear copies of the following documents.
+                    PDF, JPG and PNG files are accepted.
+                </p>
+
+                <!-- NTSA LICENCE -->
+
+                <div class="dims-form-group">
+                    <h4>1. NTSA Driving School Licence</h4>
+
+                    <label for="school_ntsa_document">
+                        Upload NTSA licence
+                    </label>
+
+                    <input type="file"
+                           id="school_ntsa_document"
+                           name="school_ntsa_document"
+                           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+
+                    <label for="school_ntsa_document_number">
+                        Document reference number
+                    </label>
+
+                    <input type="text"
+                           id="school_ntsa_document_number"
+                           name="school_ntsa_document_number"
+                           placeholder="NTSA licence number">
+                </div>
+
+                <hr>
+
+                <!-- SINGLE BUSINESS PERMIT -->
+
+                <div class="dims-form-group">
+                    <h4>2. Single Business Permit</h4>
+
+                    <label for="school_business_permit">
+                        Upload county Single Business Permit
+                    </label>
+
+                    <input type="file"
+                           id="school_business_permit"
+                           name="school_business_permit"
+                           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+
+                    <label for="school_permit_number">
+                        Permit number
+                    </label>
+
+                    <input type="text"
+                           id="school_permit_number"
+                           name="school_permit_number"
+                           placeholder="Enter permit number">
+
+                    <label for="school_permit_issuing_county">
+                        Issuing county
+                    </label>
+
+                    <input type="text"
+                           id="school_permit_issuing_county"
+                           name="school_permit_issuing_county"
+                           placeholder="e.g. Nairobi County">
+
+                    <label for="school_permit_expiry">
+                        Permit expiry date
+                    </label>
+
+                    <input type="date"
+                           id="school_permit_expiry"
+                           name="school_permit_expiry">
+                </div>
+
+                <hr>
+
+                <!-- BUSINESS REGISTRATION -->
+
+                <div class="dims-form-group">
+                    <h4>3. Business Registration Certificate</h4>
+
+                    <label for="school_business_registration">
+                        Upload registration certificate
+                    </label>
+
+                    <input type="file"
+                           id="school_business_registration"
+                           name="school_business_registration"
+                           accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+
+                    <label for="school_registration_type">
+                        Business registration type
+                    </label>
+
+                    <select id="school_registration_type"
+                            name="school_registration_type">
+
+                        <option value="">Select registration type</option>
+                        <option value="business_name">Business Name</option>
+                        <option value="limited_company">Limited Company</option>
+                        <option value="partnership">Partnership</option>
+                        <option value="other">Other</option>
+
+                    </select>
+
+                    <label for="school_registration_number">
+                        Registration number
+                    </label>
+
+                    <input type="text"
+                           id="school_registration_number"
+                           name="school_registration_number"
+                           placeholder="Enter registration number">
+                </div>
+
+            </section>
+
+            <!-- DECLARATION -->
+
+            <section class="dims-card">
+
+                <h3>Declaration</h3>
+
+                <label>
+                    <input type="checkbox"
+                           id="school_compliance_declaration"
+                           name="school_compliance_declaration"
+                           required>
+
+                    I confirm that the information and documents
+                    submitted are accurate and that the school will
+                    only provide training in categories for which it
+                    holds the required authorisation.
+                </label>
+
+            </section>
+
+            <!-- SAVE CONTROL -->
+
+            <div class="dims-form-actions">
+
+                <button type="button"
+                        id="save-school-compliance"
+                        class="dims-button">
+                    Save School Compliance Details
+                </button>
+
+            </div>
+
+        </section>
+
+    </template>
+
     <noscript>
         <div style="max-width:520px;margin:18vh auto;padding:24px;text-align:center;">
             <h2>JavaScript Required</h2>
-            <p>
-                MEI Drive DIMS requires JavaScript to operate.
-                Please enable JavaScript in your browser and reload this page.
-            </p>
+            <p>Enable JavaScript to use MEI Drive DIMS.</p>
         </div>
     </noscript>
 
     <!-- Startup diagnostics -->
     <script>
-    (function () {
+    window.addEventListener("load", async function () {
 
-        "use strict";
+        const boot = document.getElementById("dims-boot");
 
-        window.addEventListener("load", async function () {
+        if (!boot) return;
 
-            const boot = document.getElementById("dims-boot");
+        try {
 
-            if (!boot) return;
-
-            try {
-
-                if (!window.MEIDriveReady) {
-                    throw new Error(
-                        "The shared MEI Drive API was not loaded. Check public/js/supabase.js."
-                    );
-                }
-
-                const api = await window.MEIDriveReady;
-
-                if (!api || typeof api.getSupabaseClient !== "function") {
-                    throw new Error(
-                        "The MEI Drive API did not expose getSupabaseClient()."
-                    );
-                }
-
-                const client = api.getSupabaseClient();
-
-                if (!client || typeof client.from !== "function") {
-                    throw new Error(
-                        "The Supabase client was not initialized correctly."
-                    );
-                }
-
-                console.info(
-                    "MEI Drive DIMS: Shared Supabase client verified."
+            if (!window.MEIDriveReady) {
+                throw new Error(
+                    "Shared MEI Drive API not found. Check public/js/supabase.js."
                 );
-
-                // The DIMS application manages its own loading state.
-
-            } catch (error) {
-
-                console.error(
-                    "MEI Drive DIMS startup diagnostic:",
-                    error
-                );
-
-                if (boot.isConnected) {
-
-                    boot.style.color = "#b42332";
-
-                    boot.innerHTML = "";
-
-                    const heading = document.createElement("h3");
-                    heading.textContent = "DIMS Initialization Error";
-
-                    const message = document.createElement("p");
-                    message.textContent = error.message;
-
-                    const instruction = document.createElement("p");
-                    instruction.textContent =
-                        "Check that the shared API and DIMS JavaScript files are deployed correctly.";
-
-                    boot.appendChild(heading);
-                    boot.appendChild(message);
-                    boot.appendChild(instruction);
-
-                }
-
             }
 
-        });
+            const api = await window.MEIDriveReady;
 
-    })();
+            if (!api || typeof api.getSupabaseClient !== "function") {
+                throw new Error(
+                    "MEI Drive API is missing getSupabaseClient()."
+                );
+            }
+
+            const client = api.getSupabaseClient();
+
+            if (!client || typeof client.from !== "function") {
+                throw new Error(
+                    "Supabase client was not initialized."
+                );
+            }
+
+            console.info("DIMS: Supabase client verified.");
+
+        } catch (error) {
+
+            console.error("DIMS startup error:", error);
+
+            if (boot.isConnected) {
+                boot.textContent = error.message;
+                boot.style.color = "#b42332";
+            }
+
+        }
+
+    });
     </script>
 
 </body>
