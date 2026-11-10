@@ -1,33 +1,66 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0a192f">
+    <meta name="robots" content="noindex, nofollow">
 
     <title>DIMS Dashboard | MEI Drive Africa</title>
 
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230a192f'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='65' font-family='Arial' font-weight='bold' fill='%2300ff88'%3EM%3C/text%3E%3C/svg%3E">
+
+
     <link rel="stylesheet" href="../assets/dims.css">
 
-    <!-- Existing MEI Drive Africa Supabase client -->
+    <!--
+        1. Load the Supabase library first (same pinned version as the main site),
+           so the shared wrapper builds its single client immediately instead of
+           first trying a local ../js/supabase.min.js that may not exist.
+        2. Load the shared MEI Drive wrapper. It exposes window.MEIDriveReady
+           (a Promise) and creates the ONE shared Supabase client, so the login
+           session from the main site carries over to DIMS.
+        3. dims.js (deferred) finds that client itself via MEIDriveReady, so no
+           manual client wiring is needed here.
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
     <script src="../js/supabase.js"></script>
-
-    <script>
-        // Connect the existing Supabase client to DIMS.
-        // If your loader uses a different global variable,
-        // set window.DIMS_SUPABASE to that client here.
-        window.DIMS_SUPABASE =
-            window.DIMS_SUPABASE ||
-            window.supabaseClient ||
-            window.MEI_SUPABASE ||
-            window.MEIDriveReady?.supabase;
-    </script>
-
     <script src="../assets/dims.js" defer></script>
 </head>
 
 <body class="dims-body">
-    <div id="dims-app" data-page="dashboard"></div>
+    <div id="dims-app" data-page="dashboard">
+        <!-- Shown until dims.js replaces it with the dashboard -->
+        <div id="dims-boot" role="status" aria-live="polite"
+             style="max-width:520px;margin:18vh auto;padding:24px;text-align:center;
+                    font-family:Inter,Arial,sans-serif;color:#718096">
+            Loading Driving School DIMS…
+        </div>
+    </div>
+
+    <noscript>
+        <p style="max-width:520px;margin:18vh auto;padding:24px;text-align:center;
+                  font-family:Inter,Arial,sans-serif;color:#172b45">
+            Driving School DIMS needs JavaScript. Please enable it and reload.
+        </p>
+    </noscript>
+
+    <script>
+        // Safety net: if a script path is wrong (dims.js or supabase.js missing),
+        // dims.js never runs and the loading text would hang forever.
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                var boot = document.getElementById("dims-boot");
+                if (!boot || !boot.isConnected) return;
+
+                var reason = !window.MEIDriveReady
+                    ? "The shared API (../js/supabase.js) did not load. Check the file path."
+                    : "The DIMS application (../assets/dims.js) did not start. Check the file path.";
+
+                boot.style.color = "#b42332";
+                boot.textContent = reason;
+            }, 8000);
+        });
+    </script>
 </body>
 </html>
