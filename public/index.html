@@ -67,7 +67,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     <a class="logo" href="index.html" aria-label="MEI Drive Africa home"><span class="logo-mark">M</span><span>MEI DRIVE <span class="accent">AFRICA</span></span></a>
     <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false"><i class="fas fa-bars"></i></button>
     <div class="nav-links" id="navLinks">
-      <a href="index.html">Home</a><a href="#courses">Courses</a><a href="about.html">About Us</a><a href="journal.html">Road Journal</a>
+      <a href="index.html">Home</a><a href="#courses">Courses</a><a href="about.html">About Us</a><a href="journal.html">Road Journal</a><a href="dims/index.html" id="dimsLink" hidden>Driving School DIMS</a>
       <div class="nav-actions" id="authActions"><button class="btn btn-outline" data-auth="login">Log in</button><button class="btn btn-primary" data-auth="signup">Sign up</button></div>
     </div>
   </div>
@@ -102,7 +102,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
 </main>
 
 <footer>
-  <div class="footer-links"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="journal.html">Road Journal</a></div>
+  <div class="footer-links"><a href="index.html">Home</a><a href="about.html">About Us</a><a href="journal.html">Road Journal</a><a href="dims/index.html">Driving School DIMS</a></div>
   © 2026 MEI DRIVE AFRICA — Drive Safe, Arrive Alive.
 </footer>
 
@@ -117,6 +117,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
       <p id="authMessage"></p>
       <button class="btn btn-primary" id="authSubmit" type="submit">Log in</button>
     </form>
+    <div class="switch-auth"><button id="forgotBtn" type="button" hidden>Forgot password?</button></div>
     <div class="switch-auth"><span id="authSwitchText">Don't have an account?</span> <button id="authSwitch" type="button">Sign up</button></div>
   </div>
 </div>
@@ -187,6 +188,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     $('authSwitchText').textContent = signup ? 'Already registered?' : "Don't have an account?";
     $('authSwitch').textContent = signup ? 'Log in' : 'Sign up';
     $('authSwitch').hidden = mode === 'reset';
+    $('forgotBtn').hidden = mode !== 'login';
     $('authMessage').textContent = '';
     $('authOverlay').classList.add('active');
     $('email').focus();
@@ -204,8 +206,10 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     const host = $('authActions');
     if (!currentUser) {
       host.innerHTML = '<button class="btn btn-outline" data-auth="login">Log in</button><button class="btn btn-primary" data-auth="signup">Sign up</button>';
+      $('dimsLink').hidden = true;
       return;
     }
+    $('dimsLink').hidden = false;
     const username = escapeHtml((currentUser.email || 'Account').split('@')[0]);
     host.innerHTML = `<span style="color:var(--green)">Hi, ${username}</span><button class="btn btn-outline" id="logoutBtn">Log out</button>`;
     $('logoutBtn').addEventListener('click', async () => {
@@ -293,7 +297,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
     if (!course) return;
     if (!currentUser) return openAuth('login');
     if (enrollments[courseId]) {
-      location.href = 'course.html?id=' + encodeURIComponent(courseId);
+      location.href = 'course-detail.html?id=' + encodeURIComponent(courseId);
       return;
     }
     if (number(course.price) > 0) {
@@ -405,6 +409,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
   });
   $('authForm').addEventListener('submit', submitAuth);
   $('authSwitch').addEventListener('click', () => openAuth(authMode === 'signup' ? 'login' : 'signup'));
+  $('forgotBtn').addEventListener('click', () => openAuth('reset'));
   $('closeAuth').addEventListener('click', closeAuth);
   $('closePayment').addEventListener('click', closePayment);
   $('cancelPay').addEventListener('click', closePayment);
