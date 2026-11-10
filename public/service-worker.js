@@ -2,7 +2,7 @@
 // MEI DRIVE AFRICA - Service Worker
 // ============================================
 
-const CACHE_NAME = 'mei-drive-v1';
+const CACHE_NAME = 'mei-drive-v2'; // bump on every deploy
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -84,6 +84,16 @@ self.addEventListener('fetch', (event) => {
 
   // Skip non-GET requests
   if (request.method !== 'GET') {
+    return;
+  }
+
+  // Same-origin pages, scripts and styles: network first, so deploys show up
+  // immediately. The cache is only a fallback when offline.
+  if (url.origin === self.location.origin &&
+      (request.mode === 'navigate' || /\.(?:html|js|css)$/.test(url.pathname))) {
+    event.respondWith(
+      fetchAndCache(request).catch(() => caches.match(request))
+    );
     return;
   }
 
