@@ -13,19 +13,67 @@
 
     <link rel="stylesheet" href="../assets/dims.css">
 
-    <!--
-        1. Load the Supabase library first (same pinned version as the main site),
-           so the shared wrapper builds its single client immediately instead of
-           first trying a local ../js/supabase.min.js that may not exist.
-        2. Load the shared MEI Drive wrapper. It exposes window.MEIDriveReady
-           (a Promise) and creates the ONE shared Supabase client, so the login
-           session from the main site carries over to DIMS.
-        3. dims.js (deferred) finds that client itself via MEIDriveReady, so no
-           manual client wiring is needed here.
-    -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
-    <script src="../js/supabase.js"></script>
-    <script src="../assets/dims.js" defer></script>
+    <script>
+        /*
+         * Path-tolerant loader. Loads, in order:
+         *   1. Supabase library (CDN)
+         *   2. Shared MEI Drive wrapper (js/supabase.js)  -> window.MEIDriveReady
+         *   3. DIMS app (assets/dims.js)
+         * Each file is tried at several likely locations and the page reports
+         * exactly which one could not be found.
+         */
+        (function () {
+            function load(urls, check) {
+                var tried = [];
+                return urls.reduce(function (chain, url) {
+                    return chain.catch(function () {
+                        return new Promise(function (resolve, reject) {
+                            var s = document.createElement("script");
+                            s.src = url;
+                            s.onload = function () {
+                                if (check && !check()) {
+                                    tried.push(url + " (loaded but not the expected file)");
+                                    s.remove();
+                                    return reject();
+                                }
+                                resolve(url);
+                            };
+                            s.onerror = function () { tried.push(url + " (not found)"); reject(); };
+                            document.head.appendChild(s);
+                        });
+                    });
+                }, Promise.reject()).catch(function () {
+                    var e = new Error("Tried: " + tried.join("; "));
+                    e.tried = tried;
+                    throw e;
+                });
+            }
+
+            function fail(what, err) {
+                var boot = document.getElementById("dims-boot");
+                if (boot) {
+                    boot.style.color = "#b42332";
+                    boot.textContent = what + " could not be loaded. " + (err.message || "");
+                }
+                console.error(what, err);
+            }
+
+            load(["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"],
+                 function () { return window.supabase && window.supabase.createClient; })
+            .catch(function () { /* wrapper has its own fallback loader */ })
+            .then(function () {
+                return load(["../js/supabase.js", "/js/supabase.js", "js/supabase.js", "../supabase.js"],
+                            function () { return !!window.MEIDriveReady; })
+                       .catch(function (e) { fail("Shared API (js/supabase.js)", e); throw e; });
+            })
+            .then(function () {
+                return load(["../assets/dims.js", "/assets/dims.js", "assets/dims.js"])
+                       .catch(function (e) { fail("DIMS app (assets/dims.js)", e); throw e; });
+            })
+            .catch(function () {});
+        })();
+    </script>
+
 </head>
 
 <body class="dims-body">
@@ -45,22 +93,5 @@
         </p>
     </noscript>
 
-    <script>
-        // Safety net: if a script path is wrong (dims.js or supabase.js missing),
-        // dims.js never runs and the loading text would hang forever.
-        window.addEventListener("load", function () {
-            setTimeout(function () {
-                var boot = document.getElementById("dims-boot");
-                if (!boot || !boot.isConnected) return;
-
-                var reason = !window.MEIDriveReady
-                    ? "The shared API (../js/supabase.js) did not load. Check the file path."
-                    : "The DIMS application (../assets/dims.js) did not start. Check the file path.";
-
-                boot.style.color = "#b42332";
-                boot.textContent = reason;
-            }, 8000);
-        });
-    </script>
 </body>
 </html>
