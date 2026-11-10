@@ -634,17 +634,123 @@
     }
 
     /* =====================================================
-       SCHOOL PROFILE PAGE
+       SCHOOL PROFILE, BRANCHES & COMPLIANCE MANAGEMENT
+       ===================================================== */
+
+    const DIMS_DOCUMENT_BUCKET = "dims-compliance";
+    const DIMS_MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+    const REQUIRED_SCHOOL_DOCUMENTS = [
+        {
+            type: "ntsa_driving_school_licence",
+            label: "NTSA Driving School Licence"
+        },
+        {
+            type: "county_single_business_permit",
+            label: "County Single Business Permit"
+        },
+        {
+            type: "business_registration_certificate",
+            label: "Business Registration Certificate"
+        }
+    ];
+
+    const ALLOWED_DOCUMENT_TYPES = [
+        "application/pdf",
+        "image/jpeg",
+        "image/png"
+    ];
+
+    function schoolRoleCanManage() {
+        const role = String(currentSchool?.role || "").toLowerCase();
+
+        return [
+            "owner",
+            "admin",
+            "administrator",
+            "manager"
+        ].includes(role);
+    }
+
+    function safeFileName(name) {
+        return String(name || "document")
+            .normalize("NFKD")
+            .replace(/[^a-zA-Z0-9._-]/g, "_")
+            .replace(/_+/g, "_")
+            .slice(-100);
+    }
+
+    function createId() {
+        if (window.crypto?.randomUUID) {
+            return window.crypto.randomUUID();
+        }
+
+        return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    }
+
+    function documentStatusBadge(status) {
+        const value = String(status || "pending").toLowerCase();
+
+        const css = {
+            verified: "",
+            pending: "warning",
+            rejected: "danger",
+            expired: "danger"
+        }[value] ?? "warning";
+
+        return `
+            <span class="dims-status ${css}">
+                ${escapeHTML(value)}
+            </span>
+        `;
+    }
+
+    function isExpired(date) {
+        if (!date) return false;
+
+        const expiry = new Date(`${date}T23:59:59`);
+
+        return !Number.isNaN(expiry.getTime()) &&
+            expiry.getTime() < Date.now();
+    }
+
+    function getDocumentStatus(document) {
+        if (isExpired(document.expiry_date)) {
+            return "expired";
+        }
+
+        return document.verification_status || "pending";
+    }
+
+    /* =====================================================
+       MAIN SCHOOL PROFILE
        ===================================================== */
 
     async function renderSchools() {
+        const holder = $("#dims-page-content");
+
+        holder.innerHTML = `
+            <div class="dims-panel">
+                <div class="dims-panel-body">
+                    Loading school administration...
+                </div>
+            </div>
+        `;
+
         const { data, error } = await db
             .from("dims_memberships")
             .select(`
                 school_id,
                 role,
                 created_at,
-                dims_schools(id,name,county,phone,email,status)
+                dims_schools(
+                    id,
+                    name,
+                    county,
+                    phone,
+                    email,
+                    status
+                )
             `)
             .eq("user_id", currentUser.id);
 
@@ -655,26 +761,85 @@
 
         const schools = data || [];
 
-        $("#dims-page-content").innerHTML = `
+        if (!schools.length) {
+            holder.innerHTML = `
+                <div class="dims-panel">
+                    <div class="dims-panel-header">
+                        <h2>Register your driving school</h2>
+                    </div>
+
+                    <div class="dims-panel-body">
+                        <form id="dims-school-form">
+                            <div class="dims-form-grid">
+
+                                <div class="dims-field">
+                                    <label>School name *</label>
+                                    <input name="name" required>
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>County</label>
+                                    <input name="county">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Phone</label>
+                                    <input name="phone" type="tel">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Email</label>
+                                    <input name="email" type="email">
+                                </div>
+
+                            </div>
+
+                            <div class="dims-actions">
+                                <button class="dims-btn dims-btn-primary"
+                                        type="submit">
+                                    Register school
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+
+            $("#dims-school-form")?.addEventListener("submit", createSchool);
+            return;
+        }
+
+        const activeSchool = schools.find(
+            item => item.school_id === currentSchool?.id
+        ) || schools[0];
+
+        currentSchool = {
+            ...activeSchool.dims_schools,
+            role: activeSchool.role
+        };
+
+        sessionStorage.setItem("dims_school_id", currentSchool.id);
+
+        const canManage = schoolRoleCanManage();
+
+        holder.innerHTML = `
             <div class="dims-welcome">
                 <div>
                     <h2>School administration</h2>
                     <p>
-                        Manage the school account connected to your login.
+                        Manage school branches, regulatory documents
+                        and declared driving training categories.
                     </p>
                 </div>
             </div>
 
             <div class="dims-panel">
-
                 <div class="dims-panel-header">
                     <h2>Your schools</h2>
                 </div>
 
                 <div class="dims-table-wrap">
-
                     <table class="dims-table">
-
                         <thead>
                             <tr>
                                 <th>School</th>
@@ -705,74 +870,345 @@
                                         </td>
                                     </tr>
                                 `;
-                            }).join("") || `
-                                <tr>
-                                    <td colspan="5" class="dims-empty">
-                                        No school registered.
-                                    </td>
-                                </tr>
-                            `}
+                            }).join("")}
                         </tbody>
-
                     </table>
+                </div>
+            </div>
+
+            <div class="dims-panel">
+                <div class="dims-panel-header">
+                    <h2>School branches</h2>
+                </div>
+
+                <div class="dims-panel-body">
+
+                    <div id="dims-branches">
+                        Loading branches...
+                    </div>
+
+                    ${canManage ? `
+                        <h3 style="margin-top:24px">
+                            Register a branch
+                        </h3>
+
+                        <form id="dims-branch-form">
+
+                            <div class="dims-form-grid">
+
+                                <div class="dims-field">
+                                    <label>Branch name *</label>
+                                    <input name="branch_name" required>
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Branch code</label>
+                                    <input name="branch_code">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>County *</label>
+                                    <input name="county" required>
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Town</label>
+                                    <input name="town">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Physical address</label>
+                                    <input name="physical_address">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Phone</label>
+                                    <input name="phone" type="tel">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Email</label>
+                                    <input name="email" type="email">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Status</label>
+                                    <select name="status">
+                                        <option value="active">Active</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="inactive">Inactive</option>
+                                    </select>
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>
+                                        <input
+                                            type="checkbox"
+                                            name="is_head_office"
+                                            style="width:auto">
+                                        Designate as head office
+                                    </label>
+                                </div>
+
+                            </div>
+
+                            <div class="dims-actions">
+                                <button
+                                    type="submit"
+                                    class="dims-btn dims-btn-primary">
+                                    Save branch
+                                </button>
+                            </div>
+
+                        </form>
+                    ` : `
+                        <p>You have read-only access to branch information.</p>
+                    `}
 
                 </div>
             </div>
 
             <div class="dims-panel">
-
                 <div class="dims-panel-header">
-                    <h2>Register another school</h2>
+                    <h2>Regulatory compliance documents</h2>
                 </div>
 
                 <div class="dims-panel-body">
 
-                    <form id="dims-school-form">
+                    <p>
+                        Upload the school's statutory and regulatory
+                        documents for administrative verification.
+                    </p>
 
-                        <div class="dims-form-grid">
+                    <div id="dims-compliance-summary"></div>
 
-                            <div class="dims-field">
-                                <label>School name *</label>
-                                <input name="name" required>
+                    <div id="dims-documents">
+                        Loading documents...
+                    </div>
+
+                    ${canManage ? `
+                        <h3 style="margin-top:25px">
+                            Upload compliance document
+                        </h3>
+
+                        <form id="dims-document-form">
+
+                            <div class="dims-form-grid">
+
+                                <div class="dims-field">
+                                    <label>Document type *</label>
+
+                                    <select name="document_type" required>
+                                        <option value="">Select document</option>
+
+                                        ${REQUIRED_SCHOOL_DOCUMENTS.map(doc => `
+                                            <option value="${doc.type}">
+                                                ${doc.label}
+                                            </option>
+                                        `).join("")}
+
+                                        <option value="other">
+                                            Other supporting document
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Branch</label>
+                                    <select name="branch_id" id="dims-document-branch">
+                                        <option value="">
+                                            Head office / School-wide
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Document number</label>
+                                    <input name="document_number">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Issuing authority</label>
+                                    <input
+                                        name="issuing_authority"
+                                        placeholder="e.g. NTSA">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Issue date</label>
+                                    <input name="issue_date" type="date">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Expiry date</label>
+                                    <input name="expiry_date" type="date">
+                                </div>
+
+                                <div class="dims-field full">
+                                    <label>Attachment (PDF, JPG or PNG) *</label>
+                                    <input
+                                        name="document_file"
+                                        type="file"
+                                        accept=".pdf,.jpg,.jpeg,.png"
+                                        required>
+
+                                    <small>
+                                        Maximum file size: 5 MB.
+                                    </small>
+                                </div>
+
                             </div>
 
-                            <div class="dims-field">
-                                <label>County</label>
-                                <input name="county">
+                            <div class="dims-actions">
+                                <button
+                                    type="submit"
+                                    class="dims-btn dims-btn-primary">
+                                    Upload document
+                                </button>
                             </div>
 
-                            <div class="dims-field">
-                                <label>Phone</label>
-                                <input name="phone" type="tel">
-                            </div>
-
-                            <div class="dims-field">
-                                <label>Email</label>
-                                <input name="email" type="email">
-                            </div>
-
-                        </div>
-
-                        <div class="dims-actions">
-                            <button
-                                type="submit"
-                                class="dims-btn dims-btn-primary">
-                                Register school
-                            </button>
-                        </div>
-
-                    </form>
+                        </form>
+                    ` : `
+                        <p>You have read-only access to compliance documents.</p>
+                    `}
 
                 </div>
             </div>
+
+            <div class="dims-panel">
+                <div class="dims-panel-header">
+                    <h2>Licensed driving training categories</h2>
+                </div>
+
+                <div class="dims-panel-body">
+
+                    <p>
+                        Declare the vehicle licence categories for which
+                        this school holds training authorisation.
+                        Declarations remain unverified until reviewed
+                        by an authorised administrator.
+                    </p>
+
+                    <div id="dims-licence-categories">
+                        Loading categories...
+                    </div>
+
+                    ${canManage ? `
+                        <h3 style="margin-top:25px">
+                            Add a licensed category
+                        </h3>
+
+                        <form id="dims-category-form">
+
+                            <div class="dims-form-grid">
+
+                                <div class="dims-field">
+                                    <label>Driving category *</label>
+
+                                    <select name="category" required>
+                                        <option value="">Select category</option>
+
+                                        ${LICENCE_CATEGORIES.map(category => `
+                                            <option value="${category}">
+                                                ${category}
+                                            </option>
+                                        `).join("")}
+                                    </select>
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Branch</label>
+
+                                    <select
+                                        name="branch_id"
+                                        id="dims-category-branch">
+                                        <option value="">
+                                            Head office / School-wide
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Licence reference</label>
+                                    <input name="licence_reference">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Expiry date</label>
+                                    <input name="expiry_date" type="date">
+                                </div>
+
+                            </div>
+
+                            <div class="dims-actions">
+                                <button
+                                    type="submit"
+                                    class="dims-btn dims-btn-primary">
+                                    Add category
+                                </button>
+                            </div>
+
+                        </form>
+                    ` : `
+                        <p>You have read-only access to licence categories.</p>
+                    `}
+
+                </div>
+            </div>
+
+            ${canManage ? `
+                <div class="dims-panel">
+                    <div class="dims-panel-header">
+                        <h2>Register another school</h2>
+                    </div>
+
+                    <div class="dims-panel-body">
+                        <form id="dims-school-form">
+
+                            <div class="dims-form-grid">
+
+                                <div class="dims-field">
+                                    <label>School name *</label>
+                                    <input name="name" required>
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>County</label>
+                                    <input name="county">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Phone</label>
+                                    <input name="phone" type="tel">
+                                </div>
+
+                                <div class="dims-field">
+                                    <label>Email</label>
+                                    <input name="email" type="email">
+                                </div>
+
+                            </div>
+
+                            <div class="dims-actions">
+                                <button
+                                    type="submit"
+                                    class="dims-btn dims-btn-primary">
+                                    Register school
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            ` : ""}
         `;
 
-        $("#dims-school-form")?.addEventListener(
+        holder.querySelector("#dims-school-form")?.addEventListener(
             "submit",
             createSchool
         );
 
-        document.querySelectorAll("[data-school]").forEach(button => {
+        holder.querySelectorAll("[data-school]").forEach(button => {
             button.addEventListener("click", () => {
                 sessionStorage.setItem(
                     "dims_school_id",
@@ -782,6 +1218,703 @@
                 location.href = "index.html";
             });
         });
+
+        if (canManage) {
+            $("#dims-branch-form")?.addEventListener(
+                "submit",
+                createBranch
+            );
+
+            $("#dims-document-form")?.addEventListener(
+                "submit",
+                uploadSchoolDocument
+            );
+
+            $("#dims-category-form")?.addEventListener(
+                "submit",
+                createLicenceCategory
+            );
+        }
+
+        await Promise.all([
+            loadBranches(),
+            loadSchoolDocuments(),
+            loadLicenceCategories()
+        ]);
+    }
+
+    /* =====================================================
+       BRANCH MANAGEMENT
+       ===================================================== */
+
+    async function loadBranches() {
+        const holder = $("#dims-branches");
+
+        if (!holder) return;
+
+        const { data, error } = await db
+            .from("dims_school_branches")
+            .select("*")
+            .eq("school_id", currentSchool.id)
+            .order("created_at", { ascending: true });
+
+        if (error) {
+            holder.innerHTML = `
+                <div class="dims-message show error">
+                    ${escapeHTML(error.message)}
+                </div>
+            `;
+            return;
+        }
+
+        const branches = data || [];
+
+        const branchOptions = branches.map(branch => `
+            <option value="${escapeHTML(branch.id)}">
+                ${escapeHTML(branch.branch_name)}
+            </option>
+        `).join("");
+
+        const documentBranch = $("#dims-document-branch");
+        const categoryBranch = $("#dims-category-branch");
+
+        if (documentBranch) {
+            documentBranch.innerHTML = `
+                <option value="">Head office / School-wide</option>
+                ${branchOptions}
+            `;
+        }
+
+        if (categoryBranch) {
+            categoryBranch.innerHTML = `
+                <option value="">Head office / School-wide</option>
+                ${branchOptions}
+            `;
+        }
+
+        if (!branches.length) {
+            holder.innerHTML = `
+                <div class="dims-empty">
+                    No branches registered yet.
+                </div>
+            `;
+            return;
+        }
+
+        holder.innerHTML = `
+            <div class="dims-table-wrap">
+                <table class="dims-table">
+                    <thead>
+                        <tr>
+                            <th>Branch</th>
+                            <th>Code</th>
+                            <th>County</th>
+                            <th>Town</th>
+                            <th>Phone</th>
+                            <th>Head office</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${branches.map(branch => `
+                            <tr>
+                                <td>${escapeHTML(branch.branch_name)}</td>
+                                <td>${escapeHTML(branch.branch_code || "—")}</td>
+                                <td>${escapeHTML(branch.county || "—")}</td>
+                                <td>${escapeHTML(branch.town || "—")}</td>
+                                <td>${escapeHTML(branch.phone || "—")}</td>
+                                <td>${branch.is_head_office ? "Yes" : "No"}</td>
+                                <td>${statusBadge(branch.status)}</td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    async function createBranch(event) {
+        event.preventDefault();
+
+        const formElement = event.currentTarget;
+        const form = new FormData(formElement);
+
+        const branchName = String(form.get("branch_name") || "").trim();
+        const county = String(form.get("county") || "").trim();
+
+        if (!branchName || !county) {
+            showMessage("Branch name and county are required.", "error");
+            return;
+        }
+
+        const isHeadOffice = form.get("is_head_office") === "on";
+
+        const button = formElement.querySelector('[type="submit"]');
+
+        button.disabled = true;
+        button.textContent = "Saving branch...";
+
+        try {
+            if (isHeadOffice) {
+                const { data: existing, error: lookupError } = await db
+                    .from("dims_school_branches")
+                    .select("id")
+                    .eq("school_id", currentSchool.id)
+                    .eq("is_head_office", true);
+
+                if (lookupError) throw lookupError;
+
+                if (existing?.length) {
+                    throw new Error(
+                        "This school already has a head office. Remove its head-office designation before assigning another."
+                    );
+                }
+            }
+
+            const record = {
+                school_id: currentSchool.id,
+                branch_name: branchName,
+                branch_code: String(form.get("branch_code") || "").trim() || null,
+                county,
+                town: String(form.get("town") || "").trim() || null,
+                physical_address: String(form.get("physical_address") || "").trim() || null,
+                phone: String(form.get("phone") || "").trim() || null,
+                email: String(form.get("email") || "").trim() || null,
+                status: form.get("status") || "active",
+                is_head_office: isHeadOffice
+            };
+
+            const { error } = await db
+                .from("dims_school_branches")
+                .insert(record);
+
+            if (error) throw error;
+
+            formElement.reset();
+
+            showMessage("School branch registered successfully.");
+
+            await loadBranches();
+
+        } catch (error) {
+            console.error("DIMS branch registration:", error);
+            showMessage(error.message || "Unable to register branch.", "error");
+        } finally {
+            button.disabled = false;
+            button.textContent = "Save branch";
+        }
+    }
+
+    /* =====================================================
+       COMPLIANCE DOCUMENT UPLOAD
+       ===================================================== */
+
+    async function uploadSchoolDocument(event) {
+        event.preventDefault();
+
+        const formElement = event.currentTarget;
+        const form = new FormData(formElement);
+
+        const documentType = String(form.get("document_type") || "");
+        const file = form.get("document_file");
+
+        if (!documentType || !(file instanceof File) || !file.size) {
+            showMessage("Select a document type and attachment.", "error");
+            return;
+        }
+
+        if (!ALLOWED_DOCUMENT_TYPES.includes(file.type)) {
+            showMessage("Only PDF, JPG and PNG documents are accepted.", "error");
+            return;
+        }
+
+        if (file.size > DIMS_MAX_FILE_SIZE) {
+            showMessage("The document must not exceed 5 MB.", "error");
+            return;
+        }
+
+        const expiryDate = form.get("expiry_date") || null;
+        const issueDate = form.get("issue_date") || null;
+
+        if (issueDate && expiryDate && expiryDate < issueDate) {
+            showMessage("Expiry date cannot be earlier than issue date.", "error");
+            return;
+        }
+
+        const branchId = String(form.get("branch_id") || "").trim() || null;
+
+        const button = formElement.querySelector('[type="submit"]');
+
+        button.disabled = true;
+        button.textContent = "Uploading document...";
+
+        let uploadedPath = null;
+
+        try {
+            const filename = `${createId()}_${safeFileName(file.name)}`;
+
+            const folder = branchId || "head-office";
+
+            uploadedPath = `${currentSchool.id}/${folder}/${filename}`;
+
+            const { error: uploadError } = await db.storage
+                .from(DIMS_DOCUMENT_BUCKET)
+                .upload(uploadedPath, file, {
+                    cacheControl: "3600",
+                    contentType: file.type,
+                    upsert: false
+                });
+
+            if (uploadError) throw uploadError;
+
+            const record = {
+                school_id: currentSchool.id,
+                branch_id: branchId,
+                document_type: documentType,
+                document_number: String(form.get("document_number") || "").trim() || null,
+                issuing_authority: String(form.get("issuing_authority") || "").trim() || null,
+                issue_date: issueDate,
+                expiry_date: expiryDate,
+                file_name: file.name,
+                storage_path: uploadedPath,
+                mime_type: file.type,
+                file_size: file.size,
+                verification_status: "pending",
+                uploaded_by: currentUser.id
+            };
+
+            const { error: insertError } = await db
+                .from("dims_school_documents")
+                .insert(record);
+
+            if (insertError) {
+                // Attempt to remove the uploaded object if metadata insertion fails.
+                await db.storage
+                    .from(DIMS_DOCUMENT_BUCKET)
+                    .remove([uploadedPath]);
+
+                uploadedPath = null;
+
+                throw insertError;
+            }
+
+            formElement.reset();
+
+            showMessage(
+                "Document uploaded successfully. It is awaiting verification."
+            );
+
+            await loadSchoolDocuments();
+
+        } catch (error) {
+            console.error("DIMS document upload:", error);
+
+            showMessage(
+                error.message || "Unable to upload compliance document.",
+                "error"
+            );
+        } finally {
+            button.disabled = false;
+            button.textContent = "Upload document";
+        }
+    }
+
+    /* =====================================================
+       LOAD AND DISPLAY COMPLIANCE DOCUMENTS
+       ===================================================== */
+
+    async function loadSchoolDocuments() {
+        const holder = $("#dims-documents");
+        const summary = $("#dims-compliance-summary");
+
+        if (!holder) return;
+
+        const { data, error } = await db
+            .from("dims_school_documents")
+            .select(`
+                id,
+                branch_id,
+                document_type,
+                document_number,
+                issuing_authority,
+                issue_date,
+                expiry_date,
+                file_name,
+                storage_path,
+                verification_status,
+                created_at
+            `)
+            .eq("school_id", currentSchool.id)
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            holder.innerHTML = `
+                <div class="dims-message show error">
+                    ${escapeHTML(error.message)}
+                </div>
+            `;
+            return;
+        }
+
+        const documents = data || [];
+
+        const verifiedTypes = new Set(
+            documents
+                .filter(doc => getDocumentStatus(doc) === "verified")
+                .map(doc => doc.document_type)
+        );
+
+        const missing = REQUIRED_SCHOOL_DOCUMENTS.filter(
+            doc => !verifiedTypes.has(doc.type)
+        );
+
+        if (summary) {
+            summary.innerHTML = `
+                <div class="dims-stat" style="margin:15px 0">
+                    <div class="dims-stat-label">
+                        Mandatory documents verified
+                    </div>
+
+                    <div class="dims-stat-value">
+                        ${REQUIRED_SCHOOL_DOCUMENTS.length - missing.length}
+                        / ${REQUIRED_SCHOOL_DOCUMENTS.length}
+                    </div>
+
+                    <div class="dims-stat-note">
+                        ${missing.length
+                            ? `${missing.length} mandatory document(s) still require verification`
+                            : "All mandatory document types have verified, unexpired records"}
+                    </div>
+                </div>
+
+                ${missing.length ? `
+                    <div class="dims-message show warning">
+                        Outstanding: ${missing.map(item => escapeHTML(item.label)).join(", ")}.
+                    </div>
+                ` : ""}
+            `;
+        }
+
+        if (!documents.length) {
+            holder.innerHTML = `
+                <div class="dims-empty">
+                    No compliance documents have been uploaded.
+                </div>
+            `;
+            return;
+        }
+
+        const branchIds = [
+            ...new Set(documents.map(doc => doc.branch_id).filter(Boolean))
+        ];
+
+        let branchMap = {};
+
+        if (branchIds.length) {
+            const { data: branches } = await db
+                .from("dims_school_branches")
+                .select("id,branch_name")
+                .eq("school_id", currentSchool.id)
+                .in("id", branchIds);
+
+            branchMap = Object.fromEntries(
+                (branches || []).map(branch => [
+                    branch.id,
+                    branch.branch_name
+                ])
+            );
+        }
+
+        holder.innerHTML = `
+            <div class="dims-table-wrap">
+                <table class="dims-table">
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Document number</th>
+                            <th>Authority</th>
+                            <th>Branch</th>
+                            <th>Expiry</th>
+                            <th>Verification</th>
+                            <th>Attachment</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${documents.map(doc => `
+                            <tr>
+                                <td>
+                                    ${escapeHTML(
+                                        REQUIRED_SCHOOL_DOCUMENTS.find(
+                                            item => item.type === doc.document_type
+                                        )?.label || labelFor(doc.document_type)
+                                    )}
+                                </td>
+
+                                <td>${escapeHTML(doc.document_number || "—")}</td>
+
+                                <td>${escapeHTML(doc.issuing_authority || "—")}</td>
+
+                                <td>
+                                    ${escapeHTML(
+                                        branchMap[doc.branch_id] || "Head office / School-wide"
+                                    )}
+                                </td>
+
+                                <td>${escapeHTML(doc.expiry_date || "—")}</td>
+
+                                <td>
+                                    ${documentStatusBadge(getDocumentStatus(doc))}
+                                </td>
+
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="dims-btn dims-btn-light"
+                                        data-document="${escapeHTML(doc.id)}">
+                                        View document
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+        holder.querySelectorAll("[data-document]").forEach(button => {
+            button.addEventListener("click", () => {
+                openSchoolDocument(button.dataset.document);
+            });
+        });
+    }
+
+    /* =====================================================
+       OPEN PRIVATE DOCUMENT
+       ===================================================== */
+
+    async function openSchoolDocument(documentId) {
+        try {
+            const { data, error } = await db
+                .from("dims_school_documents")
+                .select("id,storage_path,file_name")
+                .eq("id", documentId)
+                .eq("school_id", currentSchool.id)
+                .single();
+
+            if (error) throw error;
+
+            const { data: signed, error: signedError } = await db.storage
+                .from(DIMS_DOCUMENT_BUCKET)
+                .createSignedUrl(data.storage_path, 60);
+
+            if (signedError) throw signedError;
+
+            if (!signed?.signedUrl) {
+                throw new Error("Unable to generate document viewing link.");
+            }
+
+            window.open(
+                signed.signedUrl,
+                "_blank",
+                "noopener,noreferrer"
+            );
+
+        } catch (error) {
+            console.error("DIMS document access:", error);
+
+            showMessage(
+                error.message || "Unable to open document.",
+                "error"
+            );
+        }
+    }
+
+    /* =====================================================
+       DECLARED LICENCE CATEGORIES
+       ===================================================== */
+
+    async function loadLicenceCategories() {
+        const holder = $("#dims-licence-categories");
+
+        if (!holder) return;
+
+        const { data, error } = await db
+            .from("dims_school_licence_categories")
+            .select("*")
+            .eq("school_id", currentSchool.id)
+            .order("category");
+
+        if (error) {
+            holder.innerHTML = `
+                <div class="dims-message show error">
+                    ${escapeHTML(error.message)}
+                </div>
+            `;
+            return;
+        }
+
+        const categories = data || [];
+
+        if (!categories.length) {
+            holder.innerHTML = `
+                <div class="dims-empty">
+                    No driving categories have been declared.
+                </div>
+            `;
+            return;
+        }
+
+        const branchIds = [
+            ...new Set(categories.map(item => item.branch_id).filter(Boolean))
+        ];
+
+        let branchMap = {};
+
+        if (branchIds.length) {
+            const { data: branches } = await db
+                .from("dims_school_branches")
+                .select("id,branch_name")
+                .eq("school_id", currentSchool.id)
+                .in("id", branchIds);
+
+            branchMap = Object.fromEntries(
+                (branches || []).map(branch => [
+                    branch.id,
+                    branch.branch_name
+                ])
+            );
+        }
+
+        holder.innerHTML = `
+            <div class="dims-table-wrap">
+                <table class="dims-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Branch</th>
+                            <th>Licence reference</th>
+                            <th>Expiry</th>
+                            <th>Verification</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${categories.map(item => `
+                            <tr>
+                                <td><strong>${escapeHTML(item.category)}</strong></td>
+
+                                <td>
+                                    ${escapeHTML(
+                                        branchMap[item.branch_id] || "Head office / School-wide"
+                                    )}
+                                </td>
+
+                                <td>${escapeHTML(item.licence_reference || "—")}</td>
+
+                                <td>${escapeHTML(item.expiry_date || "—")}</td>
+
+                                <td>
+                                    ${documentStatusBadge(
+                                        isExpired(item.expiry_date)
+                                            ? "expired"
+                                            : item.verification_status
+                                    )}
+                                </td>
+                            </tr>
+                        `).join("")}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    async function createLicenceCategory(event) {
+        event.preventDefault();
+
+        const formElement = event.currentTarget;
+        const form = new FormData(formElement);
+
+        const category = String(form.get("category") || "").trim();
+
+        if (!LICENCE_CATEGORIES.includes(category)) {
+            showMessage("Select a valid driving category.", "error");
+            return;
+        }
+
+        const branchId = String(form.get("branch_id") || "").trim() || null;
+
+        const expiryDate = form.get("expiry_date") || null;
+
+        if (expiryDate && isExpired(expiryDate)) {
+            showMessage("The category licence expiry date is in the past.", "error");
+            return;
+        }
+
+        const button = formElement.querySelector('[type="submit"]');
+
+        button.disabled = true;
+        button.textContent = "Saving...";
+
+        try {
+            let lookup = db
+                .from("dims_school_licence_categories")
+                .select("id")
+                .eq("school_id", currentSchool.id)
+                .eq("category", category);
+
+            if (branchId) {
+                lookup = lookup.eq("branch_id", branchId);
+            } else {
+                lookup = lookup.is("branch_id", null);
+            }
+
+            const { data: existing, error: lookupError } = await lookup;
+
+            if (lookupError) throw lookupError;
+
+            if (existing?.length) {
+                throw new Error(
+                    "This category has already been declared for this school or branch."
+                );
+            }
+
+            const record = {
+                school_id: currentSchool.id,
+                branch_id: branchId,
+                category,
+                licence_reference:
+                    String(form.get("licence_reference") || "").trim() || null,
+                expiry_date: expiryDate,
+                verification_status: "pending"
+            };
+
+            const { error } = await db
+                .from("dims_school_licence_categories")
+                .insert(record);
+
+            if (error) throw error;
+
+            formElement.reset();
+
+            showMessage(
+                "Driving category added. It is awaiting verification."
+            );
+
+            await loadLicenceCategories();
+
+        } catch (error) {
+            console.error("DIMS licence category:", error);
+
+            showMessage(
+                error.message || "Unable to save category.",
+                "error"
+            );
+        } finally {
+            button.disabled = false;
+            button.textContent = "Add category";
+        }
     }
 
     /* =====================================================
