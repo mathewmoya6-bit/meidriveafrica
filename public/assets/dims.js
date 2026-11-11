@@ -104,10 +104,10 @@
         },
 
         lessons: {
-            title: "Lesson Scheduling",
+            title: "Lessons",
             singular: "Lesson",
             table: "dims_lessons",
-            description: "Schedule practical and theory lessons.",
+            description: "Schedule and track practical and theory lessons.",
             fields: [
                 ["student_id", "Student", "relation", true, "dims_students", "full_name"],
                 ["instructor_id", "Instructor", "relation", true, "dims_instructors", "full_name"],
@@ -363,7 +363,7 @@
             ["instructors", "♟", "Instructors", "instructors.html"],
             ["vehicles", "▣", "Fleet", "fleet.html"],
             ["courses", "▤", "Courses", "courses.html"],
-            ["lessons", "◷", "Schedule", "schedule.html"],
+            ["lessons", "◷", "Lessons", "lessons.html"],
             ["payments", "KSh", "Finance", "finance.html"],
             ["schools", "⌂", "School profile", "schools.html"]
         ];
@@ -2714,7 +2714,7 @@ ${schoolRoleCanManage() ? `
 
                 <div class="dims-panel-header">
                     <h2>Upcoming lessons</h2>
-                    <a href="schedule.html">View schedule</a>
+                    <a href="lessons.html">View all lessons</a>
                 </div>
 
                 <div id="dims-upcoming" class="dims-panel-body">
