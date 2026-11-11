@@ -806,7 +806,10 @@
             `;
 
             $("#dims-school-form")?.addEventListener("submit", createSchool);
-            return;
+
+wireAdminActions();
+await renderReviewQueue();
+return;
         }
 
         const activeSchool = schools.find(
@@ -861,13 +864,20 @@
                                         <td>${escapeHTML(item.role || "—")}</td>
                                         <td>${statusBadge(school.status || "unknown")}</td>
                                         <td>
-                                            <button
-                                                type="button"
-                                                class="dims-btn dims-btn-light"
-                                                data-school="${escapeHTML(item.school_id)}">
-                                                Open
-                                            </button>
-                                        </td>
+    <button
+        type="button"
+        class="dims-btn dims-btn-light"
+        data-school="${escapeHTML(item.school_id)}"
+        ${item.school_id === currentSchool.id ? "disabled" : ""}>
+        ${item.school_id === currentSchool.id ? "Current" : "Open"}
+    </button>
+    <button
+        type="button"
+        class="dims-btn dims-btn-light"
+        data-dashboard="${escapeHTML(item.school_id)}">
+        Dashboard
+    </button>
+</td>
                                     </tr>
                                 `;
                             }).join("")}
@@ -1209,15 +1219,20 @@
         );
 
         holder.querySelectorAll("[data-school]").forEach(button => {
-            button.addEventListener("click", () => {
-                sessionStorage.setItem(
-                    "dims_school_id",
-                    button.dataset.school
-                );
+    button.addEventListener("click", () => {
+        sessionStorage.setItem("dims_school_id", button.dataset.school);
+        location.reload();
+    });
+});
 
-                location.href = "index.html";
-            });
-        });
+holder.querySelectorAll("[data-dashboard]").forEach(button => {
+    button.addEventListener("click", () => {
+        sessionStorage.setItem("dims_school_id", button.dataset.dashboard);
+        location.href = "index.html";
+    });
+});
+
+wireAdminActions();
 
         if (canManage) {
             $("#dims-branch-form")?.addEventListener(
@@ -1237,11 +1252,13 @@
         }
 
         await Promise.all([
-            loadBranches(),
-            loadSchoolDocuments(),
-            loadLicenceCategories()
-        ]);
-    }
+    loadBranches(),
+    loadSchoolDocuments(),
+    loadLicenceCategories()
+]);
+
+await renderReviewQueue();
+}
 
     /* =====================================================
        BRANCH MANAGEMENT
@@ -1312,8 +1329,9 @@
                             <th>Town</th>
                             <th>Phone</th>
                             <th>Head office</th>
-                            <th>Status</th>
-                        </tr>
+<th>Status</th>
+${schoolRoleCanManage() ? "<th>Actions</th>" : ""}
+</tr>
                     </thead>
 
                     <tbody>
@@ -1326,6 +1344,13 @@
                                 <td>${escapeHTML(branch.phone || "—")}</td>
                                 <td>${branch.is_head_office ? "Yes" : "No"}</td>
                                 <td>${statusBadge(branch.status)}</td>
+${schoolRoleCanManage() ? `
+    <td>
+        <button type="button" class="dims-btn dims-btn-light"
+                data-action="edit-branch" data-id="${escapeHTML(branch.id)}">Edit</button>
+        <button type="button" class="dims-btn dims-btn-light"
+                data-action="delete-branch" data-id="${escapeHTML(branch.id)}">Delete</button>
+    </td>` : ""}
                             </tr>
                         `).join("")}
                     </tbody>
@@ -1543,8 +1568,9 @@
                 file_name,
                 storage_path,
                 verification_status,
-                created_at
-            `)
+review_notes,
+created_at
+`)
             .eq("school_id", currentSchool.id)
             .order("created_at", { ascending: false });
 
@@ -1638,6 +1664,7 @@
                             <th>Expiry</th>
                             <th>Verification</th>
                             <th>Attachment</th>
+${schoolRoleCanManage() ? "<th>Actions</th>" : ""}
                         </tr>
                     </thead>
 
@@ -1666,6 +1693,9 @@
 
                                 <td>
                                     ${documentStatusBadge(getDocumentStatus(doc))}
+${doc.review_notes && getDocumentStatus(doc) === "rejected"
+    ? `<div style="font-size:12px;margin-top:4px">${escapeHTML(doc.review_notes)}</div>`
+    : ""}
                                 </td>
 
                                 <td>
@@ -1674,8 +1704,16 @@
                                         class="dims-btn dims-btn-light"
                                         data-document="${escapeHTML(doc.id)}">
                                         View document
-                                    </button>
-                                </td>
+</button>
+</td>
+${schoolRoleCanManage() ? `
+    <td>
+        <button type="button" class="dims-btn dims-btn-light"
+                data-action="edit-doc" data-id="${escapeHTML(doc.id)}">Edit</button>
+        ${doc.verification_status !== "verified" ? `
+        <button type="button" class="dims-btn dims-btn-light"
+                data-action="delete-doc" data-id="${escapeHTML(doc.id)}">Delete</button>` : ""}
+    </td>` : ""}
                             </tr>
                         `).join("")}
                     </tbody>
@@ -1796,8 +1834,9 @@
                             <th>Branch</th>
                             <th>Licence reference</th>
                             <th>Expiry</th>
-                            <th>Verification</th>
-                        </tr>
+<th>Verification</th>
+${schoolRoleCanManage() ? "<th>Actions</th>" : ""}
+</tr>
                     </thead>
 
                     <tbody>
@@ -1820,9 +1859,20 @@
                                         isExpired(item.expiry_date)
                                             ? "expired"
                                             : item.verification_status
-                                    )}
-                                </td>
-                            </tr>
+)}
+${item.review_notes && item.verification_status === "rejected"
+    ? `<div style="font-size:12px;margin-top:4px">${escapeHTML(item.review_notes)}</div>`
+    : ""}
+</td>
+${schoolRoleCanManage() ? `
+    <td>
+        <button type="button" class="dims-btn dims-btn-light"
+                data-action="edit-cat" data-id="${escapeHTML(item.id)}">Edit</button>
+        ${item.verification_status !== "verified" ? `
+        <button type="button" class="dims-btn dims-btn-light"
+                data-action="delete-cat" data-id="${escapeHTML(item.id)}">Remove</button>` : ""}
+    </td>` : ""}
+</tr>
                         `).join("")}
                     </tbody>
                 </table>
@@ -1915,6 +1965,706 @@
             button.disabled = false;
             button.textContent = "Add category";
         }
+    }
+
+    /* =====================================================
+       SCHOOL ADMIN: EDIT, DELETE AND REVIEW
+       ===================================================== */
+
+    const MIGRATION_HINT =
+        "If this keeps happening, run dims_schools_admin.sql in the Supabase SQL editor.";
+
+    function humanise(value) {
+        const text = String(value ?? "").replace(/_/g, " ").trim();
+        return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function dateValue(value) {
+        return value ? String(value).slice(0, 10) : "";
+    }
+
+    function friendlyError(error) {
+        const code = error?.code;
+
+        if (code === "23503") {
+            return "This record is still linked to other records (for example documents or categories). Remove or reassign those first.";
+        }
+
+        if (code === "42501") {
+            return `You do not have permission to do that. ${MIGRATION_HINT}`;
+        }
+
+        return error?.message || "Something went wrong.";
+    }
+
+    // RLS makes a blocked update/delete return no error and no rows.
+    function assertChanged(result, verb) {
+        if (result.error) throw result.error;
+
+        if (!result.data || !result.data.length) {
+            throw new Error(
+                `Nothing was ${verb}. You may not have permission, or the record no longer exists. ${MIGRATION_HINT}`
+            );
+        }
+    }
+
+    async function fetchOne(table, id) {
+        let query = db.from(table).select("*").eq("id", id);
+
+        if (currentSchool?.id) {
+            query = query.eq("school_id", currentSchool.id);
+        }
+
+        const { data, error } = await query.single();
+
+        if (error) throw error;
+
+        return data;
+    }
+
+    async function refreshSchoolSections() {
+        if (!currentSchool) return;
+
+        await Promise.all([
+            loadBranches(),
+            loadSchoolDocuments(),
+            loadLicenceCategories()
+        ]);
+    }
+
+    /* ---------- generic modal editor ---------- */
+
+    function editorKeyHandler(event) {
+        if (event.key === "Escape") closeEditor();
+    }
+
+    function closeEditor() {
+        $("#dims-editor-overlay")?.remove();
+        document.removeEventListener("keydown", editorKeyHandler);
+    }
+
+    // fields: [name, label, type, required, options]
+    function openEditor({
+        title,
+        intro = "",
+        fields,
+        values = {},
+        submitLabel = "Save changes",
+        onSave
+    }) {
+        closeEditor();
+
+        const overlay = document.createElement("div");
+        overlay.id = "dims-editor-overlay";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.style.cssText =
+            "position:fixed;inset:0;background:rgba(10,25,47,.55);" +
+            "z-index:9999;display:flex;align-items:center;" +
+            "justify-content:center;padding:16px;overflow:auto;";
+
+        const controls = fields.map(([name, label, type, required, options]) => {
+            const raw = values[name];
+            const req = required ? "required" : "";
+
+            if (type === "checkbox") {
+                return `
+                    <div class="dims-field">
+                        <label>
+                            <input type="checkbox" name="${name}"
+                                   style="width:auto" ${raw ? "checked" : ""}>
+                            ${escapeHTML(label)}
+                        </label>
+                    </div>`;
+            }
+
+            let control;
+
+            if (type === "select") {
+                control = `
+                    <select name="${name}" ${req}>
+                        ${(options || []).map(option => `
+                            <option value="${escapeHTML(option)}"
+                                ${String(raw ?? "") === String(option) ? "selected" : ""}>
+                                ${escapeHTML(humanise(option))}
+                            </option>`).join("")}
+                    </select>`;
+            } else if (type === "textarea") {
+                control = `<textarea name="${name}" rows="4" ${req}>${escapeHTML(raw ?? "")}</textarea>`;
+            } else {
+                const value = type === "date" ? dateValue(raw) : (raw ?? "");
+
+                control = `<input name="${name}" type="${type}"
+                                  value="${escapeHTML(value)}" ${req}>`;
+            }
+
+            return `
+                <div class="dims-field ${type === "textarea" ? "full" : ""}">
+                    <label>${escapeHTML(label)}${required ? " *" : ""}</label>
+                    ${control}
+                </div>`;
+        }).join("");
+
+        overlay.innerHTML = `
+            <div style="background:#fff;color:#0a192f;border-radius:12px;
+                        width:100%;max-width:640px;padding:22px;
+                        box-shadow:0 20px 60px rgba(0,0,0,.35);">
+                <h2 style="margin:0 0 6px">${escapeHTML(title)}</h2>
+                ${intro ? `<p style="margin:0 0 14px">${escapeHTML(intro)}</p>` : ""}
+                <div id="dims-editor-error" class="dims-message error"
+                     style="display:none;margin-bottom:12px"></div>
+                <form id="dims-editor-form">
+                    <div class="dims-form-grid">${controls}</div>
+                    <div class="dims-actions">
+                        <button type="button" class="dims-btn dims-btn-light"
+                                id="dims-editor-cancel">Cancel</button>
+                        <button type="submit" class="dims-btn dims-btn-primary">
+                            ${escapeHTML(submitLabel)}
+                        </button>
+                    </div>
+                </form>
+            </div>`;
+
+        document.body.appendChild(overlay);
+        document.addEventListener("keydown", editorKeyHandler);
+
+        overlay.addEventListener("mousedown", event => {
+            if (event.target === overlay) closeEditor();
+        });
+
+        $("#dims-editor-cancel", overlay).addEventListener("click", closeEditor);
+
+        $("#dims-editor-form", overlay).addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const form = new FormData(event.currentTarget);
+            const errorBox = $("#dims-editor-error", overlay);
+            const button = event.currentTarget.querySelector('[type="submit"]');
+            const data = {};
+
+            fields.forEach(([name, , type]) => {
+                if (type === "checkbox") {
+                    data[name] = form.get(name) === "on";
+                } else {
+                    data[name] = String(form.get(name) ?? "").trim() || null;
+                }
+            });
+
+            errorBox.style.display = "none";
+            button.disabled = true;
+
+            try {
+                await onSave(data);
+                closeEditor();
+            } catch (error) {
+                console.error("DIMS editor:", error);
+                errorBox.textContent = friendlyError(error);
+                errorBox.style.display = "block";
+                button.disabled = false;
+            }
+        });
+
+        overlay.querySelector("input:not([type=checkbox]),select,textarea")?.focus();
+    }
+
+    /* ---------- branches ---------- */
+
+    async function editBranch(id) {
+        try {
+            const branch = await fetchOne("dims_school_branches", id);
+
+            openEditor({
+                title: "Edit branch",
+                values: branch,
+                fields: [
+                    ["branch_name", "Branch name", "text", true],
+                    ["branch_code", "Branch code", "text"],
+                    ["county", "County", "text", true],
+                    ["town", "Town", "text"],
+                    ["physical_address", "Physical address", "text"],
+                    ["phone", "Phone", "tel"],
+                    ["email", "Email", "email"],
+                    ["status", "Status", "select", false,
+                        ["active", "pending", "inactive"]],
+                    ["is_head_office", "Designate as head office", "checkbox"]
+                ],
+                onSave: async data => {
+                    if (data.is_head_office && !branch.is_head_office) {
+                        const { data: others, error } = await db
+                            .from("dims_school_branches")
+                            .select("id")
+                            .eq("school_id", currentSchool.id)
+                            .eq("is_head_office", true)
+                            .neq("id", id);
+
+                        if (error) throw error;
+
+                        if (others?.length) {
+                            throw new Error(
+                                "This school already has a head office. Remove its head-office designation first."
+                            );
+                        }
+                    }
+
+                    const result = await db
+                        .from("dims_school_branches")
+                        .update(data)
+                        .eq("id", id)
+                        .eq("school_id", currentSchool.id)
+                        .select("id");
+
+                    assertChanged(result, "updated");
+
+                    showMessage("Branch updated.");
+                    await refreshSchoolSections();
+                }
+            });
+        } catch (error) {
+            showMessage(friendlyError(error), "error");
+        }
+    }
+
+    async function deleteBranch(id) {
+        if (!window.confirm("Delete this branch? This cannot be undone.")) return;
+
+        try {
+            const result = await db
+                .from("dims_school_branches")
+                .delete()
+                .eq("id", id)
+                .eq("school_id", currentSchool.id)
+                .select("id");
+
+            assertChanged(result, "deleted");
+
+            showMessage("Branch deleted.");
+            await refreshSchoolSections();
+        } catch (error) {
+            showMessage(friendlyError(error), "error");
+        }
+    }
+
+    /* ---------- documents ---------- */
+
+    async function editDocument(id) {
+        try {
+            const doc = await fetchOne("dims_school_documents", id);
+
+            openEditor({
+                title: "Edit document details",
+                intro: doc.verification_status === "verified"
+                    ? "Changing the details of a verified document sends it back for re-verification."
+                    : "",
+                values: doc,
+                fields: [
+                    ["document_number", "Document number", "text"],
+                    ["issuing_authority", "Issuing authority", "text"],
+                    ["issue_date", "Issue date", "date"],
+                    ["expiry_date", "Expiry date", "date"]
+                ],
+                onSave: async data => {
+                    if (
+                        data.issue_date &&
+                        data.expiry_date &&
+                        data.expiry_date < data.issue_date
+                    ) {
+                        throw new Error("Expiry date cannot be earlier than issue date.");
+                    }
+
+                    const result = await db
+                        .from("dims_school_documents")
+                        .update(data)
+                        .eq("id", id)
+                        .eq("school_id", currentSchool.id)
+                        .select("id");
+
+                    assertChanged(result, "updated");
+
+                    showMessage("Document details updated.");
+                    await loadSchoolDocuments();
+                }
+            });
+        } catch (error) {
+            showMessage(friendlyError(error), "error");
+        }
+    }
+
+    async function deleteDocument(id) {
+        try {
+            const doc = await fetchOne("dims_school_documents", id);
+
+            if (doc.verification_status === "verified") {
+                showMessage(
+                    "Verified documents can only be removed by a reviewer.",
+                    "error"
+                );
+                return;
+            }
+
+            if (!window.confirm(`Delete "${doc.file_name}"? This cannot be undone.`)) {
+                return;
+            }
+
+            const result = await db
+                .from("dims_school_documents")
+                .delete()
+                .eq("id", id)
+                .eq("school_id", currentSchool.id)
+                .select("id");
+
+            assertChanged(result, "deleted");
+
+            const { error: storageError } = await db.storage
+                .from(DIMS_DOCUMENT_BUCKET)
+                .remove([doc.storage_path]);
+
+            if (storageError) {
+                console.warn("DIMS: file left in storage:", storageError);
+            }
+
+            showMessage("Document deleted.");
+            await loadSchoolDocuments();
+        } catch (error) {
+            showMessage(friendlyError(error), "error");
+        }
+    }
+
+    /* ---------- licence categories ---------- */
+
+    async function editCategory(id) {
+        try {
+            const item = await fetchOne("dims_school_licence_categories", id);
+
+            openEditor({
+                title: `Edit category ${item.category}`,
+                intro: item.verification_status === "verified"
+                    ? "Changing a verified category sends it back for re-verification."
+                    : "To change the category itself, delete it and add it again.",
+                values: item,
+                fields: [
+                    ["licence_reference", "Licence reference", "text"],
+                    ["expiry_date", "Expiry date", "date"]
+                ],
+                onSave: async data => {
+                    if (data.expiry_date && isExpired(data.expiry_date)) {
+                        throw new Error("The category licence expiry date is in the past.");
+                    }
+
+                    const result = await db
+                        .from("dims_school_licence_categories")
+                        .update(data)
+                        .eq("id", id)
+                        .eq("school_id", currentSchool.id)
+                        .select("id");
+
+                    assertChanged(result, "updated");
+
+                    showMessage("Category updated.");
+                    await loadLicenceCategories();
+                }
+            });
+        } catch (error) {
+            showMessage(friendlyError(error), "error");
+        }
+    }
+
+    async function deleteCategory(id) {
+        try {
+            const item = await fetchOne("dims_school_licence_categories", id);
+
+            if (item.verification_status === "verified") {
+                showMessage(
+                    "Verified categories can only be removed by a reviewer.",
+                    "error"
+                );
+                return;
+            }
+
+            if (!window.confirm(`Remove category ${item.category}?`)) return;
+
+            const result = await db
+                .from("dims_school_licence_categories")
+                .delete()
+                .eq("id", id)
+                .eq("school_id", currentSchool.id)
+                .select("id");
+
+            assertChanged(result, "deleted");
+
+            showMessage("Category removed.");
+            await loadLicenceCategories();
+        } catch (error) {
+            showMessage(friendlyError(error), "error");
+        }
+    }
+
+    /* ---------- reviewer verification queue ---------- */
+
+    let reviewerState = null;
+
+    async function isReviewer() {
+        if (reviewerState !== null) return reviewerState;
+
+        try {
+            const { data, error } = await db.rpc("dims_is_reviewer");
+
+            if (error) {
+                console.warn("DIMS reviewer check unavailable:", error.message);
+            }
+
+            reviewerState = !error && data === true;
+        } catch (error) {
+            reviewerState = false;
+        }
+
+        return reviewerState;
+    }
+
+    async function openStoragePath(path) {
+        try {
+            const { data, error } = await db.storage
+                .from(DIMS_DOCUMENT_BUCKET)
+                .createSignedUrl(path, 60);
+
+            if (error) throw error;
+
+            if (!data?.signedUrl) {
+                throw new Error("Unable to generate document viewing link.");
+            }
+
+            window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+        } catch (error) {
+            showMessage(friendlyError(error), "error");
+        }
+    }
+
+    async function renderReviewQueue() {
+        if (!(await isReviewer())) return;
+
+        const holder = $("#dims-page-content");
+        if (!holder) return;
+
+        let panel = $("#dims-review-panel");
+
+        if (!panel) {
+            panel = document.createElement("div");
+            panel.id = "dims-review-panel";
+            panel.className = "dims-panel";
+            holder.prepend(panel);
+        }
+
+        panel.innerHTML = `
+            <div class="dims-panel-header">
+                <h2>Verification queue</h2>
+            </div>
+            <div class="dims-panel-body" id="dims-review-body">
+                Loading pending records...
+            </div>`;
+
+        const body = $("#dims-review-body", panel);
+
+        const [docsRes, catsRes] = await Promise.all([
+            db.from("dims_school_documents")
+                .select("id,school_id,document_type,document_number,issuing_authority,expiry_date,file_name,storage_path,created_at")
+                .eq("verification_status", "pending")
+                .order("created_at", { ascending: true }),
+            db.from("dims_school_licence_categories")
+                .select("id,school_id,category,licence_reference,expiry_date,created_at")
+                .eq("verification_status", "pending")
+                .order("created_at", { ascending: true })
+        ]);
+
+        const failure = docsRes.error || catsRes.error;
+
+        if (failure) {
+            body.innerHTML = `
+                <div class="dims-message show error">
+                    ${escapeHTML(friendlyError(failure))}
+                </div>`;
+            return;
+        }
+
+        const docs = docsRes.data || [];
+        const cats = catsRes.data || [];
+
+        const schoolIds = [
+            ...new Set([...docs, ...cats].map(item => item.school_id))
+        ];
+
+        let schoolMap = {};
+
+        if (schoolIds.length) {
+            const { data: schools } = await db
+                .from("dims_schools")
+                .select("id,name,county")
+                .in("id", schoolIds);
+
+            schoolMap = Object.fromEntries(
+                (schools || []).map(school => [school.id, school])
+            );
+        }
+
+        const schoolCell = id => {
+            const school = schoolMap[id];
+
+            return escapeHTML(
+                school
+                    ? `${school.name}${school.county ? ` (${school.county})` : ""}`
+                    : "Unknown school"
+            );
+        };
+
+        const actions = (kind, item) => `
+            <button type="button" class="dims-btn dims-btn-primary"
+                    data-action="review-approve"
+                    data-kind="${kind}" data-id="${escapeHTML(item.id)}"
+                    ${isExpired(item.expiry_date) ? "disabled title=\"Expired record\"" : ""}>
+                Approve
+            </button>
+            <button type="button" class="dims-btn dims-btn-light"
+                    data-action="review-reject"
+                    data-kind="${kind}" data-id="${escapeHTML(item.id)}">
+                Reject
+            </button>`;
+
+        const docsTable = docs.length ? `
+            <h3>Documents awaiting verification (${docs.length})</h3>
+            <div class="dims-table-wrap">
+                <table class="dims-table">
+                    <thead><tr>
+                        <th>School</th><th>Document</th><th>Number</th>
+                        <th>Authority</th><th>Expiry</th><th>File</th><th>Decision</th>
+                    </tr></thead>
+                    <tbody>
+                        ${docs.map(doc => `
+                            <tr>
+                                <td>${schoolCell(doc.school_id)}</td>
+                                <td>${escapeHTML(
+                                    REQUIRED_SCHOOL_DOCUMENTS.find(
+                                        item => item.type === doc.document_type
+                                    )?.label || labelFor(doc.document_type)
+                                )}</td>
+                                <td>${escapeHTML(doc.document_number || "—")}</td>
+                                <td>${escapeHTML(doc.issuing_authority || "—")}</td>
+                                <td>${escapeHTML(doc.expiry_date || "—")}${
+                                    isExpired(doc.expiry_date) ? " (expired)" : ""}</td>
+                                <td>
+                                    <button type="button" class="dims-btn dims-btn-light"
+                                            data-action="review-view"
+                                            data-path="${escapeHTML(doc.storage_path)}">
+                                        View
+                                    </button>
+                                </td>
+                                <td>${actions("document", doc)}</td>
+                            </tr>`).join("")}
+                    </tbody>
+                </table>
+            </div>` : "";
+
+        const catsTable = cats.length ? `
+            <h3 style="margin-top:20px">
+                Licence categories awaiting verification (${cats.length})
+            </h3>
+            <div class="dims-table-wrap">
+                <table class="dims-table">
+                    <thead><tr>
+                        <th>School</th><th>Category</th><th>Licence reference</th>
+                        <th>Expiry</th><th>Decision</th>
+                    </tr></thead>
+                    <tbody>
+                        ${cats.map(item => `
+                            <tr>
+                                <td>${schoolCell(item.school_id)}</td>
+                                <td><strong>${escapeHTML(item.category)}</strong></td>
+                                <td>${escapeHTML(item.licence_reference || "—")}</td>
+                                <td>${escapeHTML(item.expiry_date || "—")}${
+                                    isExpired(item.expiry_date) ? " (expired)" : ""}</td>
+                                <td>${actions("category", item)}</td>
+                            </tr>`).join("")}
+                    </tbody>
+                </table>
+            </div>` : "";
+
+        body.innerHTML = (docsTable || catsTable)
+            ? docsTable + catsTable
+            : `<div class="dims-empty">Nothing is waiting for verification.</div>`;
+    }
+
+    async function reviewItem(kind, id, status, notes = null) {
+        try {
+            const { error } = await db.rpc("dims_review_item", {
+                p_kind: kind,
+                p_id: id,
+                p_status: status,
+                p_notes: notes
+            });
+
+            if (error) throw error;
+
+            showMessage(
+                status === "verified" ? "Record verified." : "Record rejected."
+            );
+
+            await renderReviewQueue();
+            await refreshSchoolSections();
+        } catch (error) {
+            showMessage(friendlyError(error), "error");
+        }
+    }
+
+    function rejectItem(kind, id) {
+        openEditor({
+            title: "Reject record",
+            intro: "The school will see this reason and can correct and resubmit.",
+            submitLabel: "Reject",
+            fields: [["notes", "Reason for rejection", "textarea", true]],
+            onSave: async data => {
+                const { error } = await db.rpc("dims_review_item", {
+                    p_kind: kind,
+                    p_id: id,
+                    p_status: "rejected",
+                    p_notes: data.notes
+                });
+
+                if (error) throw error;
+
+                showMessage("Record rejected.");
+                await renderReviewQueue();
+                await refreshSchoolSections();
+            }
+        });
+    }
+
+    /* ---------- click routing for all admin buttons ---------- */
+
+    let adminActionsWired = false;
+
+    function wireAdminActions() {
+        if (adminActionsWired) return;
+
+        const holder = $("#dims-page-content");
+        if (!holder) return;
+
+        holder.addEventListener("click", event => {
+            const button = event.target.closest("[data-action]");
+            if (!button || button.disabled) return;
+
+            const { action, id, kind, path } = button.dataset;
+
+            switch (action) {
+                case "edit-branch": return editBranch(id);
+                case "delete-branch": return deleteBranch(id);
+                case "edit-doc": return editDocument(id);
+                case "delete-doc": return deleteDocument(id);
+                case "edit-cat": return editCategory(id);
+                case "delete-cat": return deleteCategory(id);
+                case "review-view": return openStoragePath(path);
+                case "review-approve": return reviewItem(kind, id, "verified");
+                case "review-reject": return rejectItem(kind, id);
+            }
+        });
+
+        adminActionsWired = true;
     }
 
     /* =====================================================
