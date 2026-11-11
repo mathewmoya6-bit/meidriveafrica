@@ -84,25 +84,6 @@
             ]
         },
 
-        courses: {
-            title: "Courses",
-            singular: "Course",
-            table: "dims_courses",
-            description: "Set up training courses, categories, hours and fees.",
-            fields: [
-                ["course_name", "Course name", "text", true],
-                ["licence_category", "Licence category", "select", false, LICENCE_CATEGORIES],
-                ["duration_hours", "Duration in hours", "number"],
-                ["fee", "Course fee (KES)", "number", true],
-                ["description", "Description", "textarea"],
-                ["status", "Status", "select", false, ["active", "inactive"]]
-            ],
-            columns: [
-                "course_name", "licence_category",
-                "duration_hours", "fee", "status"
-            ]
-        },
-
         lessons: {
             title: "Lessons",
             singular: "Lesson",
@@ -112,7 +93,6 @@
                 ["student_id", "Student", "relation", true, "dims_students", "full_name"],
                 ["instructor_id", "Instructor", "relation", true, "dims_instructors", "full_name"],
                 ["vehicle_id", "Vehicle", "relation", false, "dims_vehicles", "registration_number"],
-                ["course_id", "Course", "relation", false, "dims_courses", "course_name"],
                 ["lesson_date", "Lesson date and time", "datetime-local", true],
                 ["duration_minutes", "Duration in minutes", "number", true],
                 ["lesson_type", "Lesson type", "select", false,
@@ -362,7 +342,6 @@
             ["students", "♙", "Students", "students.html"],
             ["instructors", "♟", "Instructors", "instructors.html"],
             ["vehicles", "▣", "Fleet", "fleet.html"],
-            ["courses", "▤", "Courses", "courses.html"],
             ["lessons", "◷", "Lessons", "lessons.html"],
             ["payments", "KSh", "Finance", "finance.html"],
             ["schools", "⌂", "School profile", "schools.html"]
