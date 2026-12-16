@@ -7,6 +7,7 @@ const morgan = require('morgan');
 
 const rateLimiter = require('./middleware/rateLimiter');
 const paymentsRouter = require('./routes/payments');
+const { isConfigured: supabaseConfigured, checkSupabaseConnection } = require('./config/supabase');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -29,8 +30,6 @@ const allowedOrigins = (process.env.CORS_ORIGIN || '')
 
 app.use(cors({
   origin: function (origin, callback) {
-    // allow server-to-server / same-origin requests with no Origin header
-    // (this also covers Safaricom's callback requests)
     if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
@@ -40,12 +39,12 @@ app.use(cors({
 }));
 
 // -----------------------------------------------------
-// Rate limiting (applies to all /api routes)
+// Rate limiting
 // -----------------------------------------------------
 app.use('/api', rateLimiter);
 
 // -----------------------------------------------------
-// Routes
+// Health and routes
 // -----------------------------------------------------
 app.get('/', (req, res) => {
   res.json({ status: 'ok', service: 'MEI Drive Africa backend', time: new Date().toISOString() });
@@ -55,14 +54,28 @@ app.get('/health', (req, res) => {
   res.json({ status: 'healthy' });
 });
 
-// supabase.js's testMpesaConnection() calls this exact path on load
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     service: 'MEI Drive Africa backend',
+    supabaseConfigured,
     mpesaEnabled: process.env.ENABLE_MPESA === 'true' && process.env.ENABLE_STK_PUSH === 'true',
-    minAmount: parseInt(process.env.MINIMUM_PAYMENT_AMOUNT) || 49,
-    maxAmount: parseInt(process.env.MAXIMUM_PAYMENT_AMOUNT) || 500000,
+    minAmount: parseInt(process.env.MINIMUM_PAYMENT_AMOUNT, 10) || 49,
+    maxAmount: parseInt(process.env.MAXIMUM_PAYMENT_AMOUNT, 10) || 500000,
+    time: new Date().toISOString()
+  });
+});
+
+// Performs a real, read-only request to the Supabase REST API.
+// Never returns environment variable values or secret keys.
+app.get('/api/supabase/health', async (req, res) => {
+  const result = await checkSupabaseConnection();
+  res.status(result.ok ? 200 : 503).json({
+    service: 'supabase',
+    status: result.ok ? 'connected' : 'unavailable',
+    configured: result.configured,
+    ...(result.status ? { httpStatus: result.status } : {}),
+    ...(result.error ? { error: result.error } : {}),
     time: new Date().toISOString()
   });
 });
@@ -70,23 +83,21 @@ app.get('/api/health', (req, res) => {
 app.use('/api/payments', paymentsRouter);
 
 // -----------------------------------------------------
-// 404 handler
+// 404 and error handlers
 // -----------------------------------------------------
 app.use((req, res) => {
   res.status(404).json({ success: false, error: 'Not found' });
 });
 
-// -----------------------------------------------------
-// Global error handler
-// -----------------------------------------------------
 app.use((err, req, res, next) => {
-  console.error('[Unhandled error]', err);
+  console.error('[Unhandled error]', err.message);
   res.status(500).json({ success: false, error: 'Internal server error' });
 });
 
 app.listen(PORT, () => {
   console.log(`MEI Drive Africa backend running on port ${PORT} (${process.env.NODE_ENV || 'development'})`);
-  console.log(`💰 Minimum Payment Amount: ${parseInt(process.env.MINIMUM_PAYMENT_AMOUNT) || 49} KES`);
-  console.log(`💰 Maximum Payment Amount: ${parseInt(process.env.MAXIMUM_PAYMENT_AMOUNT) || 500000} KES`);
-  console.log(`🔗 CORS Origins: ${allowedOrigins.length > 0 ? allowedOrigins.join(', ') : 'All (no restriction)'}`);
+  console.log(`Supabase configuration: ${supabaseConfigured ? 'present' : 'MISSING'}`);
+  console.log(`Minimum Payment Amount: ${parseInt(process.env.MINIMUM_PAYMENT_AMOUNT, 10) || 49} KES`);
+  console.log(`Maximum Payment Amount: ${parseInt(process.env.MAXIMUM_PAYMENT_AMOUNT, 10) || 500000} KES`);
+  console.log(`CORS Origins: ${allowedOrigins.length > 0 ? allowedOrigins.join(', ') : 'All (no restriction)'}`);
 });
