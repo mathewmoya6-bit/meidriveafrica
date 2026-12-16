@@ -44,7 +44,7 @@
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
 
     var API_BASE_URL =
-        'https://meidriveafrica-e0po.onrender.com';
+        'https://meidriveafrica-zj3v.onrender.com';
 
     var PAYBILL_NUMBER = '4095377';
 
