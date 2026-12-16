@@ -284,16 +284,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
         return;
       }
       closeAuth();
-      // A temporary Supabase Auth/session network failure must not prevent
-      // public course content from loading. Course loading has its own fallback.
-      try {
-        await refreshUser();
-      } catch (authError) {
-        console.warn('Supabase session unavailable; continuing in signed-out mode:', authError);
-        currentUser = null;
-        enrollments = {};
-        updateAuthActions();
-      }
+      await refreshUser();
       await loadCourses();
       toast('You are now logged in.');
     } catch (error) {
@@ -390,7 +381,16 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
         throw new Error('The MEI Drive API loaded incompletely. Check the shared js/supabase.js wrapper.');
       }
       sb = api.supabase;
-      await refreshUser();
+      // A temporary Supabase Auth/session network failure must not prevent
+      // public course content from loading. Course loading has its own fallback.
+      try {
+        await refreshUser();
+      } catch (authError) {
+        console.warn('Supabase session unavailable; continuing in signed-out mode:', authError);
+        currentUser = null;
+        enrollments = {};
+        updateAuthActions();
+      }
       await loadCourses();
       sb.auth.onAuthStateChange((event, session) => {
         // Avoid Supabase auth callback deadlocks by scheduling work after this callback returns.
