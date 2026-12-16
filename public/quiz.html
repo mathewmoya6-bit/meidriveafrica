@@ -149,7 +149,7 @@
     <nav class="navbar">
         <div class="logo">MEI DRIVE <span>AFRICA</span></div>
         <div id="authContainer" class="auth-buttons"></div>
-        <a href="index.html" class="back-btn">← Back</a>
+        <a id="backToCourse" href="index.html" class="back-btn">← Back</a>
     </nav>
 
     <div id="authModal" class="modal">
@@ -166,13 +166,15 @@
     </div>
 
     <div class="container">
-        <div class="quiz-header"><h1>📝 <span>Quiz Bank</span></h1><p>Test your knowledge with real exam-style questions</p></div>
+        <div class="quiz-header"><h1>📝 <span>Course Quiz</span></h1><p>Test your understanding of this course</p></div>
         <div id="quizContainer"><div class="loading"><div class="spinner"></div>Loading questions...</div></div>
     </div>
 
     <script>
     (function() {
         const MEI = window.MEIDrive;
+        const courseIdForBack = new URLSearchParams(location.search).get('course_id');
+        if (courseIdForBack) document.getElementById('backToCourse').href = 'course-detail.html?id=' + encodeURIComponent(courseIdForBack);
         
         const STATE = {
             user: null,
@@ -376,7 +378,13 @@
                 renderUI();
                 try {
                     STATE.allQuestions = await MEI.getAllQuizQuestions();
-                    const uniqueCats = [...new Set(STATE.allQuestions.map(q => q.category))];
+                    const courseId = new URLSearchParams(location.search).get('course_id');
+                    if (courseId) {
+                        STATE.allQuestions = STATE.allQuestions.filter(q =>
+                            String(q.course_id || q.courseId || '') === String(courseId)
+                        );
+                    }
+                    const uniqueCats = [...new Set(STATE.allQuestions.map(q => q.category).filter(Boolean))];
                     STATE.categories = ['All', ...uniqueCats];
                 } catch (e) {
                     console.error(e);
