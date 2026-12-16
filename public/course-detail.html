@@ -38,7 +38,7 @@ h1{font-size:clamp(1.6rem,4vw,2.3rem);margin:0 0 12px}.muted{color:var(--muted);
       <div class="muted">Course progress <strong id="progressText">0%</strong></div>
       <div class="progress"><span id="progressBar"></span></div>
       <div id="unitContent"><p class="muted">Choose a lesson to begin.</p></div>
-      <div class="actions"><button class="btn secondary" id="previousBtn">Previous lesson</button><button class="btn" id="nextBtn">Next lesson</button></div>
+      <div class="actions"><button class="btn secondary" id="previousBtn">Previous lesson</button><button class="btn" id="nextBtn">Next lesson</button><a class="btn secondary" id="quizLink" href="#">Take course quiz</a></div>
     </section>
     <aside class="panel"><h2>Course contents</h2><p class="muted" id="unitCount"></p><div id="unitList"></div></aside>
   </div>
@@ -74,6 +74,7 @@ async function init(){
   api=await window.MEIDriveReady;
   const session=await api.supabase.auth.getSession();user=session.data?.session?.user||null;
   if(!user){$('status').textContent='Please log in to access your course content.';return}
+  $('quizLink').href='quiz.html?course_id='+encodeURIComponent(courseId);
   course=await api.getCourseById(courseId);
   if(!course){$('status').textContent='The selected course could not be found. Return to the course catalogue.';return}
   const enrolled=await api.supabase.from('enrollments').select('id').eq('user_id',user.id).eq('course_id',course.id).eq('status','active').maybeSingle();
