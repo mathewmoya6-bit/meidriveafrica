@@ -37,8 +37,7 @@ async function checkSupabaseConnection() {
     const response = await fetch(`${supabaseUrl}/rest/v1/`, {
       method: 'GET',
       headers: {
-        apikey: serviceRoleKey,
-        Authorization: `Bearer ${serviceRoleKey}`
+        apikey: serviceRoleKey
       },
       signal: AbortSignal.timeout(8000)
     });
