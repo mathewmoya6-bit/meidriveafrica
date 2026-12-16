@@ -137,7 +137,7 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const BACKEND_URL = 'https://meidriveafrica-e0po.onrender.com';
+  const BACKEND_URL = 'https://meidriveafrica-zj3v.onrender.com';
   const FALLBACK_COURSES = [
     {id:1,name:'🚗 LEARNER HUB',description:'Complete driver training for new drivers covering road rules, vehicle controls, observation, speed management, parking and exam preparation.',price:2999,icon:'fa-car',lessons_count:21},
     {id:2,name:'🚌 PSV PROFESSIONAL',description:'Professional passenger-service training covering passenger care, safety protocols and compliance.',price:3999,icon:'fa-bus',lessons_count:16},
@@ -284,7 +284,16 @@ footer{text-align:center;padding:26px 16px;border-top:1px solid var(--border);co
         return;
       }
       closeAuth();
-      await refreshUser();
+      // A temporary Supabase Auth/session network failure must not prevent
+      // public course content from loading. Course loading has its own fallback.
+      try {
+        await refreshUser();
+      } catch (authError) {
+        console.warn('Supabase session unavailable; continuing in signed-out mode:', authError);
+        currentUser = null;
+        enrollments = {};
+        updateAuthActions();
+      }
       await loadCourses();
       toast('You are now logged in.');
     } catch (error) {
