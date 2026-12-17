@@ -173,8 +173,7 @@
     <script>
     (function() {
         const MEI = window.MEIDrive;
-        const courseIdForBack = new URLSearchParams(location.search).get('course_id');
-        if (courseIdForBack) document.getElementById('backToCourse').href = 'course-detail.html?id=' + encodeURIComponent(courseIdForBack);
+        document.getElementById('backToCourse').href = 'index.html';
         
         const STATE = {
             user: null,
