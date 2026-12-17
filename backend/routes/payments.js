@@ -537,15 +537,16 @@ async function authenticatedQuizBankAdmin(req) {
             .maybeSingle()
     ]);
 
-    if (adminResult.error || dimsResult.error) {
-        throw adminResult.error || dimsResult.error;
-    }
-    const admin = adminResult.data;
+    const admin = adminResult.error ? null : adminResult.data;
     const isAdminUser = !!admin && admin.is_active !== false &&
         (admin.is_super_admin === true ||
          ['admin', 'super_admin', 'platform_admin'].includes(String(admin.role || '').toLowerCase()) ||
          (Array.isArray(admin.permissions) && admin.permissions.includes('manage_quiz_bank')));
-    return (isAdminUser || !!dimsResult.data) ? user : null;
+    const isDimsPlatformAdmin = !dimsResult.error && !!dimsResult.data;
+    if (adminResult.error && dimsResult.error) {
+        throw new Error('Could not verify administrator permissions.');
+    }
+    return (isAdminUser || isDimsPlatformAdmin) ? user : null;
 }
 
 router.get('/quiz-bank/admin/summary', async (req, res) => {
