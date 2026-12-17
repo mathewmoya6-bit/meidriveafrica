@@ -75,6 +75,8 @@
         .filter-btn.active, .filter-btn:hover { background: #00FF88; color: #0A192F; border-color: #00FF88; }
         .quiz-item { background: rgba(13, 33, 55, 0.6); border-radius: 16px; padding: 25px; margin-bottom: 20px; border: 1px solid rgba(0, 255, 136, 0.1); }
         .quiz-image { max-width: 100%; border-radius: 12px; margin-bottom: 18px; border: 1px solid rgba(0, 255, 136, 0.2); object-fit: cover; max-height: 250px; width: auto; }
+        .question-meta { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; color:#9db0c5; font-size:12px; }
+        .question-meta span { background:rgba(0,255,136,.08); border:1px solid rgba(0,255,136,.18); border-radius:20px; padding:5px 10px; }
         .quiz-question { font-size: 18px; font-weight: 600; margin-bottom: 20px; line-height: 1.5; }
         .quiz-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
         .quiz-option { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(10, 25, 47, 0.6); border-radius: 10px; cursor: pointer; transition: all 0.3s; }
@@ -293,6 +295,7 @@
                     <div class="stat-card"><div class="stat-number">${STATE.allQuestions.length}</div><div class="stat-label">Total Questions</div></div>
                     <div class="stat-card"><div class="stat-number">${STATE.categories.length - 1}</div><div class="stat-label">Categories</div></div>
                     <div class="stat-card"><div class="stat-number">${filtered.length}</div><div class="stat-label">Showing</div></div>
+                    <div class="stat-card"><div class="stat-number" style="font-size:18px">${STATE.subscription?.expiresAt ? new Date(STATE.subscription.expiresAt).toLocaleDateString() : '—'}</div><div class="stat-label">Access expires</div></div>
                 </div>
                 <div class="category-filter">
                     ${STATE.categories.map(cat =>
@@ -305,9 +308,9 @@
                 ${filtered.map((q, idx) => {
                     // --- FIX: image handling with fallback ---
                     let imageHtml = '';
-                    if (q.image_url) {
+                    if (q.image_url && /^https:\/\//i.test(q.image_url)) {
                         // Use the real image
-                        imageHtml = `<img class="quiz-image" src="${q.image_url}" alt="Quiz illustration" loading="lazy">`;
+                        imageHtml = `<img class="quiz-image" src="${escapeHtml(safeUrl(q.image_url))}" alt="Question illustration" loading="lazy">`;
                     } else {
                         // Fallback: placeholder with question text
                         imageHtml = `<div class="quiz-image" style="background: #1a2f44; display:flex; align-items:center; justify-content:center; padding:20px; border-radius:12px; border:1px solid rgba(0,255,136,0.2); color:#8899aa; font-size:14px; min-height:80px;">
@@ -317,6 +320,7 @@
                     
                     return `<div class="quiz-item" id="quiz-${q.id}">
                         ${imageHtml}
+                        <div class="question-meta"><span>${escapeHtml(q.category || 'General')}</span>${q.subcategory ? `<span>${escapeHtml(q.subcategory)}</span>` : ''}<span>${({1:'Easy',2:'Intermediate',3:'Advanced'})[Number(q.difficulty)] || 'Easy'}</span></div>
                         <div class="quiz-question">${idx + 1}. ${escapeHtml(q.question)}</div>
                         <div class="quiz-options">
                             <label class="quiz-option"><input type="radio" name="q${q.id}" value="0"> A. ${escapeHtml(q.option_a || '')}</label>
@@ -407,20 +411,24 @@
                 STATE.currentCategory = category;
                 renderUI();
             },
-            checkAnswer(id, correct, explanation) {
+            checkAnswer(id) {
+                const question = STATE.allQuestions.find(item => String(item.id) === String(id));
                 const selected = document.querySelector(`input[name="q${id}"]:checked`);
                 const feedback = document.getElementById(`feedback-${id}`);
+                if (!question || !feedback) return;
                 if (!selected) {
-                    feedback.innerHTML = '⚠️ Please select an answer';
+                    feedback.textContent = '⚠️ Please select an answer';
                     feedback.className = 'feedback wrong';
                     return;
                 }
+                const correct = Number(question.correct_option);
                 const letters = ['A', 'B', 'C', 'D'];
-                if (parseInt(selected.value) === correct) {
-                    feedback.innerHTML = `✅ Correct! ${explanation || 'Great job!'}`;
+                const explanation = question.explanation || 'Review this topic and try another question.';
+                if (Number(selected.value) === correct) {
+                    feedback.textContent = '✅ Correct! ' + explanation;
                     feedback.className = 'feedback correct';
                 } else {
-                    feedback.innerHTML = `❌ Incorrect. The correct answer is ${letters[correct]}. ${explanation || 'Review and try again!'}`;
+                    feedback.textContent = '❌ Incorrect. The correct answer is ' + letters[correct] + '. ' + explanation;
                     feedback.className = 'feedback wrong';
                 }
             },
@@ -442,7 +450,7 @@
                     }
                     const result = await apiRequest('/api/payments/quiz-bank/questions');
                     STATE.allQuestions = Array.isArray(result.questions) ? result.questions : [];
-                    const uniqueCats = [...new Set(STATE.allQuestions.map(q => q.category).filter(Boolean))];
+                    const uniqueCats = [...new Set(STATE.allQuestions.map(q => q.category).filter(Boolean))].sort((a,b) => a.localeCompare(b));
                     STATE.categories = ['All', ...uniqueCats];
                 } catch (e) {
                     console.error('Quiz Bank access check failed:', e);
