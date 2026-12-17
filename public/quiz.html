@@ -75,6 +75,9 @@
         .filter-btn.active, .filter-btn:hover { background: #00FF88; color: #0A192F; border-color: #00FF88; }
         .quiz-item { background: rgba(13, 33, 55, 0.6); border-radius: 16px; padding: 25px; margin-bottom: 20px; border: 1px solid rgba(0, 255, 136, 0.1); }
         .quiz-image { max-width: 100%; border-radius: 12px; margin-bottom: 18px; border: 1px solid rgba(0, 255, 136, 0.2); object-fit: cover; max-height: 250px; width: auto; }
+        .quiz-sign-illustration { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:190px; min-height:145px; margin:0 0 18px; padding:10px; border-radius:12px; background:#f4f6f8; border:1px solid rgba(0,255,136,.35); }
+        .quiz-sign-illustration svg { width:160px; height:112px; display:block; }
+        .quiz-sign-illustration span { color:#344054; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
         .question-meta { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; color:#9db0c5; font-size:12px; }
         .question-meta span { background:rgba(0,255,136,.08); border:1px solid rgba(0,255,136,.18); border-radius:20px; padding:5px 10px; }
         .quiz-question { font-size: 18px; font-weight: 600; margin-bottom: 20px; line-height: 1.5; }
@@ -202,6 +205,55 @@
             if (!url) return '';
             return url.replace(/&/g, '&amp;');  // Only escape & for HTML, but keep the URL intact
         }
+
+        // Draw a clear, lightweight road-sign illustration when a question is about a sign.
+        // Explicit admin-uploaded HTTPS images always take precedence.
+        function roadSignIllustration(question) {
+            const text = [question.category, question.subcategory, question.question,
+                question.option_a, question.option_b, question.option_c, question.option_d,
+                question.explanation].join(' ').toLowerCase();
+            const hasSignContext = /sign|traffic control|road marking|regulatory|warning sign|mandatory sign/.test(text);
+            if (!hasSignContext) return '';
+            let shape = '', label = '', fill = '#ffffff', stroke = '#d62828', color = '#d62828';
+            if (/stop/.test(text)) {
+                shape = '<polygon points="70,8 112,8 140,36 140,78 112,106 70,106 42,78 42,36"/>';
+                label = '<text x="91" y="67" text-anchor="middle" font-size="25" font-weight="900" fill="#fff">STOP</text>';
+                fill = '#d62828'; stroke = '#ffffff'; color = '#ffffff';
+            } else if (/give way|yield/.test(text)) {
+                shape = '<polygon points="35,12 147,12 91,108"/>';
+                label = '<text x="91" y="65" text-anchor="middle" font-size="15" font-weight="900" fill="#d62828">GIVE WAY</text>';
+                fill = '#ffffff'; stroke = '#d62828'; color = '#d62828';
+            } else if (/no entry|do not enter|entry prohibited/.test(text)) {
+                shape = '<circle cx="91" cy="60" r="49"/><rect x="48" y="50" width="86" height="20" rx="3" fill="#fff"/>';
+                label = '';
+                fill = '#d62828'; stroke = '#ffffff'; color = '#ffffff';
+            } else if (/speed limit|maximum speed|speed restriction/.test(text)) {
+                const match = text.match(/(?:speed limit|maximum speed|speed restriction)[^0-9]{0,18}(\d{1,3})\s*(?:km\/h|kph)?/);
+                const speed = match ? match[1] : '';
+                shape = '<circle cx="91" cy="60" r="49"/>';
+                label = '<text x="91" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#111">MAX</text><text x="91" y="82" text-anchor="middle" font-size="31" font-weight="900" fill="#111">' + (speed || '50') + '</text>';
+                fill = '#ffffff'; stroke = '#d62828'; color = '#111';
+            } else if (/pedestrian|zebra crossing|children crossing|school crossing/.test(text)) {
+                shape = '<polygon points="91,8 145,60 91,112 37,60"/>';
+                label = '<circle cx="91" cy="38" r="7" fill="#111"/><path d="M91 47 L83 68 L99 68 Z M87 59 L72 75 M95 59 L110 75 M84 68 L78 88 M98 68 L105 88" stroke="#111" stroke-width="5" fill="none" stroke-linecap="round"/>';
+                fill = '#ffd500'; stroke = '#111'; color = '#111';
+            } else if (/roundabout/.test(text)) {
+                shape = '<polygon points="91,8 145,60 91,112 37,60"/>';
+                label = '<path d="M91 34 A25 25 0 1 1 68 62 M68 62 L68 48 M68 62 L82 62" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+                fill = '#ffd500'; stroke = '#111'; color = '#111';
+            } else if (/no overtaking|overtaking prohibited/.test(text)) {
+                shape = '<circle cx="91" cy="60" r="49"/>';
+                label = '<circle cx="76" cy="55" r="13" fill="#2563eb"/><circle cx="106" cy="55" r="13" fill="#111"/><path d="M56 84 L126 36" stroke="#d62828" stroke-width="8"/>';
+                fill = '#ffffff'; stroke = '#d62828'; color = '#111';
+            } else if (/slippery|bend|curve|junction|steep descent|steep hill|road narrows|dangerous/.test(text)) {
+                shape = '<polygon points="91,8 145,105 37,105"/>';
+                label = '<path d="M91 35 L91 73 M91 87 L91 88" stroke="#111" stroke-width="9" stroke-linecap="round"/>';
+                fill = '#ffd500'; stroke = '#111'; color = '#111';
+            } else {
+                return '';
+            }
+            return '<div class="quiz-sign-illustration" role="img" aria-label="Illustration of a relevant road sign"><svg viewBox="0 0 182 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="' + fill + '" stroke="' + stroke + '" stroke-width="7">' + shape + '</g>' + label + '</svg><span>Road sign reference</span></div>';
+        }
         
         async function getAccessToken() {
             const client = MEI.getSupabaseClient();
@@ -309,13 +361,9 @@
                     // --- FIX: image handling with fallback ---
                     let imageHtml = '';
                     if (q.image_url && /^https:\/\//i.test(q.image_url)) {
-                        // Use the real image
                         imageHtml = `<img class="quiz-image" src="${escapeHtml(safeUrl(q.image_url))}" alt="Question illustration" loading="lazy">`;
                     } else {
-                        // Fallback: placeholder with question text
-                        imageHtml = `<div class="quiz-image" style="background: #1a2f44; display:flex; align-items:center; justify-content:center; padding:20px; border-radius:12px; border:1px solid rgba(0,255,136,0.2); color:#8899aa; font-size:14px; min-height:80px;">
-                            📷 No image available
-                        </div>`;
+                        imageHtml = roadSignIllustration(q) || '';
                     }
                     
                     return `<div class="quiz-item" id="quiz-${q.id}">
