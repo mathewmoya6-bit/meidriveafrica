@@ -1018,7 +1018,7 @@
         // ----- Quiz Bank question CRUD -----
         const quizCategories = ['Road Signs','Highway Code','Defensive Driving','Traffic Rules','Road Safety','Vehicle Controls','Parking and Manoeuvring','First Aid and Emergencies','Professional Driving','PSV and Passenger Safety','Boda Boda Safety','Vehicle Maintenance'];
         function questionForm(q = {}) {
-            const categoryOptions = quizCategories.map(name => `<option value="${name}" ${q.category === name ? 'selected' : ''}>${name}</option>`).join('');
+            const categoryOptions = [...new Set([...quizCategories, q.category].filter(Boolean))].map(name => `<option value="${name}" ${q.category === name ? 'selected' : ''}>${name}</option>`).join('');
             return `
                 <select id="qCategory">${categoryOptions}</select>
                 <input type="text" id="qSubcategory" placeholder="Subcategory (e.g. Regulatory signs)" value="${escapeHtml(q.subcategory || '')}">
