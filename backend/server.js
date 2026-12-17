@@ -10,6 +10,9 @@ const paymentsRouter = require('./routes/payments');
 const { isConfigured: supabaseConfigured, checkSupabaseConnection } = require('./config/supabase');
 
 const app = express();
+// Render terminates TLS and forwards one trusted proxy hop.
+// Trust only that hop so req.ip is accurate for express-rate-limit.
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 
 // -----------------------------------------------------
