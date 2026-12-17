@@ -488,18 +488,28 @@
 
                 currentUser = session.user;
 
-                // Verify DIMS platform-administrator access via RPC
-                const { data: platformAdmin, error: adminError } =
-                    await supabase.rpc('dims_is_platform_admin');
+                // Verify either a MEI Drive admin_users role or DIMS platform-admin access.
+                const [platformResult, adminUserResult] = await Promise.all([
+                    supabase.rpc('dims_is_platform_admin'),
+                    supabase.from('admin_users')
+                        .select('id, role, is_super_admin, is_active, permissions')
+                        .eq('id', currentUser.id)
+                        .maybeSingle()
+                ]);
+                const platformAdmin = platformResult.data === true;
+                const adminRecord = adminUserResult.data;
+                const hasAdminRole = !!adminRecord && adminRecord.is_active !== false &&
+                    (adminRecord.is_super_admin === true ||
+                     ['admin', 'super_admin', 'platform_admin'].includes(String(adminRecord.role || '').toLowerCase()) ||
+                     (Array.isArray(adminRecord.permissions) && adminRecord.permissions.includes('manage_quiz_bank')));
 
-                if (adminError) {
-                    console.error('DIMS administrator verification failed:', adminError);
-                    showToast('Could not verify administrator access: ' + adminError.message, 'error');
+                if (platformResult.error && adminUserResult.error) {
+                    console.error('Administrator verification failed:', platformResult.error, adminUserResult.error);
+                    showToast('Could not verify administrator access. Please contact support.', 'error');
                     return;
                 }
-
-                if (platformAdmin !== true) {
-                    showToast('This account does not have DIMS platform administrator access.', 'error');
+                if (!platformAdmin && !hasAdminRole) {
+                    showToast('This account does not have administrator access.', 'error');
                     await supabase.auth.signOut();
                     window.location.href = 'admin-login.html';
                     return;
