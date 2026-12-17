@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const axios = require('axios');
 const util = require('util');
+const { supabaseAdmin } = require('../config/supabase');
 
 // Get min/max payment amounts from environment variables
 const MINIMUM_PAYMENT_AMOUNT = parseInt(process.env.MINIMUM_PAYMENT_AMOUNT) || 1;
@@ -394,39 +395,177 @@ router.post('/mpesa/status', async (req, res) => {
     }
 });
 
+
+// -----------------------------------------------------
+// QUIZ BANK SUBSCRIPTION (independent from course enrolments)
+// -----------------------------------------------------
+async function authenticatedUser(req) {
+    const header = req.headers.authorization || '';
+    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+    if (!token || !supabaseAdmin) return null;
+    const { data, error } = await supabaseAdmin.auth.getUser(token);
+    return error ? null : data.user;
+}
+
+router.get('/quiz-bank/status', async (req, res) => {
+    try {
+        const user = await authenticatedUser(req);
+        if (!user) return res.status(401).json({ success: false, error: 'Please log in to access Quiz Bank.' });
+        const { data, error } = await supabaseAdmin
+            .from('quiz_bank_subscriptions')
+            .select('starts_at, expires_at')
+            .eq('user_id', user.id)
+            .maybeSingle();
+        if (error) throw error;
+        const active = !!data && new Date(data.expires_at).getTime() > Date.now();
+        return res.json({
+            success: true,
+            active,
+            startsAt: data?.starts_at || null,
+            expiresAt: data?.expires_at || null,
+            price: 500,
+            validityDays: 30
+        });
+    } catch (error) {
+        console.error('[Quiz Bank status]', error.message);
+        return res.status(500).json({ success: false, error: 'Could not check Quiz Bank subscription.' });
+    }
+});
+
+router.get('/quiz-bank/questions', async (req, res) => {
+    try {
+        const user = await authenticatedUser(req);
+        if (!user) return res.status(401).json({ success: false, error: 'Please log in to access Quiz Bank.' });
+        const { data: subscription, error: subscriptionError } = await supabaseAdmin
+            .from('quiz_bank_subscriptions')
+            .select('expires_at')
+            .eq('user_id', user.id)
+            .maybeSingle();
+        if (subscriptionError) throw subscriptionError;
+        if (!subscription || new Date(subscription.expires_at).getTime() <= Date.now()) {
+            return res.status(403).json({ success: false, code: 'SUBSCRIPTION_REQUIRED', error: 'Your Quiz Bank subscription is not active.' });
+        }
+        const { data, error } = await supabaseAdmin
+            .from('quiz_questions')
+            .select('id, category, subcategory, question, option_a, option_b, option_c, option_d, correct_option, explanation, image_url')
+            .eq('is_active', true)
+            .order('id', { ascending: true });
+        if (error) throw error;
+        return res.json({ success: true, questions: data || [], expiresAt: subscription.expires_at });
+    } catch (error) {
+        console.error('[Quiz Bank questions]', error.message);
+        return res.status(500).json({ success: false, error: 'Could not load Quiz Bank questions.' });
+    }
+});
+
+router.post('/quiz-bank/initiate', async (req, res) => {
+    try {
+        const user = await authenticatedUser(req);
+        if (!user) return res.status(401).json({ success: false, error: 'Please log in before paying.' });
+        const phone = normalizePhone(req.body.phone);
+        if (!/^254[17]\\d{8}$/.test(phone)) {
+            return res.status(400).json({ success: false, error: 'Enter a valid Kenyan M-Pesa number.' });
+        }
+        if (!MPESA_CONSUMER_KEY || !MPESA_CONSUMER_SECRET || !MPESA_PASSKEY) {
+            return res.status(503).json({ success: false, error: 'M-Pesa is not configured.' });
+        }
+
+        const accessToken = await getMpesaAccessToken();
+        const timestamp = getTimestamp();
+        const password = Buffer.from(`${MPESA_SHORTCODE}${MPESA_PASSKEY}${timestamp}`).toString('base64');
+        const callbackUrl = MPESA_CALLBACK_URL;
+        const stkRequest = {
+            BusinessShortCode: MPESA_SHORTCODE,
+            Password: password,
+            Timestamp: timestamp,
+            TransactionType: 'CustomerPayBillOnline',
+            Amount: 500,
+            PartyA: phone,
+            PartyB: MPESA_SHORTCODE,
+            PhoneNumber: phone,
+            CallBackURL: callbackUrl,
+            AccountReference: 'QUIZBANK',
+            TransactionDesc: 'MEI Drive Quiz Bank 30-day access'
+        };
+        const response = await axios.post(
+            `${MPESA_API_URL}/mpesa/stkpush/v1/processrequest`,
+            stkRequest,
+            { headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' }, timeout: 35000 }
+        );
+        if (response.data?.ResponseCode !== '0' || !response.data?.CheckoutRequestID) {
+            throw new Error(response.data?.ResponseDescription || 'Safaricom did not accept the STK request.');
+        }
+        const { error: saveError } = await supabaseAdmin.from('quiz_bank_payments').insert({
+            user_id: user.id,
+            checkout_request_id: response.data.CheckoutRequestID,
+            merchant_request_id: response.data.MerchantRequestID || null,
+            phone_number: phone,
+            amount: 500,
+            status: 'pending'
+        });
+        if (saveError) throw saveError;
+        return res.json({
+            success: true,
+            checkoutRequestID: response.data.CheckoutRequestID,
+            message: 'STK prompt sent. Complete the KES 500 payment on your phone.',
+            amount: 500,
+            validityDays: 30,
+            paybill: MPESA_SHORTCODE
+        });
+    } catch (error) {
+        console.error('[Quiz Bank STK initiation]', error.response?.data || error.message);
+        return res.status(500).json({ success: false, error: error.response?.data?.errorMessage || error.message || 'Could not initiate payment.' });
+    }
+});
+
 // -----------------------------------------------------
 // M-Pesa Callback (Webhook)
 // -----------------------------------------------------
-router.post('/mpesa/callback', (req, res) => {
-    console.log('📞 M-Pesa Callback received at:', new Date().toISOString());
-    console.log('   Body:', JSON.stringify(req.body, null, 2));
-    
-    const { Body } = req.body;
-    if (Body && Body.stkCallback) {
-        const { ResultCode, ResultDesc, CheckoutRequestID, CallbackMetadata } = Body.stkCallback;
-        
-        if (ResultCode === 0) {
-            const items = CallbackMetadata?.Item || [];
-            const receiptNumber = items.find(item => item.Name === 'MpesaReceiptNumber')?.Value;
-            const amount = items.find(item => item.Name === 'Amount')?.Value;
-            const phoneNumber = items.find(item => item.Name === 'PhoneNumber')?.Value;
-            
-            console.log(`✅ PAYMENT SUCCESSFUL!`);
-            console.log(`   Receipt: ${receiptNumber}`);
-            console.log(`   Amount: KES ${amount}`);
-            console.log(`   Phone: ${phoneNumber}`);
-            console.log(`   CheckoutID: ${CheckoutRequestID}`);
+router.post('/mpesa/callback', async (req, res) => {
+    const callback = req.body?.Body?.stkCallback;
+    if (!callback) return res.json({ ResultCode: 0, ResultDesc: 'Success' });
+
+    const { ResultCode, ResultDesc, CheckoutRequestID, CallbackMetadata } = callback;
+    try {
+        const { data: quizPayment, error: lookupError } = await supabaseAdmin
+            .from('quiz_bank_payments')
+            .select('id, amount, status')
+            .eq('checkout_request_id', CheckoutRequestID)
+            .maybeSingle();
+        if (lookupError) throw lookupError;
+
+        if (quizPayment) {
+            if (Number(ResultCode) === 0) {
+                const items = CallbackMetadata?.Item || [];
+                const value = name => items.find(item => item.Name === name)?.Value;
+                const receipt = value('MpesaReceiptNumber');
+                const amount = Number(value('Amount'));
+                const phone = String(value('PhoneNumber') || '');
+                const { data: confirmation, error: confirmError } = await supabaseAdmin.rpc('confirm_quiz_bank_payment', {
+                    p_checkout_request_id: CheckoutRequestID,
+                    p_receipt: receipt,
+                    p_amount: amount,
+                    p_phone: phone,
+                    p_paid_at: new Date().toISOString()
+                });
+                if (confirmError) throw confirmError;
+                console.log('[Quiz Bank] Payment callback processed:', confirmation?.ok ? 'confirmed' : confirmation?.reason || 'not confirmed');
+            } else {
+                const { error: updateError } = await supabaseAdmin.from('quiz_bank_payments')
+                    .update({ status: 'failed', result_code: String(ResultCode), result_desc: String(ResultDesc || 'Payment failed') })
+                    .eq('checkout_request_id', CheckoutRequestID)
+                    .eq('status', 'pending');
+                if (updateError) throw updateError;
+                console.log('[Quiz Bank] Payment failed:', String(ResultCode));
+            }
         } else {
-            console.log(`❌ PAYMENT FAILED: ${ResultDesc}`);
-            console.log(`   Result Code: ${ResultCode}`);
-            console.log(`   CheckoutID: ${CheckoutRequestID}`);
+            console.log('[M-Pesa] Non-Quiz Bank callback received:', String(CheckoutRequestID || 'unknown'));
         }
-    } else {
-        console.log('⚠️ No stkCallback in webhook body');
-        console.log('   Full body:', JSON.stringify(req.body, null, 2));
+    } catch (error) {
+        // Acknowledge Safaricom to avoid repeated callback storms; failed persistence is logged for operator recovery.
+        console.error('[M-Pesa callback persistence error]', error.message);
     }
-    
-    res.json({ ResultCode: 0, ResultDesc: 'Success' });
+    return res.json({ ResultCode: 0, ResultDesc: 'Success' });
 });
 
 // -----------------------------------------------------
