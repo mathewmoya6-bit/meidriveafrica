@@ -328,7 +328,7 @@
                             <label class="quiz-option"><input type="radio" name="q${q.id}" value="2"> C. ${escapeHtml(q.option_c || '')}</label>
                             <label class="quiz-option"><input type="radio" name="q${q.id}" value="3"> D. ${escapeHtml(q.option_d || '')}</label>
                         </div>
-                        <button class="check-btn" onclick="window.actions.checkAnswer(${q.id}, ${q.correct_option}, '${escapeHtml(q.explanation || '').replace(/'/g, "\\'")}')">Check Answer</button>
+                        <button class="check-btn" onclick="window.actions.checkAnswer(${q.id})">Check Answer</button>
                         <div class="feedback" id="feedback-${q.id}"></div>
                     </div>`;
                 }).join('')}
