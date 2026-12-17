@@ -463,7 +463,7 @@ router.post('/quiz-bank/initiate', async (req, res) => {
         const user = await authenticatedUser(req);
         if (!user) return res.status(401).json({ success: false, error: 'Please log in before paying.' });
         const phone = normalizePhone(req.body.phone);
-        if (!/^254[17]\\d{8}$/.test(phone)) {
+        if (!/^254[17]\d{8}$/.test(phone)) {
             return res.status(400).json({ success: false, error: 'Enter a valid Kenyan M-Pesa number.' });
         }
         if (!MPESA_CONSUMER_KEY || !MPESA_CONSUMER_SECRET || !MPESA_PASSKEY) {
