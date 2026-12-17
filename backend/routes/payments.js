@@ -447,7 +447,7 @@ router.get('/quiz-bank/questions', async (req, res) => {
         }
         const { data, error } = await supabaseAdmin
             .from('quiz_questions')
-            .select('id, category, subcategory, question, option_a, option_b, option_c, option_d, correct_option, explanation, image_url')
+            .select('id, category, subcategory, difficulty, question, option_a, option_b, option_c, option_d, correct_option, explanation, image_url')
             .eq('is_active', true)
             .order('id', { ascending: true });
         if (error) throw error;
@@ -515,6 +515,102 @@ router.post('/quiz-bank/initiate', async (req, res) => {
     } catch (error) {
         console.error('[Quiz Bank STK initiation]', error.response?.data || error.message);
         return res.status(500).json({ success: false, error: error.response?.data?.errorMessage || error.message || 'Could not initiate payment.' });
+    }
+});
+
+
+// -----------------------------------------------------
+// QUIZ BANK ADMIN REPORTING (admin-only)
+// -----------------------------------------------------
+async function authenticatedQuizBankAdmin(req) {
+    const user = await authenticatedUser(req);
+    if (!user) return null;
+
+    const [adminResult, dimsResult] = await Promise.all([
+        supabaseAdmin.from('admin_users')
+            .select('id, role, is_super_admin, is_active, permissions')
+            .eq('id', user.id)
+            .maybeSingle(),
+        supabaseAdmin.from('dims_platform_admins')
+            .select('user_id')
+            .eq('user_id', user.id)
+            .maybeSingle()
+    ]);
+
+    if (adminResult.error || dimsResult.error) {
+        throw adminResult.error || dimsResult.error;
+    }
+    const admin = adminResult.data;
+    const isAdminUser = !!admin && admin.is_active !== false &&
+        (admin.is_super_admin === true ||
+         ['admin', 'super_admin', 'platform_admin'].includes(String(admin.role || '').toLowerCase()) ||
+         (Array.isArray(admin.permissions) && admin.permissions.includes('manage_quiz_bank')));
+    return (isAdminUser || !!dimsResult.data) ? user : null;
+}
+
+router.get('/quiz-bank/admin/summary', async (req, res) => {
+    try {
+        const admin = await authenticatedQuizBankAdmin(req);
+        if (!admin) return res.status(403).json({ success: false, error: 'Administrator access required.' });
+
+        const [paymentsResult, subscriptionsResult, questionResult] = await Promise.all([
+            supabaseAdmin.from('quiz_bank_payments')
+                .select('id, user_id, phone_number, amount, status, mpesa_receipt_number, result_desc, created_at, paid_at')
+                .order('created_at', { ascending: false }).limit(100),
+            supabaseAdmin.from('quiz_bank_subscriptions')
+                .select('user_id, starts_at, expires_at, last_receipt, updated_at')
+                .order('updated_at', { ascending: false }).limit(500),
+            supabaseAdmin.from('quiz_questions')
+                .select('id, is_active', { count: 'exact' })
+        ]);
+        if (paymentsResult.error) throw paymentsResult.error;
+        if (subscriptionsResult.error) throw subscriptionsResult.error;
+        if (questionResult.error) throw questionResult.error;
+
+        const userIds = [...new Set([
+            ...(paymentsResult.data || []).map(x => x.user_id),
+            ...(subscriptionsResult.data || []).map(x => x.user_id)
+        ])];
+        let profiles = [];
+        if (userIds.length) {
+            const profileResult = await supabaseAdmin.from('user_profiles')
+                .select('id, email, full_name').in('id', userIds);
+            if (!profileResult.error) profiles = profileResult.data || [];
+        }
+        const profileMap = Object.fromEntries(profiles.map(x => [x.id, x]));
+        const now = Date.now();
+        const subscriptions = (subscriptionsResult.data || []).map(x => ({
+            ...x,
+            active: new Date(x.expires_at).getTime() > now,
+            email: profileMap[x.user_id]?.email || null,
+            fullName: profileMap[x.user_id]?.full_name || null
+        }));
+        const payments = (paymentsResult.data || []).map(x => ({
+            ...x,
+            email: profileMap[x.user_id]?.email || null,
+            fullName: profileMap[x.user_id]?.full_name || null
+        }));
+        const activeSubscriptions = subscriptions.filter(x => x.active).length;
+        const paidPayments = payments.filter(x => x.status === 'paid');
+        return res.json({
+            success: true,
+            pricing: { amount: 500, validityDays: 30, paybill: MPESA_SHORTCODE },
+            stats: {
+                totalQuestions: questionResult.count ?? (questionResult.data || []).length,
+                activeQuestions: (questionResult.data || []).filter(x => x.is_active === true).length,
+                activeSubscriptions,
+                expiredSubscriptions: subscriptions.length - activeSubscriptions,
+                pendingPayments: payments.filter(x => x.status === 'pending').length,
+                failedPayments: payments.filter(x => x.status === 'failed').length,
+                paidPayments: paidPayments.length,
+                paidRevenue: paidPayments.reduce((sum, x) => sum + Number(x.amount || 0), 0)
+            },
+            subscriptions,
+            payments
+        });
+    } catch (error) {
+        console.error('[Quiz Bank admin summary]', error.message);
+        return res.status(500).json({ success: false, error: 'Could not load Quiz Bank administration data.' });
     }
 });
 
