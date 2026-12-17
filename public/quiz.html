@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quiz Bank - MEI DRIVE AFRICA</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
-    <script src="supabase.js"></script>
+    <script src="js/supabase.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', 'Inter', system-ui, sans-serif; background: #0A192F; color: #fff; }
@@ -149,7 +149,7 @@
     <nav class="navbar">
         <div class="logo">MEI DRIVE <span>AFRICA</span></div>
         <div id="authContainer" class="auth-buttons"></div>
-        <a id="backToCourse" href="index.html" class="back-btn">← Back</a>
+        <a id="backToCourse" href="index.html" class="back-btn">← Home</a>
     </nav>
 
     <div id="authModal" class="modal">
@@ -166,7 +166,7 @@
     </div>
 
     <div class="container">
-        <div class="quiz-header"><h1>📝 <span>Course Quiz</span></h1><p>Test your understanding of this course</p></div>
+        <div class="quiz-header"><h1>📝 <span>Quiz Bank</span></h1><p>Practise road signs, highway code, traffic rules and safe driving. KES 500 unlocks 30 days of access.</p></div>
         <div id="quizContainer"><div class="loading"><div class="spinner"></div>Loading questions...</div></div>
     </div>
 
@@ -185,7 +185,9 @@
             allQuestions: [],
             categories: ['All'],
             currentCategory: 'All',
-            loading: true
+            loading: true,
+            subscription: null,
+            checkoutRequestID: null
         };
         
         // Escape only for text content — NOT for URLs
@@ -200,6 +202,28 @@
             return url.replace(/&/g, '&amp;');  // Only escape & for HTML, but keep the URL intact
         }
         
+        async function getAccessToken() {
+            const client = MEI.getSupabaseClient();
+            const { data, error } = await client.auth.getSession();
+            if (error) throw error;
+            return data.session?.access_token || '';
+        }
+
+        async function apiRequest(path, options = {}) {
+            const token = await getAccessToken();
+            const response = await fetch('https://meidriveafrica-zj3v.onrender.com' + path, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { Authorization: 'Bearer ' + token } : {}),
+                    ...(options.headers || {})
+                }
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || 'Request failed (' + response.status + ')');
+            return data;
+        }
+
         function renderUI() {
             const authContainer = document.getElementById('authContainer');
             if (STATE.user) {
@@ -234,6 +258,33 @@
                 return;
             }
             
+            if (!STATE.user) {
+                container.innerHTML = `
+                    <div class="quiz-item" style="text-align:center">
+                        <h2>Log in to Quiz Bank</h2>
+                        <p style="margin:14px 0;opacity:.8">Sign in or create an account to subscribe and access the question bank.</p>
+                        <button class="check-btn" onclick="window.actions.openModal('login')">Log in</button>
+                        <button class="check-btn" style="margin-left:8px" onclick="window.actions.openModal('register')">Create account</button>
+                    </div>`;
+                return;
+            }
+            if (!STATE.subscription?.active) {
+                const pending = !!STATE.checkoutRequestID;
+                container.innerHTML = `
+                    <div class="quiz-item" style="max-width:620px;margin:0 auto;text-align:center">
+                        <h2 style="color:#00FF88">Unlock the Quiz Bank</h2>
+                        <div style="font-size:34px;font-weight:800;margin:14px 0">KES 500</div>
+                        <p style="opacity:.8;margin-bottom:8px">One payment gives you 30 days of access to the full Quiz Bank.</p>
+                        <p style="opacity:.7;margin-bottom:18px">Pay securely through M-Pesa STK Push to PayBill 4095377. Access activates only after payment confirmation.</p>
+                        <input id="quizBankPhone" type="tel" inputmode="numeric" placeholder="M-Pesa number e.g. 0712345678"
+                            style="width:100%;max-width:340px;padding:13px;border-radius:8px;border:1px solid #00FF88;background:#0A192F;color:white;margin-bottom:12px">
+                        <div><button class="check-btn" id="quizBankPayBtn" ${pending ? 'disabled' : ''}>${pending ? 'Waiting for M-Pesa confirmation…' : 'Pay KES 500 and unlock'}</button></div>
+                        <p id="quizBankMessage" style="margin-top:16px;opacity:.85">${pending ? 'Complete the M-Pesa prompt on your phone. This page will check for confirmation.' : 'Your course enrolments and course fees are not affected.'}</p>
+                    </div>`;
+                const payButton = document.getElementById('quizBankPayBtn');
+                if (payButton) payButton.onclick = () => actions.startSubscription();
+                return;
+            }
             const filtered = STATE.currentCategory === 'All'
                 ? STATE.allQuestions
                 : STATE.allQuestions.filter(q => q.category === STATE.currentCategory);
@@ -293,6 +344,7 @@
                     STATE.user = result.user;
                     STATE.authSuccess = 'Login successful!';
                     STATE.authModalOpen = false;
+                    await actions.loadQuestions();
                     setTimeout(() => { STATE.authSuccess = null; renderUI(); }, 2000);
                 }
                 renderUI();
@@ -377,20 +429,74 @@
                 STATE.loading = true;
                 renderUI();
                 try {
-                    STATE.allQuestions = await MEI.getAllQuizQuestions();
-                    const courseId = new URLSearchParams(location.search).get('course_id');
-                    if (courseId) {
-                        STATE.allQuestions = STATE.allQuestions.filter(q =>
-                            String(q.course_id || q.courseId || '') === String(courseId)
-                        );
+                    STATE.user = await MEI.getCurrentUser();
+                    if (!STATE.user) {
+                        STATE.subscription = null;
+                        STATE.allQuestions = [];
+                        return;
                     }
+                    const status = await apiRequest('/api/payments/quiz-bank/status');
+                    STATE.subscription = status;
+                    if (!status.active) {
+                        STATE.allQuestions = [];
+                        return;
+                    }
+                    const result = await apiRequest('/api/payments/quiz-bank/questions');
+                    STATE.allQuestions = Array.isArray(result.questions) ? result.questions : [];
                     const uniqueCats = [...new Set(STATE.allQuestions.map(q => q.category).filter(Boolean))];
                     STATE.categories = ['All', ...uniqueCats];
                 } catch (e) {
-                    console.error(e);
+                    console.error('Quiz Bank access check failed:', e);
+                    STATE.allQuestions = [];
+                    STATE.subscription = { active: false, error: e.message };
                 } finally {
                     STATE.loading = false;
                     renderUI();
+                    if (STATE.subscription?.error) {
+                        const msg = document.getElementById('quizBankMessage');
+                        if (msg) msg.textContent = STATE.subscription.error;
+                    }
+                }
+            },
+            async startSubscription() {
+                const phoneInput = document.getElementById('quizBankPhone');
+                const message = document.getElementById('quizBankMessage');
+                const button = document.getElementById('quizBankPayBtn');
+                const phone = phoneInput?.value?.trim();
+                if (!phone) {
+                    if (message) message.textContent = 'Enter the M-Pesa number to receive the payment prompt.';
+                    return;
+                }
+                button.disabled = true;
+                button.textContent = 'Sending M-Pesa prompt…';
+                if (message) message.textContent = 'Connecting to Safaricom. Do not close this page.';
+                try {
+                    const result = await apiRequest('/api/payments/quiz-bank/initiate', {
+                        method: 'POST',
+                        body: JSON.stringify({ phone })
+                    });
+                    STATE.checkoutRequestID = result.checkoutRequestID;
+                    if (message) message.textContent = 'STK prompt sent. Enter your M-Pesa PIN on your phone. Waiting for confirmation…';
+                    button.textContent = 'Waiting for payment…';
+                    for (let i = 0; i < 30; i++) {
+                        await new Promise(resolve => setTimeout(resolve, 4000));
+                        const status = await apiRequest('/api/payments/quiz-bank/status');
+                        if (status.active) {
+                            STATE.checkoutRequestID = null;
+                            STATE.subscription = status;
+                            if (message) message.textContent = 'Payment confirmed. Your 30-day access is now active.';
+                            await actions.loadQuestions();
+                            return;
+                        }
+                    }
+                    if (message) message.textContent = 'Payment is not yet confirmed. If you completed M-Pesa, refresh this page shortly; access will activate automatically after Safaricom confirms.';
+                } catch (e) {
+                    if (message) message.textContent = e.message;
+                } finally {
+                    if (button && document.body.contains(button)) {
+                        button.disabled = false;
+                        button.textContent = 'Pay KES 500 and unlock';
+                    }
                 }
             },
             async syncAuth() {
