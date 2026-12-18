@@ -447,7 +447,7 @@ router.get('/quiz-bank/questions', async (req, res) => {
         }
         const { data, error } = await supabaseAdmin
             .from('quiz_questions')
-            .select('id, category, subcategory, difficulty, question, option_a, option_b, option_c, option_d, correct_option, explanation, image_url')
+            .select('id, category, subcategory, difficulty, question, option_a, option_b, option_c, option_d, image_url')
             .eq('is_active', true)
             .order('id', { ascending: true });
         if (error) throw error;
@@ -455,6 +455,38 @@ router.get('/quiz-bank/questions', async (req, res) => {
     } catch (error) {
         console.error('[Quiz Bank questions]', error.message);
         return res.status(500).json({ success: false, error: 'Could not load Quiz Bank questions.' });
+    }
+});
+
+router.post('/quiz-bank/answer', async (req, res) => {
+    try {
+        const user = await authenticatedUser(req);
+        if (!user) return res.status(401).json({ success: false, error: 'Please log in to submit an answer.' });
+        const questionId = Number(req.body.questionId);
+        const selectedOption = Number(req.body.selectedOption);
+        if (!Number.isInteger(questionId) || questionId < 1 || !Number.isInteger(selectedOption) || selectedOption < 0 || selectedOption > 3) {
+            return res.status(400).json({ success: false, error: 'Invalid question or answer.' });
+        }
+        const { data: subscription, error: subError } = await supabaseAdmin
+            .from('quiz_bank_subscriptions').select('expires_at').eq('user_id', user.id).maybeSingle();
+        if (subError) throw subError;
+        if (!subscription || new Date(subscription.expires_at).getTime() <= Date.now()) {
+            return res.status(403).json({ success: false, code: 'SUBSCRIPTION_REQUIRED', error: 'Your Quiz Bank subscription is not active.' });
+        }
+        const { data: question, error } = await supabaseAdmin
+            .from('quiz_questions').select('correct_option, explanation').eq('id', questionId).eq('is_active', true).maybeSingle();
+        if (error) throw error;
+        if (!question) return res.status(404).json({ success: false, error: 'Question not found.' });
+        const correct = selectedOption === Number(question.correct_option);
+        return res.json({
+            success: true,
+            correct,
+            correctOption: Number(question.correct_option),
+            explanation: question.explanation || 'Review this topic and try another question.'
+        });
+    } catch (error) {
+        console.error('[Quiz Bank answer]', error.message);
+        return res.status(500).json({ success: false, error: 'Could not check this answer.' });
     }
 });
 
