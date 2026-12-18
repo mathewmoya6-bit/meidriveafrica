@@ -536,6 +536,7 @@
                     supabase.from('quiz_questions').select('*'),
                     supabase.from('journal_entries').select('*').order('created_at', { ascending: false })
                 ]);
+                if (coursesRes.error) throw new Error('Could not load course pricing: ' + coursesRes.error.message);
                 courses = coursesRes.data || [];
                 users = usersRes.data || [];
                 enrollments = enrollRes.data || [];
@@ -952,13 +953,18 @@
                 const { data: maxId } = await supabase.from('courses').select('id').order('id', { ascending: false })
                     .limit(1);
                 const newId = (maxId?.[0]?.id || 0) + 1;
-                await supabase.from('courses').insert({
-                    id: newId,
-                    name: name,
-                    price: parseInt(document.getElementById('coursePrice').value) || 0,
+                if (!isAdmin) throw new Error('Administrator access required.');
+                const rawPrice = document.getElementById('coursePrice').value.trim();
+                const price = Number(rawPrice);
+                if (rawPrice === '' || !Number.isSafeInteger(price) || price < 0) {
+                    throw new Error('Enter a valid non-negative whole-number price in KES.');
+                }
+                const { error } = await supabase.from('courses').insert({
+                    id: newId, name, price,
                     duration: document.getElementById('courseDuration').value.trim() || null,
                     icon: document.getElementById('courseIcon').value.trim() || 'fa-book'
                 });
+                if (error) throw error;
                 showToast('Course added successfully', 'success');
                 closeModal();
                 await loadData();
@@ -976,13 +982,22 @@
             const name = document.getElementById('courseName').value.trim();
             if (!name) { showToast('Please enter a course name', 'error'); return; }
             try {
-                await supabase.from('courses').update({
-                    name: name,
-                    price: parseInt(document.getElementById('coursePrice').value) || 0,
+                if (!isAdmin) throw new Error('Administrator access required.');
+                const rawPrice = document.getElementById('coursePrice').value.trim();
+                const price = Number(rawPrice);
+                if (rawPrice === '' || !Number.isSafeInteger(price) || price < 0) {
+                    throw new Error('Enter a valid non-negative whole-number price in KES.');
+                }
+                const { data, error } = await supabase.from('courses').update({
+                    name,
+                    price,
                     duration: document.getElementById('courseDuration').value.trim() || null,
-                    icon: document.getElementById('courseIcon').value.trim() || 'fa-book'
-                }).eq('id', id);
-                showToast('Course updated successfully', 'success');
+                    icon: document.getElementById('courseIcon').value.trim() || 'fa-book',
+                    updated_at: new Date().toISOString()
+                }).eq('id', id).select('id,name,price').maybeSingle();
+                if (error) throw error;
+                if (!data) throw new Error('No course was updated. Check administrator permissions and try again.');
+                showToast(`Course pricing saved: KES ${formatCurrency(data.price)}`, 'success');
                 closeModal();
                 await loadData();
                 renderDashboard();
