@@ -459,25 +459,30 @@
                 STATE.currentCategory = category;
                 renderUI();
             },
-            checkAnswer(id) {
-                const question = STATE.allQuestions.find(item => String(item.id) === String(id));
+            async checkAnswer(id) {
                 const selected = document.querySelector(`input[name="q${id}"]:checked`);
                 const feedback = document.getElementById(`feedback-${id}`);
-                if (!question || !feedback) return;
+                const button = document.querySelector(`#quiz-${id} .check-btn`);
+                if (!feedback) return;
                 if (!selected) {
                     feedback.textContent = '⚠️ Please select an answer';
                     feedback.className = 'feedback wrong';
                     return;
                 }
-                const correct = Number(question.correct_option);
-                const letters = ['A', 'B', 'C', 'D'];
-                const explanation = question.explanation || 'Review this topic and try another question.';
-                if (Number(selected.value) === correct) {
-                    feedback.textContent = '✅ Correct! ' + explanation;
-                    feedback.className = 'feedback correct';
-                } else {
-                    feedback.textContent = '❌ Incorrect. The correct answer is ' + letters[correct] + '. ' + explanation;
+                if (button) { button.disabled = true; button.textContent = 'Checking…'; }
+                try {
+                    const result = await apiRequest('/api/payments/quiz-bank/answer', {
+                        method: 'POST',
+                        body: JSON.stringify({ questionId: Number(id), selectedOption: Number(selected.value) })
+                    });
+                    const letters = ['A', 'B', 'C', 'D'];
+                    feedback.textContent = (result.correct ? '✅ Correct! ' : '❌ Incorrect. The correct answer is ' + letters[result.correctOption] + '. ') + result.explanation;
+                    feedback.className = result.correct ? 'feedback correct' : 'feedback wrong';
+                } catch (error) {
+                    feedback.textContent = error.message || 'Could not check your answer. Please try again.';
                     feedback.className = 'feedback wrong';
+                } finally {
+                    if (button) { button.disabled = false; button.textContent = 'Check Answer'; }
                 }
             },
             async loadQuestions() {
