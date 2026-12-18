@@ -423,7 +423,7 @@ router.get('/quiz-bank/status', async (req, res) => {
             active,
             startsAt: data?.starts_at || null,
             expiresAt: data?.expires_at || null,
-            price: 500,
+            price: 300,
             validityDays: 30
         });
     } catch (error) {
@@ -511,7 +511,7 @@ router.post('/quiz-bank/initiate', async (req, res) => {
             Password: password,
             Timestamp: timestamp,
             TransactionType: 'CustomerPayBillOnline',
-            Amount: 500,
+            Amount: 300,
             PartyA: phone,
             PartyB: MPESA_SHORTCODE,
             PhoneNumber: phone,
@@ -532,15 +532,15 @@ router.post('/quiz-bank/initiate', async (req, res) => {
             checkout_request_id: response.data.CheckoutRequestID,
             merchant_request_id: response.data.MerchantRequestID || null,
             phone_number: phone,
-            amount: 500,
+            amount: 300,
             status: 'pending'
         });
         if (saveError) throw saveError;
         return res.json({
             success: true,
             checkoutRequestID: response.data.CheckoutRequestID,
-            message: 'STK prompt sent. Complete the KES 500 payment on your phone.',
-            amount: 500,
+            message: 'STK prompt sent. Complete the KES 300 payment on your phone.',
+            amount: 300,
             validityDays: 30,
             paybill: MPESA_SHORTCODE
         });
@@ -627,7 +627,7 @@ router.get('/quiz-bank/admin/summary', async (req, res) => {
         const paidPayments = payments.filter(x => x.status === 'paid');
         return res.json({
             success: true,
-            pricing: { amount: 500, validityDays: 30, paybill: MPESA_SHORTCODE },
+            pricing: { amount: 300, validityDays: 30, paybill: MPESA_SHORTCODE },
             stats: {
                 totalQuestions: questionResult.count ?? (questionResult.data || []).length,
                 activeQuestions: (questionResult.data || []).filter(x => x.is_active === true).length,
