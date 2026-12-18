@@ -171,7 +171,7 @@
     </div>
 
     <div class="container">
-        <div class="quiz-header"><h1>📝 <span>Quiz Bank</span></h1><p>Practise road signs, highway code, traffic rules and safe driving. KES 500 unlocks 30 days of access.</p></div>
+        <div class="quiz-header"><h1>📝 <span>Quiz Bank</span></h1><p>Practise road signs, highway code, traffic rules and safe driving. KES 300 unlocks 30 days of access.</p></div>
         <div id="quizContainer"><div class="loading"><div class="spinner"></div>Loading questions...</div></div>
     </div>
 
@@ -326,12 +326,12 @@
                 container.innerHTML = `
                     <div class="quiz-item" style="max-width:620px;margin:0 auto;text-align:center">
                         <h2 style="color:#00FF88">Unlock the Quiz Bank</h2>
-                        <div style="font-size:34px;font-weight:800;margin:14px 0">KES 500</div>
+                        <div style="font-size:34px;font-weight:800;margin:14px 0">KES 300</div>
                         <p style="opacity:.8;margin-bottom:8px">One payment gives you 30 days of access to the full Quiz Bank.</p>
                         <p style="opacity:.7;margin-bottom:18px">Pay securely through M-Pesa STK Push to PayBill 4095377. Access activates only after payment confirmation.</p>
                         <input id="quizBankPhone" type="tel" inputmode="numeric" placeholder="M-Pesa number e.g. 0712345678"
                             style="width:100%;max-width:340px;padding:13px;border-radius:8px;border:1px solid #00FF88;background:#0A192F;color:white;margin-bottom:12px">
-                        <div><button class="check-btn" id="quizBankPayBtn" ${pending ? 'disabled' : ''}>${pending ? 'Waiting for M-Pesa confirmation…' : 'Pay KES 500 and unlock'}</button></div>
+                        <div><button class="check-btn" id="quizBankPayBtn" ${pending ? 'disabled' : ''}>${pending ? 'Waiting for M-Pesa confirmation…' : 'Pay KES 300 and unlock'}</button></div>
                         <p id="quizBankMessage" style="margin-top:16px;opacity:.85">${pending ? 'Complete the M-Pesa prompt on your phone. This page will check for confirmation.' : 'Your course enrolments and course fees are not affected.'}</p>
                     </div>`;
                 const payButton = document.getElementById('quizBankPayBtn');
