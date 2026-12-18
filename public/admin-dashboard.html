@@ -526,39 +526,61 @@
         }
 
         async function loadData() {
+            // Load courses independently so a failure in an unrelated admin
+            // dataset cannot leave the Courses tab looking empty.
             try {
-                const [coursesRes, usersRes, enrollRes, quizRes, journalRes] = await Promise.all([
-                    supabase.from('courses').select('*').order('id'),
-                    supabase.from('user_profiles').select('*').order('created_at', { ascending: false }),
-                    supabase.from('enrollments').select('*, user_profiles(email), courses(name)').order('enrolled_at', {
-                        ascending: false
-                    }),
-                    supabase.from('quiz_questions').select('*'),
-                    supabase.from('journal_entries').select('*').order('created_at', { ascending: false })
-                ]);
-                if (coursesRes.error) throw new Error('Could not load course pricing: ' + coursesRes.error.message);
-                courses = coursesRes.data || [];
-                users = usersRes.data || [];
-                enrollments = enrollRes.data || [];
-                quizQuestions = quizRes.data || [];
-                journalEntries = journalRes.data || [];
-
-                // DIMS schools: load through the secure administrator RPC.
-                // This bypasses per-school membership visibility but enforces
-                // the dims_platform_admins check inside the function.
-                const schoolRes = await supabase.rpc('dims_admin_list_schools');
-
-                schoolsError = schoolRes.error
-                    ? schoolRes.error.message
-                    : null;
-
-                schools = schoolRes.error
-                    ? []
-                    : (schoolRes.data || []);
+                const coursesRes = await supabase.from('courses').select('*').order('id');
+                if (coursesRes.error) {
+                    console.error('Course loading failed:', coursesRes.error);
+                    showToast('Courses could not be loaded: ' + coursesRes.error.message, 'error');
+                    return false;
+                }
+                courses = Array.isArray(coursesRes.data) ? coursesRes.data : [];
+                console.info('Admin courses loaded:', courses.length);
             } catch (error) {
-                console.error('Error loading data:', error);
-                showToast('Error loading data', 'error');
+                console.error('Course loading failed:', error);
+                showToast('Courses could not be loaded: ' + (error.message || 'Unknown error'), 'error');
+                return false;
             }
+
+            // Other dashboard sections load independently; their errors must
+            // not hide the course list or prevent course pricing management.
+            const results = await Promise.allSettled([
+                supabase.from('user_profiles').select('*').order('created_at', { ascending: false }),
+                supabase.from('enrollments').select('*, user_profiles(email), courses(name)').order('enrolled_at', { ascending: false }),
+                supabase.from('quiz_questions').select('*'),
+                supabase.from('journal_entries').select('*').order('created_at', { ascending: false })
+            ]);
+
+            const targets = ['users', 'enrollments', 'quizQuestions', 'journalEntries'];
+            results.forEach((result, index) => {
+                if (result.status !== 'fulfilled') {
+                    console.error('Admin dataset load failed:', targets[index], result.reason);
+                    return;
+                }
+                const response = result.value;
+                if (response.error) {
+                    console.error('Admin dataset load failed:', targets[index], response.error);
+                    return;
+                }
+                const value = response.data || [];
+                if (targets[index] === 'users') users = value;
+                if (targets[index] === 'enrollments') enrollments = value;
+                if (targets[index] === 'quizQuestions') quizQuestions = value;
+                if (targets[index] === 'journalEntries') journalEntries = value;
+            });
+
+            // DIMS schools use the secure administrator RPC.
+            try {
+                const schoolRes = await supabase.rpc('dims_admin_list_schools');
+                schoolsError = schoolRes.error ? schoolRes.error.message : null;
+                schools = schoolRes.error ? [] : (schoolRes.data || []);
+            } catch (error) {
+                schoolsError = error.message || 'Could not load driving schools';
+                schools = [];
+                console.error('DIMS school loading failed:', error);
+            }
+            return true;
         }
 
         // ---------- render ----------
