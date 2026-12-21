@@ -40,8 +40,8 @@
     var SUPABASE_URL =
         'https://qpqkmmkrzxlhcpccefjn.supabase.co';
 
-    var SUPABASE_ANON_KEY =
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
+    var SUPABASE_PUBLISHABLE_KEY =
+        'sb_publishable_sEFzpLyNCVsbwIdl8rAoVA_CB4fqFgm';
 
     var API_BASE_URL =
         'https://meidriveafrica-zj3v.onrender.com';
@@ -62,7 +62,7 @@
     ];
 
     var CDN_LIBRARY =
-        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js';
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js';
 
     var scriptBase = document.currentScript &&
         document.currentScript.src
@@ -1404,7 +1404,7 @@
         if (!supabase) {
             supabase = window.supabase.createClient(
                 SUPABASE_URL,
-                SUPABASE_ANON_KEY,
+                SUPABASE_PUBLISHABLE_KEY,
                 {
                     auth: {
                         persistSession: true,
