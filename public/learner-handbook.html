@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a192f">
+<title>Learner Handbook | MEI Drive Africa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--navy:#0a192f;--panel:#10243d;--panel2:#132b46;--green:#00ff88;--gold:#ffd700;--muted:#a0b3d9;--line:rgba(0,255,136,.18)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#071426,#0d2137 55%,#071426);color:#f4f7fb;font-family:Inter,Arial,sans-serif;line-height:1.65}
+header{position:sticky;top:0;z-index:5;background:rgba(10,25,47,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px max(4%,calc((100% - 1240px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:800;color:#fff;text-decoration:none;letter-spacing:.2px}.brand span{color:var(--green)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--green);border-radius:30px;padding:9px 15px;color:var(--green);background:transparent;text-decoration:none;font:600 .85rem Inter;cursor:pointer}.btn.primary{background:var(--green);color:#08251b}.btn.gold{border-color:var(--gold);color:var(--gold)}
+main{max-width:1240px;margin:32px auto;padding:0 20px}.hero{padding:32px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(135deg,rgba(0,255,136,.08),rgba(255,215,0,.06));margin-bottom:24px}
+.eyebrow{color:var(--green);font-size:.75rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.hero h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.15;margin:8px 0}.hero h1 span{color:var(--green)}.hero p{max-width:780px;color:#c5d2e7;margin-bottom:0}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:20px 0}.search{flex:1;min-width:220px;background:#08182b;color:#fff;border:1px solid #29425d;border-radius:12px;padding:13px 15px;font:inherit}.count{color:var(--muted);font-size:.85rem}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}.toc,.unit{background:rgba(16,36,61,.94);border:1px solid var(--line);border-radius:16px}.toc{padding:18px;position:sticky;top:82px;max-height:calc(100vh - 100px);overflow:auto}.toc h2{font-size:1rem;color:var(--gold);margin:0 0 10px}.toc a{display:block;color:#c5d2e7;text-decoration:none;padding:7px 9px;border-radius:8px;font-size:.82rem}.toc a:hover{background:rgba(0,255,136,.09);color:var(--green)}
+.units{display:grid;gap:13px}.unit{padding:20px;scroll-margin-top:90px}.unit h2{font-size:1.12rem;margin:0 0 8px;color:var(--green)}.unit p{color:#c5d2e7;margin:0}.unit .number{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:rgba(0,255,136,.12);color:var(--green);font-weight:800;margin-right:8px}
+.resources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}.resource{background:rgba(16,36,61,.94);border:1px solid rgba(255,215,0,.25);border-radius:16px;padding:20px}.resource h3{color:var(--gold);margin:0 0 7px}.resource p{margin:0;color:#c5d2e7}
+footer{text-align:center;color:var(--muted);padding:30px 16px;font-size:.8rem}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.toc{position:static;max-height:none}.resources{grid-template-columns:1fr}.hero{padding:24px}}
+@media print{body{background:#fff;color:#111}.toc,header .actions,.toolbar{display:none!important}.layout{display:block}.hero,.unit,.resource{background:#fff;color:#111;border:1px solid #bbb;break-inside:avoid}.hero p,.unit p,.resource p{color:#333}.unit h2,.resource h3{color:#111}header{position:static;background:#fff;color:#111;border-bottom:1px solid #999}.brand{color:#111}main{max-width:none;margin:0;padding:0 8mm}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/dashboard.html#knowledge">MEI DRIVE <span>AFRICA</span> · LEARNER HUB</a><div class="actions"><a class="btn" href="/dashboard.html#knowledge"><i class="fa fa-arrow-left"></i> Back to Learner Hub</a><button class="btn gold" onclick="window.print()"><i class="fa fa-print"></i> Print</button></div></header>
+<main>
+<section class="hero"><div class="eyebrow">MEI Drive Africa · Driver Training</div><h1>Learner <span>Handbook</span></h1><p>Structured study guide based on the uploaded MEI Drive Africa Learner Handbook. Work through the 21 units in sequence, then revise the traffic signs and Model Town learning resources. The handbook covers learner-driver foundations as well as professional driving responsibilities.</p></section>
+<div class="toolbar"><input id="search" class="search" type="search" placeholder="Search units and topics…"><span id="count" class="count">21 units</span></div>
+<div class="layout">
+<nav class="toc"><h2>Handbook contents</h2><div id="tocLinks"></div></nav>
+<div>
+<div class="units" id="units">
+<section class="unit" id="unit-1" data-search="introduction driving driver training road safety human error"><h2><span class="number">01</span>Introduction to Driving</h2><p>Purpose of driver training; understanding the driver's role in transporting people and goods; developing the knowledge and skills needed to handle a vehicle and use the road safely.</p></section>
+<section class="unit" id="unit-2" data-search="fundamental driving rules traffic act highway code kenya horn right of way traffic signs signals"><h2><span class="number">02</span>Fundamental Driving Rules</h2><p>Kenyan road rules and regulations, including the Traffic Act and Highway Code; responsible use of the horn, right-of-way, pedestrian areas, traffic signs and signals.</p></section>
+<section class="unit" id="unit-3" data-search="model town one way two way road roundabout parking zones yellow kerb pedestrian crossing stop give way road markings"><h2><span class="number">03</span>Model Town</h2><p>Understanding a model road network: one-way and two-way roads, roundabouts, parking zones, yellow kerbs, pedestrian crossings, stop and give-way signs, exits and road markings. Includes lane selection and route exercises.</p></section>
+<section class="unit" id="unit-4" data-search="human factors traffic observation health safety eyesight fatigue distraction alcohol drugs medicine seat belts road rage"><h2><span class="number">04</span>Human Factors in Traffic</h2><p>Observation, health and safety, eyesight, fatigue, distractions, mobile devices, GPS use, carbon monoxide, alcohol, drugs and medicine, seat belts, litter, road rage and prevention of theft.</p></section>
+<section class="unit" id="unit-5" data-search="vehicle construction controls steering wheel indicators gear hand brake brake accelerator clutch mirrors dashboard speedometer engine chassis braking suspension tyres"><h2><span class="number">05</span>Vehicle Constructions and Controls</h2><p>Vehicle dashboard instruments and controls; steering, indicators, gears, hand brake, pedals, mirrors, wipers, speedometer and temperature gauge; vehicle components and systems.</p></section>
+<section class="unit" id="unit-6" data-search="self inspection vehicle exterior interior tyres lights reflectors mirrors wipers windows safety belts emergency equipment paperwork brakes steering oil coolant battery leaks"><h2><span class="number">06</span>Self-Inspection of Vehicle</h2><p>Pre-journey and end-of-journey inspection. Exterior checks include tyres, lights, mirrors, wipers, windows, bodywork, cleanliness, safety belts, emergency equipment and paperwork. Interior checks include brakes, steering, indicators, gears, oil, coolant, battery and leaks.</p></section>
+<section class="unit" id="unit-7" data-search="observation visibility mirrors blind spot rear view exterior mirror hazards cyclists motorcyclists pedestrians"><h2><span class="number">07</span>Observation</h2><p>Using sight and hearing to understand the road environment; driver visibility, mirror checks, identifying hazards and checking blind spots before changing direction or lanes.</p></section>
+<section class="unit" id="unit-8" data-search="vehicle control driving preparation manoeuvres steering gears braking moving off stopping parking reversing"><h2><span class="number">08</span>Vehicle Control</h2><p>Putting theoretical knowledge into practice through driving preparation and controlled manoeuvres in the manoeuvre yard before proceeding to the road.</p></section>
+<section class="unit" id="unit-9" data-search="communication road MSM mirror signal manoeuvre hand signals indicators police traffic marshals"><h2><span class="number">09</span>Communication on the Road</h2><p>Communicating with other road users using prescribed signs and signals, including the MSM routine (Mirror, Signal and Manoeuvre), indicators, hand gestures and instructions from traffic marshals and police.</p></section>
+<section class="unit" id="unit-10" data-search="speed management speed limits stopping distance conditions"><h2><span class="number">10</span>Speed Management</h2><p>Managing vehicle speed in response to road layout, traffic, visibility and surrounding conditions, while maintaining safe and lawful control.</p></section>
+<section class="unit" id="unit-11" data-search="space management following distance clearance road position space around vehicle"><h2><span class="number">11</span>Space Management</h2><p>Managing the space around the vehicle, maintaining appropriate separation from other road users and allowing room to respond safely to changing traffic conditions.</p></section>
+<section class="unit" id="unit-12" data-search="emergency manoeuvres hazards avoidance emergency braking steering"><h2><span class="number">12</span>Emergency Manoeuvres</h2><p>Recognising developing hazards and responding with controlled manoeuvres intended to avoid danger and maintain vehicle control.</p></section>
+<section class="unit" id="unit-13" data-search="skid control recovery skid traction steering braking"><h2><span class="number">13</span>Skid Control and Recovery</h2><p>Understanding skids, loss of tyre grip and the principles of regaining control when a vehicle begins to slide.</p></section>
+<section class="unit" id="unit-14" data-search="adverse driving conditions rain fog wind night bends hills weather"><h2><span class="number">14</span>Adverse Driving Conditions</h2><p>Adapting driving to difficult conditions, including adverse weather, reduced visibility, bends, hills and other situations that affect vehicle handling and stopping distance.</p></section>
+<section class="unit" id="unit-15" data-search="preventive maintenance service inspection vehicle maintenance"><h2><span class="number">15</span>Preventive Maintenance</h2><p>Maintaining vehicle condition through planned checks and servicing to reduce breakdown risk and support roadworthiness.</p></section>
+<section class="unit" id="unit-16" data-search="conditions carriage passenger goods commercial vehicle PSV fares restricted items lost property liability"><h2><span class="number">16</span>Conditions of Carriage</h2><p>Customer rights and restrictions, driver obligations, handling cargo and passenger services, and conditions relevant to commercial vehicles and public service vehicles.</p></section>
+<section class="unit" id="unit-17" data-search="hazardous materials hazmat flammable corrosive reactive toxic explosives gases liquids oxidizing"><h2><span class="number">17</span>Hazardous Materials</h2><p>Meaning and characteristics of hazardous materials, including flammable, corrosive, reactive and toxic substances; classification and legal approval requirements for transport.</p></section>
+<section class="unit" id="unit-18" data-search="emergency procedures accident breakdown report police employer scene records first aid"><h2><span class="number">18</span>Emergency Procedures</h2><p>Responding to emergencies and incidents, protecting people, reporting accidents and recording relevant information when it is safe to do so.</p></section>
+<section class="unit" id="unit-19" data-search="work planning journey trip planning time duty hours driving hours records work tickets trip cards fatigue weather"><h2><span class="number">19</span>Work Planning</h2><p>Preparing for journeys, planning routes and stoppages, managing time and fatigue, considering weather and traffic, observing duty-hour requirements and completing trip records.</p></section>
+<section class="unit" id="unit-20" data-search="customer care communication service professionalism hygiene time stress sexual harassment discrimination"><h2><span class="number">20</span>Customer Care</h2><p>Professional conduct and customer service, personal hygiene, time and stress management, and respectful treatment of passengers and customers.</p></section>
+<section class="unit" id="unit-21" data-search="examination drivers quiz bank 1000 questions examination preparation"><h2><span class="number">21</span>The Examination – 1000 Quiz Bank</h2><p>Examination preparation and revision through the handbook's 1000-question quiz bank.</p></section>
+</div>
+<div class="resources">
+<section class="resource" id="traffic-signs"><h3><i class="fa fa-road"></i> Traffic Signs</h3><p>Revision resource covering road signs, traffic signals and road markings. The handbook explains the broad sign shapes: triangle for warning, circle for giving an order and rectangle for information, with exceptions.</p></section>
+<section class="resource" id="model-town-illustrations"><h3><i class="fa fa-map"></i> Model Town Illustrations</h3><p>Visual study resource for the Model Town board, road layouts, roundabout lane choices, parking zones, junctions and road markings.</p></section>
+</div>
+</div>
+</div>
+</main>
+<footer>© 2026 MEI Drive Africa · Drive Safe, Arrive Alive</footer>
+<script>
+(function(){
+const units=[...document.querySelectorAll('.unit')];
+const toc=document.getElementById('tocLinks');
+toc.innerHTML=units.map((el,i)=>'<a href="#'+el.id+'">'+String(i+1).padStart(2,'0')+'. '+el.querySelector('h2').textContent.replace(/^\d+/, '').trim()+'</a>').join('')+'<a href="#traffic-signs">Traffic Signs</a><a href="#model-town-illustrations">Model Town Illustrations</a>';
+const search=document.getElementById('search'),count=document.getElementById('count');
+search.addEventListener('input',function(){
+ const q=this.value.trim().toLowerCase();let visible=0;
+ units.forEach(el=>{const show=!q||(el.textContent+' '+el.dataset.search).toLowerCase().includes(q);el.hidden=!show;if(show)visible++;});
+ document.querySelectorAll('.resource').forEach(el=>{el.hidden=!!q&&!el.textContent.toLowerCase().includes(q);});
+ count.textContent=visible+' of 21 units shown';
+});
+})();
+</script>
+</body>
+</html>
