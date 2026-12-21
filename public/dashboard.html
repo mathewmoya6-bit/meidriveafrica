@@ -1490,18 +1490,8 @@
     <!-- ===== MAIN APPLICATION SCRIPT ===== -->
     <!-- ============================================================ -->
     <script>
-        // ============================================
-        // SUPABASE - SINGLE INSTANCE
-        // ============================================
-        if (!window._supabaseClient && typeof window.supabase !== 'undefined') {
-            var sbUrl = 'https://qpqkmmkrzxlhcpccefjn.supabase.co';
-            var sbKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFwcWttbWtyenhsaGNwY2NlZmpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk1MjU0NzIsImV4cCI6MjA5NTEwMTQ3Mn0.Vw1hexN3NKoF_y9VFBFs_NUhJgFNNMwuyzDjImUcM6s';
-            window._supabaseClient = window.supabase.createClient(sbUrl, sbKey);
-            window.supabaseClient = window._supabaseClient;
-            console.log('✅ Supabase client initialized (single instance)');
-        } else if (window._supabaseClient) {
-            window.supabaseClient = window._supabaseClient;
-        }
+        // Supabase client ownership belongs exclusively to /js/supabase.js.
+        // Do not create a second client or use a stale embedded anon key here.
 
         // ============================================
         // PWA INSTALL HANDLER
