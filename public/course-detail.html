@@ -80,6 +80,18 @@ async function init(){
   const enrolled=await api.supabase.from('enrollments').select('id').eq('user_id',user.id).eq('course_id',course.id).eq('status','active').maybeSingle();
   if(enrolled.error)throw enrolled.error;
   if(!enrolled.data){$('status').textContent='You are not enrolled in this course yet. Return to the courses page to complete enrollment or payment.';return}
+  // Course 1 is the learner-driver course: present the handbook inside this course page.
+  if(String(courseId)==='1'){
+   $('courseTitle').textContent=course.name||'Learner Driver Course';
+   $('courseDescription').textContent=course.description||'Study the learner handbook, traffic signs and examination preparation within your enrolled course.';
+   document.querySelector('.layout').style.gridTemplateColumns='minmax(0,1fr)';
+   document.querySelector('.layout aside').hidden=true;
+   $('unitContent').innerHTML='<iframe title="MEI Drive Africa Learner Handbook" src="/learner-handbook.html?embedded=1" style="display:block;width:100%;height:82vh;min-height:720px;border:1px solid #25445c;border-radius:12px;background:#0a192f" loading="lazy"></iframe>';
+   $('previousBtn').hidden=true;$('nextBtn').hidden=true;$('quizLink').hidden=true;
+   $('unitCount').textContent='Learner Handbook';
+   $('status').hidden=true;$('learning').hidden=false;
+   return;
+  }
   units=await api.getLessonsByCourseId(course.id);
   $('courseTitle').textContent=course.name||'Your course';
   $('courseDescription').textContent=course.description||'Work through the lessons below at your own pace.';
