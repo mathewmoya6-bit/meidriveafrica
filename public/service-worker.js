@@ -1,202 +1,133 @@
-// ============================================
-// MEI DRIVE AFRICA - Service Worker
-// ============================================
-
-const CACHE_NAME = 'mei-drive-v2'; // bump on every deploy
-const STATIC_ASSETS = [
+// MEI DRIVE AFRICA — production PWA service worker
+// Cache only the application shell and static CDN assets. Never cache user data.
+const CACHE_NAME = 'mei-drive-v4';
+const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/service-worker.js',
+  '/js/supabase.js',
+  '/about.html',
+  '/journal.html',
+  '/login.html',
+  '/register.html',
+  '/dashboard.html',
+  '/course-detail.html',
+  '/quiz.html',
   '/icons/icon-192.png',
-  '/icons/icon-512.png'
+  '/icons/icon-512.png',
+  '/icons/icon-512-maskable.png'
 ];
+const CDN_HOSTS = new Set([
+  'cdn.jsdelivr.net',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
+  'cdnjs.cloudflare.com'
+]);
 
-// External resources to cache
-const EXTERNAL_ASSETS = [
-  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js'
-];
-
-// ============================================
-// INSTALL
-// ============================================
-self.addEventListener('install', (event) => {
-  console.log('[Service Worker] Installing...');
-  
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('[Service Worker] Caching static assets');
-        return cache.addAll([...STATIC_ASSETS, ...EXTERNAL_ASSETS]);
-      })
-      .then(() => {
-        console.log('[Service Worker] Installation complete');
-        return self.skipWaiting();
-      })
-      .catch((error) => {
-        console.error('[Service Worker] Installation failed:', error);
-      })
-  );
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.allSettled(APP_SHELL.map(async path => {
+      try {
+        const response = await fetch(path, { cache: 'reload' });
+        if (response.ok) await cache.put(path, response);
+      } catch (error) {
+        console.warn('[MEI Drive PWA] App-shell item skipped:', path, error);
+      }
+    }));
+    await self.skipWaiting();
+  })());
 });
 
-// ============================================
-// ACTIVATE
-// ============================================
-self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] Activating...');
-  
-  event.waitUntil(
-    caches.keys()
-      .then((cacheNames) => {
-        return Promise.all(
-          cacheNames.map((cacheName) => {
-            if (cacheName !== CACHE_NAME) {
-              console.log('[Service Worker] Deleting old cache:', cacheName);
-              return caches.delete(cacheName);
-            }
-          })
-        );
-      })
-      .then(() => {
-        console.log('[Service Worker] Activation complete');
-        return self.clients.claim();
-      })
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter(name => name.startsWith('mei-drive-') && name !== CACHE_NAME)
+      .map(name => caches.delete(name)));
+    await self.clients.claim();
+  })());
 });
 
-// ============================================
-// FETCH - Offline-first strategy
-// ============================================
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', event => {
   const request = event.request;
+  if (request.method !== 'GET') return;
+
   const url = new URL(request.url);
 
-  // Skip cross-origin requests except CDN resources
-  if (url.origin !== self.location.origin && 
-      !url.origin.includes('cdnjs.cloudflare.com') && 
-      !url.origin.includes('fonts.googleapis.com') && 
-      !url.origin.includes('fonts.gstatic.com') && 
-      !url.origin.includes('supabase.co')) {
-    return;
-  }
+  // Never intercept authentication, database, storage, payment, or backend API traffic.
+  if (url.pathname.startsWith('/api/') ||
+      url.hostname.endsWith('.supabase.co') ||
+      url.hostname.endsWith('.onrender.com')) return;
 
-  // Skip non-GET requests
-  if (request.method !== 'GET') {
-    return;
-  }
+  const sameOrigin = url.origin === self.location.origin;
+  const isCdn = CDN_HOSTS.has(url.hostname);
+  if (!sameOrigin && !isCdn) return;
 
-  // Same-origin pages, scripts and styles: network first, so deploys show up
-  // immediately. The cache is only a fallback when offline.
-  if (url.origin === self.location.origin &&
-      (request.mode === 'navigate' || /\.(?:html|js|css)$/.test(url.pathname))) {
-    event.respondWith(
-      fetchAndCache(request).catch(() => caches.match(request))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(request)
-      .then((cachedResponse) => {
-        if (cachedResponse) {
-          console.log('[Service Worker] Serving from cache:', request.url);
-          
-          // Refresh cache in background for dynamic content
-          if (url.pathname === '/' || url.pathname === '/index.html' || url.pathname.endsWith('.html')) {
-            fetchAndCache(request);
-          }
-          
-          return cachedResponse;
+  if (sameOrigin && (request.mode === 'navigate' ||
+      request.headers.get('accept')?.includes('text/html'))) {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
         }
-
-        console.log('[Service Worker] Fetching from network:', request.url);
-        return fetchAndCache(request);
-      })
-      .catch((error) => {
-        console.error('[Service Worker] Fetch failed:', error);
-        
-        if (request.headers.get('accept').includes('text/html')) {
-          return caches.match('/offline.html') || new Response(
-            '<html><body><h1>🚗 You are offline</h1><p>Please check your internet connection to continue learning.</p></body></html>',
-            {
-              status: 503,
-              statusText: 'Service Unavailable',
-              headers: { 'Content-Type': 'text/html' }
-            }
-          );
-        }
-
-        return new Response('Network error occurred', {
-          status: 503,
-          statusText: 'Service Unavailable'
-        });
-      })
-  );
-});
-
-// ============================================
-// HELPERS
-// ============================================
-
-async function fetchAndCache(request) {
-  try {
-    const networkResponse = await fetch(request);
-    
-    if (networkResponse.status === 200) {
-      const cache = await caches.open(CACHE_NAME);
-      cache.put(request, networkResponse.clone());
-      console.log('[Service Worker] Cached:', request.url);
-    }
-    
-    return networkResponse;
-  } catch (error) {
-    throw error;
-  }
-}
-
-// ============================================
-// PUSH NOTIFICATIONS
-// ============================================
-self.addEventListener('push', (event) => {
-  const data = event.data ? event.data.json() : {};
-  const title = data.title || 'MEI DRIVE AFRICA';
-  const body = data.body || '📚 New training material available!';
-  const icon = data.icon || '/icons/icon-192.png';
-  
-  event.waitUntil(
-    self.registration.showNotification(title, {
-      body: body,
-      icon: icon,
-      badge: '/icons/icon-192.png',
-      vibrate: [200, 100, 200],
-      data: {
-        url: data.url || '/'
+        return response;
+      } catch {
+        return (await caches.match(request)) ||
+          (await caches.match('/index.html')) ||
+          new Response('You are offline. Reconnect to use live courses, accounts and payments.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
       }
-    })
-  );
+    })());
+    return;
+  }
+
+  if (sameOrigin) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
+      const refresh = fetch(request).then(response => {
+        if (response.ok) cache.put(request, response.clone());
+        return response;
+      }).catch(() => cached || Response.error());
+      return cached || await refresh;
+    })());
+    return;
+  }
+
+  // Cache only approved CDN resources (for example, the versioned Supabase JS library).
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response.ok) await cache.put(request, response.clone());
+    return response;
+  })());
 });
 
-// ============================================
-// NOTIFICATION CLICK
-// ============================================
-self.addEventListener('notificationclick', (event) => {
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; }
+  catch { data = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(data.title || 'MEI DRIVE AFRICA', {
+    body: data.body || 'New training material available.',
+    icon: data.icon || '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    data: { url: data.url || '/' }
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
   event.notification.close();
-  
-  const url = event.notification.data?.url || '/';
-  
-  event.waitUntil(
-    clients.matchAll({ type: 'window' })
-      .then((clientList) => {
-        for (const client of clientList) {
-          if (client.url === url && 'focus' in client) {
-            return client.focus();
-          }
-        }
-        if (clients.openWindow) {
-          return clients.openWindow(url);
-        }
-      })
-  );
+  const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async clients => {
+    const existing = clients.find(client => client.url === target);
+    if (existing) return existing.focus();
+    return self.clients.openWindow ? self.clients.openWindow(target) : undefined;
+  }));
 });
