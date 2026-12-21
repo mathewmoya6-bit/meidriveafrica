@@ -80,15 +80,48 @@ async function init(){
   const enrolled=await api.supabase.from('enrollments').select('id').eq('user_id',user.id).eq('course_id',course.id).eq('status','active').maybeSingle();
   if(enrolled.error)throw enrolled.error;
   if(!enrolled.data){$('status').textContent='You are not enrolled in this course yet. Return to the courses page to complete enrollment or payment.';return}
-  // Course 1 is the learner-driver course: present the handbook inside this course page.
+  // Course 1: comprehensive learner-driver curriculum with handbook embedded.
   if(String(courseId)==='1'){
+   const curriculum=[
+    ['Unit 1 · Introduction to Driving','Purpose and responsibilities of driving; the driver’s role; safe and responsible road use.'],
+    ['Unit 2 · Fundamental Driving Rules','Traffic Act and Highway Code; road rules; right of way; pedestrians; horns; traffic signs and signals.'],
+    ['Unit 3 · Model Town','Road layouts; one-way and two-way roads; roundabouts; parking zones; stop and give-way signs; lane selection and manoeuvring.'],
+    ['Unit 4 · Human Factors in Traffic','Observation; health and safety; eyesight; fatigue; distraction; mobile devices; alcohol, drugs and medicines; seat belts; road rage; passenger and load limits.'],
+    ['Unit 5 · Vehicle Construction and Controls','Light-vehicle components; accessories; vehicle systems; understanding the controls and their functions.'],
+    ['Unit 6 · Self-Inspection of Vehicle','Pre-drive checks; exterior and interior inspection; tyres; lights; reflectors; mirrors; wipers; windows; body; cleanliness; restraints; emergency equipment; documents; brakes; steering; indicators and gears.'],
+    ['Unit 7 · Observation','Effective observation; scanning; mirror use; blind spots; hazard awareness; observing other road users.'],
+    ['Unit 8 · Vehicle Control','Driving preparation; starting and stopping; moving off; gears; steering; kerb parking; parking types; turning; bends; hills and reversing.'],
+    ['Unit 9 · Communication on the Road','Mirror–Signal–Manoeuvre (MSM); mirrors; signalling; manoeuvring; communicating intentions clearly and safely.'],
+    ['Unit 10 · Speed Management','Choosing safe and legal speed; speed limits; stopping distance; adapting speed to hazards, traffic and road conditions.'],
+    ['Unit 11 · Space Management','Following distance; safe gaps; stopping space; lane position; sharing the road and maintaining escape space.'],
+    ['Unit 12 · Emergency Manoeuvres','Recognising emergencies; controlled braking; evasive action; steering and responding to sudden hazards.'],
+    ['Unit 13 · Skid Control and Recovery','Causes of skids; loss of traction; prevention; controlled recovery and regaining stability.'],
+    ['Unit 14 · Adverse Driving Conditions','Poor visibility; rain and reduced traction; difficult surfaces; collision avoidance; emergency steering and braking.'],
+    ['Unit 15 · Preventive Maintenance','Routine maintenance; identifying defects; common vehicle problems; maintenance schedules and reporting faults.'],
+    ['Unit 16 · Conditions of Carriage','Safe and lawful carriage of passengers and goods; loading responsibilities; passenger safety and vehicle capacity.'],
+    ['Unit 17 · Hazardous Materials','Hazardous-goods characteristics and classifications; safe handling responsibilities; licensing and legal restrictions.'],
+    ['Unit 18 · Emergency Procedures','Crash-scene responsibilities; first aid; scene safety; danger, airway, breathing and circulation; getting help; moving casualties; bleeding; shock; recovery position and accident reporting.'],
+    ['Unit 19 · Work Planning','Journey preparation; route, distance and time; traffic; meals; fatigue; weather; duty and driving-hour limits; trip records and work tickets.'],
+    ['Unit 20 · Customer Care','Communication; courtesy; customer expectations; personal hygiene; time and stress management; harassment; discrimination; defensive riding and professional conduct.'],
+    ['Unit 21 · Examination for Drivers','NTSA examination process; theory and practical preparation; required readiness, conduct and examination-day guidance.'],
+    ['Traffic Signs and Signals','Regulatory signs; supplementary message plates; warning signs; information and guidance signs; traffic signals and roundabout lane guidance.']
+   ];
    $('courseTitle').textContent=course.name||'Learner Driver Course';
-   $('courseDescription').textContent=course.description||'Study the learner handbook, traffic signs and examination preparation within your enrolled course.';
-   document.querySelector('.layout').style.gridTemplateColumns='minmax(0,1fr)';
-   document.querySelector('.layout aside').hidden=true;
-   $('unitContent').innerHTML='<iframe title="MEI Drive Africa Learner Handbook" src="/learner-handbook.html?embedded=1" style="display:block;width:100%;height:82vh;min-height:720px;border:1px solid #25445c;border-radius:12px;background:#0a192f" loading="lazy"></iframe>';
+   $('courseDescription').textContent='Complete driver-training curriculum: 21 learning units, practical road skills, vehicle checks, emergency response, professional conduct, traffic signs and examination preparation. Use the handbook to study each topic in depth.';
+   const aside=document.querySelector('.layout aside');
+   aside.hidden=false;
+   aside.innerHTML='<h2>Course contents</h2><p class="muted">21 units plus traffic signs · Study in sequence</p><div id="curriculumList"></div><div class="actions"><a class="btn secondary" href="/learner-handbook.html">Open full handbook</a></div>';
+   $('unitContent').innerHTML='<div class="notice" style="margin-bottom:18px">Your enrolled course includes the full learner-driver curriculum below. Select a unit in the contents list to jump to that section in the handbook. The handbook contains the detailed study text, tables and illustrations.</div><iframe id="handbookFrame" title="MEI Drive Africa Learner Handbook" src="/learner-handbook.html?embedded=1" style="display:block;width:100%;height:82vh;min-height:760px;border:1px solid #25445c;border-radius:12px;background:#0a192f" loading="lazy"></iframe>';
    $('previousBtn').hidden=true;$('nextBtn').hidden=true;$('quizLink').hidden=true;
-   $('unitCount').textContent='Learner Handbook';
+   $('unitCount').textContent='21 units + traffic signs';
+   $('progressText').textContent='Study guide';$('progressBar').style.width='0%';
+   $('curriculumList').innerHTML=curriculum.map((u,i)=>'<a class="unit" href="#unit-'+(i+1)+'" data-unit="'+i+'"><strong>'+esc(u[0])+'</strong><small>'+esc(u[1])+'</small></a>').join('');
+   document.querySelectorAll('[data-unit]').forEach(el=>el.addEventListener('click',e=>{
+    e.preventDefault();
+    const frame=$('handbookFrame');
+    frame.contentWindow.location.hash='unit-'+(Number(el.dataset.unit)+1);
+    document.querySelectorAll('[data-unit]').forEach(x=>x.classList.toggle('active',x===el));
+   }));
    $('status').hidden=true;$('learning').hidden=false;
    return;
   }
