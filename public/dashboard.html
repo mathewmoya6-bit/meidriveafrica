@@ -2638,9 +2638,21 @@
         // INIT
         // ============================================
         async function init() {
+            // Wait for the shared API wrapper. Its Supabase SDK fallback may
+            // still be loading when the dashboard DOM becomes ready.
+            try {
+                if (window.MEIDriveReady && typeof window.MEIDriveReady.then === 'function') {
+                    MEI = await window.MEIDriveReady;
+                } else if (window.MEIDrive) {
+                    MEI = window.MEIDrive;
+                }
+            } catch (apiError) {
+                console.error('[MEI Drive] Shared API initialisation failed:', apiError);
+            }
+
             if (!MEI) {
                 document.getElementById('page-content').innerHTML =
-                    '<div class="container" style="padding-top:120px;"><div class="card" style="text-align:center;"><i class="fas fa-exclamation-triangle" style="font-size:3rem;color:#ffa502;"></i><h2>Configuration Error</h2><p>MEIDrive API not loaded. Please ensure supabase.js is loaded correctly.</p><button class="btn btn-primary" onclick="location.reload()">Retry</button></div></div>';
+                    '<div class="container" style="padding-top:120px;"><div class="card" style="text-align:center;"><i class="fas fa-exclamation-triangle" style="font-size:3rem;color:#ffa502;"></i><h2>Configuration Error</h2><p>MEI Drive could not connect to its shared API. Check your connection and retry.</p><button class="btn btn-primary" onclick="location.reload()">Retry</button></div></div>';
                 return;
             }
 
