@@ -61,8 +61,10 @@
         'image/gif'
     ];
 
-    var CDN_LIBRARY =
-        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js';
+    var CDN_LIBRARIES = [
+        'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js',
+        'https://unpkg.com/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js'
+    ];
 
     var scriptBase = document.currentScript &&
         document.currentScript.src
@@ -1337,16 +1339,31 @@
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var script = document.createElement('script');
+            var settled = false;
+            var timeout = window.setTimeout(function () {
+                if (settled) return;
+                settled = true;
+                script.remove();
+                reject(new Error('Timed out loading ' + src));
+            }, 12000);
 
             script.src = src;
             script.async = false;
+            script.crossOrigin = 'anonymous';
 
-            script.onload = resolve;
+            script.onload = function () {
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(timeout);
+                resolve();
+            };
 
             script.onerror = function () {
-                reject(
-                    new Error('Failed to load ' + src)
-                );
+                if (settled) return;
+                settled = true;
+                window.clearTimeout(timeout);
+                script.remove();
+                reject(new Error('Failed to load ' + src));
             };
 
             document.head.appendChild(script);
@@ -1368,8 +1385,11 @@
             sources.push(scriptBase + 'supabase.min.js');
         }
 
-        // Second attempt: CDN.
-        sources.push(CDN_LIBRARY);
+        // Try more than one CDN: some mobile networks/webviews block
+        // individual CDN hosts even when the device is online.
+        CDN_LIBRARIES.forEach(function (src) {
+            sources.push(src);
+        });
 
         for (var i = 0; i < sources.length; i++) {
             try {
