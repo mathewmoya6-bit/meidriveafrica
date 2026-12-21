@@ -1,6 +1,6 @@
 // MEI DRIVE AFRICA — production PWA service worker
 // Cache only the application shell and static CDN assets. Never cache user data.
-const CACHE_NAME = 'mei-drive-v5';
+const CACHE_NAME = 'mei-drive-v6';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -62,6 +62,29 @@ self.addEventListener('fetch', event => {
 
   const sameOrigin = url.origin === self.location.origin;
   const isCdn = CDN_HOSTS.has(url.hostname);
+
+  // Always fetch HTML and the shared API wrapper from the network. A stale
+  // offline shell can otherwise keep showing an obsolete configuration error
+  // after a successful production deployment.
+  if (sameOrigin && (
+      request.mode === 'navigate' ||
+      request.headers.get('accept')?.includes('text/html') ||
+      url.pathname === '/js/supabase.js' ||
+      url.pathname.endsWith('.js')
+  )) {
+    event.respondWith(fetch(request, { cache: 'no-store' }).catch(async () => {
+      if (request.mode === 'navigate' ||
+          request.headers.get('accept')?.includes('text/html')) {
+        return (await caches.match('/index.html')) ||
+          new Response('MEI Drive is offline. Reconnect and reopen the app.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+      }
+      return Response.error();
+    }));
+    return;
+  }
   if (!sameOrigin && !isCdn) return;
 
   if (sameOrigin && (request.mode === 'navigate' ||
