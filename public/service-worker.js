@@ -1,6 +1,6 @@
 // MEI DRIVE AFRICA — production PWA service worker
 // Cache only the application shell and static CDN assets. Never cache user data.
-const CACHE_NAME = 'mei-drive-v4';
+const CACHE_NAME = 'mei-drive-v5';
 const APP_SHELL = [
   '/',
   '/index.html',
