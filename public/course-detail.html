@@ -80,7 +80,7 @@ async function init(){
   const enrolled=await api.supabase.from('enrollments').select('id').eq('user_id',user.id).eq('course_id',course.id).eq('status','active').maybeSingle();
   if(enrolled.error)throw enrolled.error;
   if(!enrolled.data){$('status').textContent='You are not enrolled in this course yet. Return to the courses page to complete enrollment or payment.';return}
-  // Course 1: comprehensive learner-driver curriculum with handbook embedded.
+  // Course 1: comprehensive learner-driver learning programme.
   if(String(courseId)==='1'){
    const curriculum=[
     ['Unit 1 · Introduction to Driving','Purpose and responsibilities of driving; the driver’s role; safe and responsible road use.'],
@@ -107,11 +107,11 @@ async function init(){
     ['Traffic Signs and Signals','Regulatory signs; supplementary message plates; warning signs; information and guidance signs; traffic signals and roundabout lane guidance.']
    ];
    $('courseTitle').textContent=course.name||'Learner Driver Course';
-   $('courseDescription').textContent='Complete driver-training curriculum: 21 learning units, practical road skills, vehicle checks, emergency response, professional conduct, traffic signs and examination preparation. Use the handbook to study each topic in depth.';
+   $('courseDescription').textContent='Complete driver-training curriculum: 21 learning units, practical road skills, vehicle checks, emergency response, professional conduct, traffic signs and examination preparation. Use the learning materials to study each topic in depth.';
    const aside=document.querySelector('.layout aside');
    aside.hidden=false;
-   aside.innerHTML='<h2>Course contents</h2><p class="muted">21 units plus traffic signs · Study in sequence</p><div id="curriculumList"></div><div class="actions"><a class="btn secondary" href="/learner-handbook.html">Open full handbook</a></div>';
-   $('unitContent').innerHTML='<div class="notice" style="margin-bottom:18px">Your enrolled course includes the full learner-driver curriculum below. Select a unit in the contents list to jump to that section in the handbook. The handbook contains the detailed study text, tables and illustrations.</div><iframe id="handbookFrame" title="MEI Drive Africa Learner Handbook" src="/learner-handbook.html?embedded=1" style="display:block;width:100%;height:82vh;min-height:760px;border:1px solid #25445c;border-radius:12px;background:#0a192f" loading="lazy"></iframe>';
+   aside.innerHTML='<h2>Course contents</h2><p class="muted">21 units plus traffic signs · Study in sequence</p><div id="curriculumList"></div><div class="actions"><a class="btn secondary" href="/learner-handbook.html">Open full learning materials</a></div>';
+   $('unitContent').innerHTML='<div class="notice" style="margin-bottom:18px">Your enrolled course includes the full learner-driver curriculum below. Select a unit in the contents list to jump to the corresponding learning section. The course materials include detailed explanations, tables and visual learning aids.</div><iframe id="handbookFrame" title="MEI Drive Africa Learner Driver Course" src="/learner-handbook.html?embedded=1" style="display:block;width:100%;height:82vh;min-height:760px;border:1px solid #25445c;border-radius:12px;background:#0a192f" loading="lazy"></iframe>';
    $('previousBtn').hidden=true;$('nextBtn').hidden=true;$('quizLink').hidden=true;
    // The sidebar is rebuilt above, so the original unitCount node no longer exists.
    $('progressText').textContent='Study guide';$('progressBar').style.width='0%';
