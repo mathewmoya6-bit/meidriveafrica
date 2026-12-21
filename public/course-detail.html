@@ -113,13 +113,14 @@ async function init(){
    aside.innerHTML='<h2>Course contents</h2><p class="muted">21 units plus traffic signs · Study in sequence</p><div id="curriculumList"></div><div class="actions"><a class="btn secondary" href="/learner-handbook.html">Open full handbook</a></div>';
    $('unitContent').innerHTML='<div class="notice" style="margin-bottom:18px">Your enrolled course includes the full learner-driver curriculum below. Select a unit in the contents list to jump to that section in the handbook. The handbook contains the detailed study text, tables and illustrations.</div><iframe id="handbookFrame" title="MEI Drive Africa Learner Handbook" src="/learner-handbook.html?embedded=1" style="display:block;width:100%;height:82vh;min-height:760px;border:1px solid #25445c;border-radius:12px;background:#0a192f" loading="lazy"></iframe>';
    $('previousBtn').hidden=true;$('nextBtn').hidden=true;$('quizLink').hidden=true;
-   $('unitCount').textContent='21 units + traffic signs';
+   // The sidebar is rebuilt above, so the original unitCount node no longer exists.
    $('progressText').textContent='Study guide';$('progressBar').style.width='0%';
    $('curriculumList').innerHTML=curriculum.map((u,i)=>'<a class="unit" href="#unit-'+(i+1)+'" data-unit="'+i+'"><strong>'+esc(u[0])+'</strong><small>'+esc(u[1])+'</small></a>').join('');
    document.querySelectorAll('[data-unit]').forEach(el=>el.addEventListener('click',e=>{
     e.preventDefault();
     const frame=$('handbookFrame');
-    frame.contentWindow.location.hash='unit-'+(Number(el.dataset.unit)+1);
+    const index=Number(el.dataset.unit);
+    frame.contentWindow.location.hash=index===21?'traffic-signs':'unit-'+(index+1);
     document.querySelectorAll('[data-unit]').forEach(x=>x.classList.toggle('active',x===el));
    }));
    $('status').hidden=true;$('learning').hidden=false;
