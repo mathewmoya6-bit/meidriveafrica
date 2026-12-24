@@ -2895,7 +2895,8 @@ ${schoolRoleCanManage() ? `
             db.from("dims_assessments").select("id,assessment_type,passed,score_percent").eq("school_id", schoolId),
             db.from("dims_annual_returns").select("id,reporting_year,status,due_date,submitted_at,ntsa_reference").eq("school_id", schoolId).order("reporting_year", { ascending: false }).limit(3),
             db.from("dims_incident_reports").select("id,incident_at,fatalities,reported_to_ntsa_at,status").eq("school_id", schoolId),
-            db.from("dims_school_documents").select("id,branch_id,document_type,verification_status,expiry_date").eq("school_id", schoolId).in("document_type", ["ntsa_driving_school_licence", "ntsa_branch_driving_school_licence"])
+            db.from("dims_school_documents").select("id,branch_id,document_type,verification_status,expiry_date").eq("school_id", schoolId).in("document_type", ["ntsa_driving_school_licence", "ntsa_branch_driving_school_licence"]),
+            db.from("dims_compliance_alerts").select("alert_type,record_id,title,detail,due_at,alert_status,action_path,source_table").eq("school_id", schoolId).order("due_at", { ascending: true })
         ]);
 
         const failure = results.find(function (r) { return r.error; });
@@ -2914,6 +2915,7 @@ ${schoolRoleCanManage() ? `
         const returns = results[7].data || [];
         const incidents = results[8].data || [];
         const licenceDocs = results[9].data || [];
+        const complianceAlerts = results[10].data || [];
         const today = new Date().toISOString().slice(0, 10);
 
         function isCurrent(date) {
@@ -3000,6 +3002,28 @@ ${schoolRoleCanManage() ? `
                 '</td><td>' + branchVehicles.length + (branchVehicles.length < 2 ? ' <span class="dims-status warning">Below reported 2</span>' : '') + '</td></tr>';
         }).join("") : '<tr><td colspan="4">No branches registered yet.</td></tr>';
 
+        const alertPriority = { overdue: 0, due_soon: 1, reported_late: 2, review_due: 3, open: 4, completed: 5 };
+        const alertRows = complianceAlerts.slice().sort(function (a, b) {
+            return (alertPriority[a.alert_status] ?? 9) - (alertPriority[b.alert_status] ?? 9);
+        }).map(function (alert) {
+            const stateLabel = { overdue: "Overdue", due_soon: "Due soon", reported_late: "Reported late", review_due: "Retention review", open: "Open", completed: "Completed" }[alert.alert_status] || alert.alert_status;
+            const stateClass = ["overdue", "reported_late"].includes(alert.alert_status) ? "warning" : "";
+            const dueText = alert.due_at ? new Date(alert.due_at).toLocaleString("en-KE", {
+                dateStyle: "medium", ...(alert.alert_type === "fatal_incident" ? {timeStyle:"short"} : {}),
+                timeZone: "Africa/Nairobi"
+            }) : "—";
+            return '<tr><td><strong>' + escapeHTML(alert.title) + '</strong><br><small>' +
+                escapeHTML(alert.detail) + '</small></td><td>' + escapeHTML(dueText) +
+                '</td><td><span class="dims-status ' + stateClass + '">' + escapeHTML(stateLabel) +
+                '</span></td><td><a class="dims-btn dims-btn-light" href="' + escapeHTML(alert.action_path) +
+                '">Open record</a></td></tr>';
+        }).join("");
+        const alertPanel = '<div class="dims-panel"><div class="dims-panel-header"><h2>Statutory deadlines and record-retention alerts</h2></div>' +
+            '<div class="dims-message show warning">Fatal incidents must be notified to NTSA within 24 hours. The two-year period is a minimum retention period: DIMS flags records for review and never deletes them automatically.</div>' +
+            '<div class="dims-table-wrap"><table class="dims-table"><thead><tr><th>Action</th><th>Deadline / retention date</th><th>Status</th><th></th></tr></thead><tbody>' +
+            (alertRows || '<tr><td colspan="4">No open statutory deadlines or retention reviews.</td></tr>') +
+            '</tbody></table></div></div>';
+
         holder.innerHTML =
             '<div class="dims-welcome"><div><h2>NTSA compliance overview</h2><p>Track licences, premises, instructors, vehicles, learner eligibility and statutory records for ' +
             escapeHTML(school.name || currentSchool.name) + '.</p></div><a class="dims-btn dims-btn-light" href="schools.html">Update school profile</a></div>' +
@@ -3014,6 +3038,7 @@ ${schoolRoleCanManage() ? `
             card("Attendance records", attendance.length, "Theory and practical registers recorded.", attendance.length ? "" : "warning") +
             card("Internal assessments", assessments.length, "Theory, yard, road and internal final assessment records.", assessments.length ? "" : "warning") +
             '</div>' +
+            alertPanel +
             '<div class="dims-panel"><div class="dims-panel-header"><h2>School and premises evidence</h2></div><div class="dims-panel-body">' +
             statusLine("Registered legal entity", !!school.legal_entity_type && !!school.registration_number, "Record legal entity type and registration number.") +
             statusLine("Limited-company status (late-2026 NTSA check)", school.legal_entity_type === "limited_company", "Recent NTSA enforcement reporting describes limited-company registration; confirm the applicable notice and transition arrangements.") +
