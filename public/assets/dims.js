@@ -809,6 +809,23 @@
         }
     ];
 
+    const ADDITIONAL_COMPLIANCE_DOCUMENTS = [
+        { type: "kra_pin_certificate", label: "KRA PIN Certificate" },
+        { type: "director_ceo_identity_evidence", label: "Director / CEO Identity Evidence" },
+        { type: "premises_lease_title", label: "Premises Title / Lease / Rental Agreement" },
+        { type: "ntsa_branch_driving_school_licence", label: "NTSA Branch Driving School Licence" },
+        { type: "instructor_licence", label: "NTSA Instructor Licence" },
+        { type: "instructor_underlying_driving_licence", label: "Instructor Driving Licence" },
+        { type: "instructor_medical_certificate", label: "Instructor Medical Certificate" },
+        { type: "vehicle_logbook", label: "Training Vehicle Logbook" },
+        { type: "vehicle_comprehensive_insurance_endorsed", label: "Comprehensive Insurance with Driving-School Endorsement" },
+        { type: "vehicle_inspection_certificate", label: "Training Vehicle Inspection Certificate" },
+        { type: "learner_medical_certificate", label: "Learner Medical Certificate" },
+        { type: "learner_pdl", label: "Learner Provisional Driving Licence" },
+        { type: "annual_activity_report", label: "Annual School Activity Report" },
+        { type: "fatal_incident_notification", label: "Fatal Vehicle Incident Notification Evidence" }
+    ];
+
     const ALLOWED_DOCUMENT_TYPES = [
         "application/pdf",
         "image/jpeg",
@@ -1165,7 +1182,7 @@ return;
                                     <select name="document_type" required>
                                         <option value="">Select document</option>
 
-                                        ${REQUIRED_SCHOOL_DOCUMENTS.map(doc => `
+                                        ${[...REQUIRED_SCHOOL_DOCUMENTS, ...ADDITIONAL_COMPLIANCE_DOCUMENTS].map(doc => `
                                             <option value="${doc.type}">
                                                 ${doc.label}
                                             </option>
