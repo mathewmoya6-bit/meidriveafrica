@@ -131,7 +131,7 @@
                 ["curriculum_module_code", "Curriculum module / unit code", "text"],
                 ["training_environment", "Training environment", "select", false,
                     ["classroom", "online_theory", "training_yard", "public_road"]],
-                ["attendance_status", "Attendance status", "select", false,
+                ["attendance_status", "Attendance status", "select", true,
                     ["scheduled", "present", "absent", "excused"]],
                 ["status", "Lesson status", "select", false,
                     ["scheduled", "in_progress", "completed", "cancelled", "missed"]],
@@ -161,7 +161,7 @@
                 ["minimum_theory_attendance_percent", "Minimum theory attendance %", "number"],
                 ["minimum_practical_attendance_percent", "Minimum practical attendance %", "number"],
                 ["fee", "Course fee (KES)", "number"],
-                ["status", "Status", "select", false, ["active", "inactive"]],
+                ["status", "Status", "select", true, ["active", "inactive"]],
                 ["description", "Description", "textarea"]
             ],
             columns: ["course_name", "licence_category", "curriculum_code", "curriculum_version", "duration_hours", "status"]
@@ -206,7 +206,7 @@
                 ["passed", "Assessment passed", "checkbox"],
                 ["test_route", "Defined test route", "text"],
                 ["assessment_checklist", "Assessment checklist (JSON)", "textarea"],
-                ["assessed_at", "Assessment date and time", "datetime-local"],
+                ["assessed_at", "Assessment date and time", "datetime-local", true],
                 ["examiner_notes", "Assessor notes", "textarea"]
             ],
             columns: ["assessed_at", "student_id", "assessment_type", "score_percent", "passed", "test_route"]
@@ -268,7 +268,7 @@
                 ["reported_to_ntsa_at", "Reported to NTSA at", "datetime-local"],
                 ["ntsa_reference", "NTSA report reference", "text"],
                 ["report_document_path", "Report document path", "text"],
-                ["status", "Status", "select", false, ["open", "reported", "under_review", "closed"]]
+                ["status", "Status", "select", true, ["open", "reported", "under_review", "closed"]]
             ],
             columns: ["incident_at", "incident_type", "fatalities", "injuries", "reported_to_ntsa_at", "status"]
         },
@@ -3261,6 +3261,17 @@ ${schoolRoleCanManage() ? `
         if (!holder) return;
 
         const html = [];
+        const defaultValues = {
+            minimum_theory_attendance_percent: "90",
+            minimum_practical_attendance_percent: "100",
+            duration_minutes: "0",
+            learner_count: "0",
+            instructor_count: "0",
+            vehicle_count: "0",
+            internal_examination_count: "0",
+            fatalities: "0",
+            injuries: "0"
+        };
 
         for (const field of config.fields) {
             const [
@@ -3400,6 +3411,7 @@ ${schoolRoleCanManage() ? `
                     <input
                         name="${escapeHTML(name)}"
                         type="${escapeHTML(type)}"
+                        value="${escapeHTML(defaultValues[name] ?? "")}"
                         ${required ? "required" : ""}
                         ${type === "number" ? 'step="any" min="0"' : ""}>
 
