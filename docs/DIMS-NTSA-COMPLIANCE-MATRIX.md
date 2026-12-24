@@ -4,7 +4,7 @@
 **Reviewed:** 24 December 2026  
 **Regulatory baseline:** Traffic (Driving Schools, Driving Instructors and Driving Licences) Rules, 2020 (L.N. No. 28 of 2020), the prescribed curriculum in the Rules, NTSA's 2026 Citizen Service Delivery Charter, and publicly reported NTSA operational enforcement in late 2026.
 
-> This is a product compliance mapping, not a legal opinion or an NTSA approval. The 2020 Rules were subject to a 2022 court stay; the parliamentary committee exit report later records National Assembly approval and restoration of NTSA services. Confirm the currently gazetted consolidated instrument and any later NTSA circulars with NTSA before treating disputed/new operational conditions as statutory law.
+> This is a product compliance mapping, not a legal opinion or an NTSA approval. The 2020 Rules have a contested legal history: the High Court ordered reconsideration in 2022, Parliament later considered the Rules, and NTSA restored services. On 18 December 2026, a further reported High Court order directed restoration of driving-school, instructor and learner portal services pending an inter partes hearing, with further directions expected in March 2027. DIMS therefore records the 2020 Rules as the published compliance baseline while flagging late-2026 operational conditions for confirmation against the latest court orders and NTSA circulars. Do not treat this dashboard as a legal determination of enforceability.
 
 ## 1. Requirements mapped to DIMS
 
@@ -13,10 +13,10 @@
 | School licence | Record school licence number, category, issue/expiry dates, conditions and renewal status. Do not represent an unlicensed school as NTSA-approved. | 2020 Rules, Rules 4–6; NTSA 2026 Charter | dims_schools licence fields; pending school approval workflow retained |
 | Legal entity / application | Capture registered entity, registration number and KRA PIN; record director/CEO identity evidence without exposing ID numbers in ordinary screens. | NTSA registration notice reported 14 Apr 2026 | dims_schools legal entity fields; secure document workflow required |
 | Branch licensing | Each branch must have its own licence and premises; track licence, location, expiry and conditions separately. | 2020 Rules, Rules 9–10 | dims_school_branches branch licence fields |
-| Premises / facilities | Capture lease evidence, reception/waiting area, administration office, theory room, classroom capacity/area, sanitation, model town, road-sign teaching aids, ICT equipment and training yard evidence. | 2020 Rules, Rule 7 and First Schedule | dims_school_branches facilities fields; branch editor captures premises/facility checklist |
-| Instructors | Keep a register of instructors and copies/verification of valid NTSA instructor licences; track head instructor, category competence, underlying driving licence, experience and qualifications. | 2020 Rules, Rules 8, 16–21 | dims_instructors qualification and branch fields; instructor form now captures licence, category, qualification and medical-expiry details; evidence verification remains |
+| Premises / facilities | Capture lease evidence, reception/waiting area, administration office, theory room with at least four seats and one square metre per student, separate men's/women's toilets, model-town board per classroom, approved road-sign posters, ICT equipment and manoeuvring-yard evidence. | 2020 Rules, Rule 7 and First Schedule | dims_school_branches facilities fields; branch editor captures premises/facility checklist |
+| Instructors | Keep a register of instructors and copies/verification of valid NTSA instructor licences; the head instructor must also meet the D− secondary-education and computer-studies qualification requirements. Track category competence, underlying driving licence, experience and medical evidence. | 2020 Rules, Rules 8, 16–21 | dims_instructors qualification and branch fields; instructor form now captures licence, category, qualification and medical-expiry details; evidence verification remains |
 | Instructor staffing | Baseline 2020 Rule 8 requires a head instructor and at least one other instructor per school. Late-2026 reporting describes a two-instructor minimum per branch. Treat branch-level enforcement as an NTSA operational check pending confirmation of the current circular. | 2020 Rule 8; late-2026 press reports | DIMS should calculate and flag staffing by branch; do not silently treat a press report as a gazetted amendment |
-| Training vehicles | Register vehicles by branch and training category; retain inspection certificate, comprehensive insurance with driving-school endorsement, ownership/logbook evidence, maintenance and roadworthiness records. | 2020 Rules, Rules 5, 9, 12 and 24; late-2026 reporting on company ownership | dims_vehicles, dims_vehicle_maintenance; fleet form and maintenance register are available; evidence upload/verification remains |
+| Training vehicles | Register vehicles by branch and training category; retain annual inspection certificate, comprehensive insurance with school endorsement, roadworthiness, logbook/ownership evidence, maintenance records and applicable dual-control equipment (brakes and clutch for manual vehicles; motorcycles are treated separately). | 2020 Rules, Rules 5, 9, 12 and 24; late-2026 reporting on company ownership | dims_vehicles, dims_vehicle_maintenance; fleet form and maintenance register are available; evidence upload/verification remains |
 | Learner eligibility | Record learner identity, category and PDL reference/validity before public-road practical instruction. A medical certificate accompanies the NTSA driving-test application under Rule 30(4); do not treat it as a universal pre-enrolment condition. | 2020 Rules, Rules 27–30 and Fourth Schedule; December 2026 NTSA medical notice/reporting | dims_students PDL/medical fields; student form captures PDL and medical evidence; public-road PDL gate is active |
 | Curriculum delivery | Track prescribed curriculum/module, theory and practical sessions, location/environment, instructor, duration and learner progress. | 2020 Rules, Rule 23 and Fourth Schedule | dims_courses, dims_lessons curriculum fields; curriculum module and lesson forms are available |
 | Attendance | Maintain an individual attendance register. Curriculum sets a minimum 90% attendance threshold and 100% attendance for practical classes. Online theory requires attendance and assessment records. | 2020 Rules, Fourth Schedule, curriculum sections 1.4.3–1.4.4 | dims_attendance; attendance register form is available; percentage calculations and learner progress UI remain |
@@ -45,9 +45,9 @@ DIMS must store the actual curriculum version, module time allocations and asses
 
 An additive Supabase migration added:
 - School legal entity, KRA PIN, NTSA school licence, manager and working-hours fields.
-- Branch licence, premises and facilities fields.
+- Branch licence, premises and facilities fields, including classroom seating/area, toilets by gender, model-town boards, approved road-sign posters, ICT and manoeuvring-yard location.
 - Instructor branch, head-instructor, licence, category, qualification and medical-certificate fields.
-- Vehicle branch, ownership, logbook, comprehensive insurance, training endorsement, inspection and maintenance fields.
+- Vehicle branch, ownership, logbook, comprehensive insurance, training endorsement, inspection, roadworthiness, dual-control equipment and maintenance fields.
 - Learner branch, PDL and medical-certificate fields.
 - Course curriculum/version/module and attendance-threshold fields.
 - Lesson curriculum, environment, duration and attendance fields.
@@ -57,7 +57,7 @@ Existing school, student, instructor, vehicle, lesson, payment and membership ro
 
 ## 4. Remaining implementation work
 
-1. Complete school and branch compliance profile entry, supporting-document uploads and reviewer verification.
+1. Complete supporting-document uploads and reviewer verification, including director/CEO identity evidence and branch-specific premises/licence records.
 2. Add instructor licence evidence verification and branch staffing readiness calculations.
 3. Add vehicle ownership, insurance, inspection evidence review and automated maintenance reminders.
 4. Add theory/practical attendance percentage calculations and learner progress summaries.
