@@ -743,11 +743,6 @@
             return;
         }
 
-        if (config.table === "dims_attendance") record.recorded_by = currentUser.id;
-        if (["dims_assessments", "dims_vehicle_maintenance", "dims_annual_returns", "dims_incident_reports"].includes(config.table)) {
-            record.created_by = currentUser.id;
-        }
-
         const submitButton = formElement.querySelector(
             'button[type="submit"]'
         );
@@ -3496,6 +3491,11 @@ ${schoolRoleCanManage() ? `
             }
 
             record[name] = value;
+        }
+
+        if (config.table === "dims_attendance") record.recorded_by = currentUser.id;
+        if (["dims_assessments", "dims_vehicle_maintenance", "dims_annual_returns", "dims_incident_reports"].includes(config.table)) {
+            record.created_by = currentUser.id;
         }
 
         const submitButton = formElement.querySelector(
