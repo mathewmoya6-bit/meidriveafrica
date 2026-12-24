@@ -2882,7 +2882,7 @@ ${schoolRoleCanManage() ? `
         const results = await Promise.all([
             db.from("dims_schools").select("*").eq("id", schoolId).maybeSingle(),
             db.from("dims_school_branches").select("*").eq("school_id", schoolId).order("branch_name"),
-            db.from("dims_instructors").select("id,branch_id,is_head_instructor,instructor_licence_number,licence_expiry,driving_licence_number,instructor_test_passed,medical_certificate_expiry,status").eq("school_id", schoolId),
+            db.from("dims_instructors").select("id,branch_id,is_head_instructor,instructor_licence_number,licence_expiry,driving_licence_number,driving_licence_categories,instructor_test_passed,kcse_grade,computer_studies_certificate,medical_certificate_expiry,status").eq("school_id", schoolId),
             db.from("dims_vehicles").select("id,branch_id,registration_number,insurance_expiry,inspection_expiry,comprehensive_insurance,driving_school_endorsement,school_ownership_verified,transmission_type,dual_control_brakes,dual_control_clutch,training_vehicle_signage,roadworthy_verified,vehicle_category_approved,status").eq("school_id", schoolId),
             db.from("dims_students").select("id,status,pdl_number,pdl_expiry_date,medical_certificate_reference,medical_certificate_expiry").eq("school_id", schoolId),
             db.from("dims_attendance").select("id,lesson_type,attendance_status,duration_minutes").eq("school_id", schoolId),
@@ -2942,6 +2942,15 @@ ${schoolRoleCanManage() ? `
         const licensedInstructors = activeInstructors.filter(function (i) {
             return !!i.instructor_licence_number && isCurrent(i.licence_expiry);
         }).length;
+        const headInstructor = activeInstructors.find(function (i) { return i.is_head_instructor; });
+        const gradeOrder = ["A", "A-", "B+", "B", "B-", "C+", "C", "C-", "D+", "D", "D-", "E"];
+        const headGradeIndex = headInstructor ? gradeOrder.indexOf(String(headInstructor.kcse_grade || "").trim().toUpperCase()) : -1;
+        const headInstructorQualified = !!headInstructor && !!headInstructor.instructor_licence_number &&
+            isCurrent(headInstructor.licence_expiry) && headGradeIndex >= 0 && headGradeIndex <= 10 &&
+            !!headInstructor.computer_studies_certificate;
+        const additionalInstructorQualified = activeInstructors.some(function (i) {
+            return !i.is_head_instructor && !!i.instructor_licence_number && isCurrent(i.licence_expiry);
+        });
         const validVehicles = vehicles.filter(function (v) {
             const dualControlsOk = v.transmission_type === "motorcycle" ||
                 (["manual", "automatic"].includes(v.transmission_type) &&
@@ -3025,7 +3034,8 @@ ${schoolRoleCanManage() ? `
             statusLine("Theory attendance register", attendance.some(function (a) { return a.lesson_type === "theory"; }), "Maintain individual attendance and compute the prescribed threshold from session records.") +
             statusLine("Practical attendance register", attendance.some(function (a) { return a.lesson_type === "practical"; }), "Practical attendance must be tracked separately.") +
             statusLine("Internal tests", assessments.length > 0, "Keep theory scores, yard/on-road checklists and defined test routes.") +
-            statusLine("Head instructor and another instructor", activeInstructors.some(function (i) { return i.is_head_instructor; }) && activeInstructors.some(function (i) { return !i.is_head_instructor; }), "2020 Rule 8 baseline: a head instructor and at least one other instructor at the school.") +
+            statusLine("Head instructor qualifications", headInstructorQualified, "2020 Rule 8: valid instructor licence, KCSE D− or equivalent, and computer-studies certificate.") +
+            statusLine("Additional licensed instructor", additionalInstructorQualified, "2020 Rule 8 baseline: at least one instructor in addition to the head instructor.") +
             statusLine("Learner medical certificate for test application", learnersWithMedical > 0, "Rule 30(4) requires the medical certificate with the driving-test application; do not block initial enrolment solely for missing medical evidence.") +
             statusLine("Learner PDL before public-road practical", learnersWithPdl === activeStudents.length && activeStudents.length > 0, "Database blocks public-road practical lessons without a valid recorded PDL and four hours of completed, attended yard training.") +
             '</div></div>';
