@@ -2338,6 +2338,21 @@ ${schoolRoleCanManage() ? `
                     ["physical_address", "Physical address", "text"],
                     ["phone", "Phone", "tel"],
                     ["email", "Email", "email"],
+                    ["ntsa_branch_licence_number", "NTSA branch licence number", "text"],
+                    ["ntsa_licence_issue_date", "Branch licence issue date", "date"],
+                    ["ntsa_licence_expiry_date", "Branch licence expiry date", "date"],
+                    ["premises_agreement_expiry", "Premises agreement expiry", "date"],
+                    ["classroom_capacity", "Classroom capacity", "number"],
+                    ["classroom_area_sqm", "Classroom area (m²)", "number"],
+                    ["training_yard_area_acres", "Training yard area (acres)", "number"],
+                    ["reception_waiting_area", "Reception / waiting area", "checkbox"],
+                    ["administration_office", "Administration office", "checkbox"],
+                    ["theory_classroom", "Theory classroom", "checkbox"],
+                    ["separate_sanitary_facilities", "Separate sanitary facilities", "checkbox"],
+                    ["model_town_board", "Model town board", "checkbox"],
+                    ["approved_road_sign_materials", "Approved road-sign teaching materials", "checkbox"],
+                    ["ict_teaching_equipment", "ICT teaching equipment", "checkbox"],
+                    ["training_yard_available", "Training / manoeuvring yard", "checkbox"],
                     ["status", "Status", "select", false,
                         ["active", "pending", "inactive"]],
                     ["is_head_office", "Designate as head office", "checkbox"]
@@ -2948,6 +2963,47 @@ ${schoolRoleCanManage() ? `
             statusLine("Internal tests", assessments.length > 0, "Keep theory scores, yard/on-road checklists and defined test routes.") +
             statusLine("Learner PDL before public-road practical", learnersWithPdl === activeStudents.length && activeStudents.length > 0, "A later implementation step will enforce this at lesson booking.") +
             '</div></div>';
+
+        if (schoolRoleCanManage()) {
+            const editSchoolButton = document.createElement("button");
+            editSchoolButton.type = "button";
+            editSchoolButton.className = "dims-btn dims-btn-primary";
+            editSchoolButton.textContent = "Edit school registration and licence details";
+            editSchoolButton.style.marginTop = "14px";
+            const welcome = holder.querySelector(".dims-welcome");
+            if (welcome) welcome.appendChild(editSchoolButton);
+            editSchoolButton.addEventListener("click", function () {
+                openEditor({
+                    title: "School NTSA registration and licence",
+                    intro: "Enter the details exactly as shown on the school's official documents. Upload supporting evidence under School Profile.",
+                    values: school,
+                    fields: [
+                        ["legal_entity_type", "Legal entity type", "select", false, ["limited_company", "registered_business", "partnership", "other"]],
+                        ["registration_number", "Business registration number", "text"],
+                        ["kra_pin", "Driving school's KRA PIN", "text"],
+                        ["ntsa_school_licence_number", "NTSA school licence number", "text"],
+                        ["ntsa_school_licence_category", "NTSA licence category", "select", false, ["A", "B", "C"]],
+                        ["ntsa_licence_issue_date", "Licence issue date", "date"],
+                        ["ntsa_licence_expiry_date", "Licence expiry date", "date"],
+                        ["school_manager_name", "School manager / head instructor", "text"],
+                        ["ntsa_registration_phone", "NTSA registration contact phone", "tel"],
+                        ["ntsa_registration_phone_confirmed", "Registration phone confirmed not linked to an active TIMS account", "checkbox"],
+                        ["regular_working_hours", "Regular working hours", "text"]
+                    ],
+                    onSave: async data => {
+                        if (data.ntsa_licence_issue_date && data.ntsa_licence_expiry_date &&
+                            data.ntsa_licence_expiry_date < data.ntsa_licence_issue_date) {
+                            throw new Error("School licence expiry cannot be earlier than issue date.");
+                        }
+                        const result = await db.from("dims_schools").update(data)
+                            .eq("id", schoolId).select("id");
+                        assertChanged(result, "updated");
+                        showMessage("School NTSA compliance details saved.");
+                        await renderComplianceDashboard();
+                    }
+                });
+            });
+        }
     }
 
     /* =====================================================
