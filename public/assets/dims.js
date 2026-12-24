@@ -39,7 +39,7 @@
                 ["medical_certificate_expiry", "Medical certificate expiry", "date"],
                 ["ntsa_test_booking_reference", "NTSA test booking reference", "text"],
                 ["enrollment_date", "Enrollment date", "date"],
-                ["status", "Status", "select", false,
+                ["status", "Status", "select", true,
                     ["active", "completed", "suspended", "withdrawn"]]
             ],
             columns: [
@@ -70,7 +70,7 @@
                 ["medical_certificate_expiry", "Medical certificate expiry", "date"],
                 ["last_refresher_training_date", "Last refresher training date", "date"],
                 ["specializations", "Teaching categories (comma separated)", "text"],
-                ["status", "Status", "select", false,
+                ["status", "Status", "select", true,
                     ["active", "inactive", "suspended"]]
             ],
             columns: [
@@ -104,7 +104,7 @@
                 ["inspection_expiry", "Inspection expiry", "date"],
                 ["last_maintenance_date", "Last maintenance date", "date"],
                 ["next_maintenance_due", "Next maintenance due", "date"],
-                ["status", "Status", "select", false,
+                ["status", "Status", "select", true,
                     ["available", "in_use", "maintenance", "inactive"]]
             ],
             columns: [
@@ -126,14 +126,14 @@
                 ["lesson_date", "Lesson date and time", "datetime-local", true],
                 ["duration_minutes", "Planned duration in minutes", "number", true],
                 ["actual_duration_minutes", "Actual duration in minutes", "number"],
-                ["lesson_type", "Lesson type", "select", false,
+                ["lesson_type", "Lesson type", "select", true,
                     ["practical", "theory", "assessment"]],
                 ["curriculum_module_code", "Curriculum module / unit code", "text"],
                 ["training_environment", "Training environment", "select", false,
                     ["classroom", "online_theory", "training_yard", "public_road"]],
                 ["attendance_status", "Attendance status", "select", true,
                     ["scheduled", "present", "absent", "excused"]],
-                ["status", "Lesson status", "select", false,
+                ["status", "Lesson status", "select", true,
                     ["scheduled", "in_progress", "completed", "cancelled", "missed"]],
                 ["notes", "Lesson notes", "textarea"]
             ],
