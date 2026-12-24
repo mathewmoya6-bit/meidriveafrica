@@ -30,14 +30,21 @@
                 ["phone", "Phone number", "tel"],
                 ["email", "Email address", "email"],
                 ["national_id", "National ID", "text"],
+                ["branch_id", "Branch", "relation", false, "dims_school_branches", "branch_name"],
                 ["licence_category", "Licence category", "select", false, LICENCE_CATEGORIES],
+                ["pdl_number", "Provisional driving licence number", "text"],
+                ["pdl_issue_date", "PDL issue date", "date"],
+                ["pdl_expiry_date", "PDL expiry date", "date"],
+                ["medical_certificate_reference", "Medical certificate reference", "text"],
+                ["medical_certificate_expiry", "Medical certificate expiry", "date"],
+                ["ntsa_test_booking_reference", "NTSA test booking reference", "text"],
                 ["enrollment_date", "Enrollment date", "date"],
                 ["status", "Status", "select", false,
                     ["active", "completed", "suspended", "withdrawn"]]
             ],
             columns: [
                 "admission_number", "full_name", "phone",
-                "licence_category", "status"
+                "licence_category", "pdl_expiry_date", "status"
             ]
         },
 
@@ -50,15 +57,25 @@
                 ["full_name", "Full name", "text", true],
                 ["phone", "Phone number", "tel"],
                 ["email", "Email address", "email"],
-                ["instructor_licence_number", "Instructor licence number", "text"],
-                ["licence_expiry", "Licence expiry date", "date"],
-                ["specializations", "Specializations (comma separated)", "text"],
+                ["branch_id", "Branch", "relation", false, "dims_school_branches", "branch_name"],
+                ["is_head_instructor", "Head instructor", "checkbox"],
+                ["instructor_licence_number", "NTSA instructor licence number", "text"],
+                ["licence_expiry", "Instructor licence expiry", "date"],
+                ["driving_licence_number", "Underlying driving licence number", "text"],
+                ["driving_licence_issue_date", "Driving licence issue date", "date"],
+                ["driving_licence_categories", "Driving licence categories (comma separated)", "text"],
+                ["instructor_test_passed", "Instructor test passed", "checkbox"],
+                ["kcse_grade", "KCSE grade", "text"],
+                ["computer_studies_certificate", "Computer studies certificate", "checkbox"],
+                ["medical_certificate_expiry", "Medical certificate expiry", "date"],
+                ["last_refresher_training_date", "Last refresher training date", "date"],
+                ["specializations", "Teaching categories (comma separated)", "text"],
                 ["status", "Status", "select", false,
                     ["active", "inactive", "suspended"]]
             ],
             columns: [
-                "full_name", "phone", "instructor_licence_number",
-                "licence_expiry", "status"
+                "full_name", "branch_id", "instructor_licence_number",
+                "licence_expiry", "is_head_instructor", "status"
             ]
         },
 
@@ -71,16 +88,28 @@
                 ["registration_number", "Registration number", "text", true],
                 ["make", "Vehicle make", "text"],
                 ["model", "Vehicle model", "text"],
+                ["branch_id", "Branch", "relation", false, "dims_school_branches", "branch_name"],
                 ["category", "Training category", "select", false, LICENCE_CATEGORIES],
+                ["training_categories", "Approved training categories (comma separated)", "text"],
                 ["year", "Year of manufacture", "number"],
+                ["registered_owner", "Registered owner", "text"],
+                ["school_ownership_verified", "Ownership evidence verified", "checkbox"],
+                ["logbook_reference", "Logbook reference", "text"],
+                ["insurance_policy_number", "Insurance policy number", "text"],
+                ["comprehensive_insurance", "Comprehensive insurance", "checkbox"],
+                ["driving_school_endorsement", "Driving-school endorsement", "checkbox"],
                 ["insurance_expiry", "Insurance expiry", "date"],
+                ["inspection_certificate_number", "Inspection certificate number", "text"],
+                ["inspection_date", "Inspection date", "date"],
                 ["inspection_expiry", "Inspection expiry", "date"],
+                ["last_maintenance_date", "Last maintenance date", "date"],
+                ["next_maintenance_due", "Next maintenance due", "date"],
                 ["status", "Status", "select", false,
                     ["available", "in_use", "maintenance", "inactive"]]
             ],
             columns: [
                 "registration_number", "make", "model",
-                "category", "insurance_expiry", "status"
+                "category", "insurance_expiry", "inspection_expiry", "status"
             ]
         },
 
@@ -93,17 +122,24 @@
                 ["student_id", "Student", "relation", true, "dims_students", "full_name"],
                 ["instructor_id", "Instructor", "relation", true, "dims_instructors", "full_name"],
                 ["vehicle_id", "Vehicle", "relation", false, "dims_vehicles", "registration_number"],
+                ["branch_id", "Branch", "relation", false, "dims_school_branches", "branch_name"],
                 ["lesson_date", "Lesson date and time", "datetime-local", true],
-                ["duration_minutes", "Duration in minutes", "number", true],
+                ["duration_minutes", "Planned duration in minutes", "number", true],
+                ["actual_duration_minutes", "Actual duration in minutes", "number"],
                 ["lesson_type", "Lesson type", "select", false,
                     ["practical", "theory", "assessment"]],
-                ["status", "Status", "select", false,
+                ["curriculum_module_code", "Curriculum module / unit code", "text"],
+                ["training_environment", "Training environment", "select", false,
+                    ["classroom", "online_theory", "training_yard", "public_road"]],
+                ["attendance_status", "Attendance status", "select", false,
+                    ["scheduled", "present", "absent", "excused"]],
+                ["status", "Lesson status", "select", false,
                     ["scheduled", "in_progress", "completed", "cancelled", "missed"]],
                 ["notes", "Lesson notes", "textarea"]
             ],
             columns: [
                 "lesson_date", "student_id", "instructor_id",
-                "vehicle_id", "lesson_type", "status"
+                "vehicle_id", "lesson_type", "training_environment", "status"
             ]
         },
 
@@ -3154,6 +3190,18 @@ ${schoolRoleCanManage() ? `
                 continue;
             }
 
+            if (type === "checkbox") {
+                html.push(`
+                    <div class="dims-field">
+                        <label>
+                            <input type="checkbox" name="${escapeHTML(name)}" style="width:auto">
+                            ${escapeHTML(label)}
+                        </label>
+                    </div>
+                `);
+                continue;
+            }
+
             if (type === "select") {
                 html.push(`
                     <div class="dims-field">
@@ -3243,6 +3291,11 @@ ${schoolRoleCanManage() ? `
 
             let value = form.get(name);
 
+            if (type === "checkbox") {
+                record[name] = !!formElement.querySelector('[name="' + name + '"]')?.checked;
+                continue;
+            }
+
             if (value === "") {
                 value = null;
             }
@@ -3273,7 +3326,7 @@ ${schoolRoleCanManage() ? `
                 value = date.toISOString();
             }
 
-            if (name === "specializations") {
+            if (["specializations", "driving_licence_categories", "training_categories"].includes(name)) {
                 value = value
                     ? value.split(",")
                         .map(item => item.trim())
