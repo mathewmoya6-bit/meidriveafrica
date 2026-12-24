@@ -56,9 +56,9 @@ async function deliverEmail({ to, subject, html, idempotencyKey }) {
 }
 
 function reminderKey(alert, days) {
-  if (alert.alert_type === 'fatal_incident') return `fatal:${alert.record_id}`;
-  if (alert.alert_type === 'annual_return') return `annual:${alert.record_id}:${days}`;
-  return `retention:${alert.record_id}:${kenyaDate()}`;
+  if (alert.alert_type === 'fatal_incident') return `${alert.school_id}:fatal:${alert.record_id}`;
+  if (alert.alert_type === 'annual_return') return `${alert.school_id}:annual:${alert.record_id || 'not-started'}:${days}`;
+  return `${alert.school_id}:retention:${alert.record_id}:${kenyaDate()}`;
 }
 
 router.post('/', async (req, res) => {
@@ -80,7 +80,7 @@ router.post('/', async (req, res) => {
   const { data: alerts, error } = await supabaseAdmin
     .from('dims_compliance_alerts')
     .select('school_id,alert_type,record_id,title,detail,due_at,alert_status,source_table')
-    .in('alert_status', ['overdue', 'due_soon', 'open', 'reported_late'])
+    .in('alert_status', ['overdue', 'due_soon', 'open', 'reported_late', 'review_due'])
     .limit(500);
 
   if (error) {
@@ -100,7 +100,7 @@ router.post('/', async (req, res) => {
       continue;
     }
     // Fatal incident notices are sent on first detection; retention reviews are sent in a monthly digest window.
-    if (alert.alert_type === 'record_retention' && new Date().getUTCDate() !== 1) {
+    if (alert.alert_type === 'retention_review' && new Date().getUTCDate() !== 1) {
       skipped++;
       continue;
     }
