@@ -175,7 +175,7 @@
             fields: [
                 ["student_id", "Student", "relation", true, "dims_students", "full_name"],
                 ["branch_id", "Branch", "relation", false, "dims_school_branches", "branch_name"],
-                ["lesson_id", "Lesson", "relation", false, "dims_lessons", "lesson_date"],
+                ["lesson_id", "Lesson", "relation", true, "dims_lessons", "lesson_date"],
                 ["attendance_date", "Attendance date", "date", true],
                 ["lesson_type", "Lesson type", "select", true, ["theory", "practical"]],
                 ["training_environment", "Training environment", "select", false, ["classroom", "online_theory", "training_yard", "public_road"]],
