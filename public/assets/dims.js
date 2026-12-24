@@ -2991,7 +2991,7 @@ ${schoolRoleCanManage() ? `
             return '<tr><td>' + escapeHTML(b.branch_name) + '</td><td>' +
                 (licenceOk ? '<span class="dims-status">Valid licence recorded</span>' : '<span class="dims-status warning">Licence evidence missing/expired</span>') +
                 '</td><td>' + branchStaff.length + (branchStaff.length < 2 ? ' <span class="dims-status warning">Below reported 2</span>' : '') +
-                '</td><td>' + branchVehicles.length + '</td></tr>';
+                '</td><td>' + branchVehicles.length + (branchVehicles.length < 2 ? ' <span class="dims-status warning">Below reported 2</span>' : '') + '</td></tr>';
         }).join("") : '<tr><td colspan="4">No branches registered yet.</td></tr>';
 
         holder.innerHTML =
@@ -3024,8 +3024,8 @@ ${schoolRoleCanManage() ? `
                     b.training_yard_available && !!b.training_yard_location;
             }), "Rule 7 checklist: reception, administration office, at least four classroom seats with one square metre per student, separate men's/women's toilets, one approved model town board per classroom, approved road-sign posters, ICT resources and a training yard.") +
             '</div></div>' +
-            '<div class="dims-panel"><div class="dims-panel-header"><h2>Branch readiness</h2></div><div class="dims-table-wrap"><table class="dims-table"><thead><tr><th>Branch</th><th>Licence</th><th>Active instructors</th><th>Training vehicles</th></tr></thead><tbody>' +
-            branchRows + '</tbody></table></div><div class="dims-panel-body"><p>Late-2026 reports describe a two-instructor minimum per branch. DIMS will flag staffing for review; confirm the current NTSA notice before treating this as a binding statutory threshold.</p></div></div>' +
+            '<div class="dims-panel"><div class="dims-panel-header"><h2>Branch readiness</h2></div><div class="dims-table-wrap"><table class="dims-table"><thead><tr><th>Branch</th><th>Licence</th><th>NTSA-licensed instructors</th><th>Training vehicles</th></tr></thead><tbody>' +
+            branchRows + '</tbody></table></div><div class="dims-panel-body"><p>Late-2026 reporting describes two licensed instructors per branch and some reports also mention two training vehicles. DIMS flags counts below two for review; confirm the exact current NTSA circular and any exceptions before treating these as binding thresholds.</p></div></div>' +
             '<div class="dims-panel"><div class="dims-panel-header"><h2>Fleet and statutory reporting</h2></div><div class="dims-panel-body">' +
             statusLine("Vehicle ownership evidence", ownershipEvidence === vehicles.length && vehicles.length > 0, ownershipEvidence + " of " + vehicles.length + " vehicles have ownership evidence marked. Late-2026 reporting describes company-name logbooks; confirm the applicable NTSA notice and any accepted leasing exceptions.") +
             statusLine("Annual return for " + lastYear, returnReady, "Due by " + returnDueDate + " for the immediately preceding calendar year. " + (returnRecord ? "Status: " + returnRecord.status + (returnRecord.ntsa_reference ? " · Ref: " + returnRecord.ntsa_reference : "") : "Create the " + lastYear + " return record and prepare the report.") ) +
