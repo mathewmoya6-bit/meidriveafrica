@@ -2380,7 +2380,6 @@ ${schoolRoleCanManage() ? `
                     ["female_toilets_available", "Women's toilets available", "checkbox"],
                     ["model_town_board", "Model town board", "checkbox"],
                     ["approved_model_town_design_confirmed", "Model town board design approved", "checkbox"],
-                    ["model_town_boards_count", "Number of model town boards", "number"],
                     ["road_sign_posters_available", "Road-sign posters available", "checkbox"],
                     ["approved_road_sign_design_confirmed", "Road-sign poster design approved", "checkbox"],
                     ["approved_road_sign_materials", "Approved road-sign teaching materials", "checkbox"],
