@@ -2996,7 +2996,7 @@ ${schoolRoleCanManage() ? `
         holder.innerHTML =
             '<div class="dims-welcome"><div><h2>NTSA compliance overview</h2><p>Track licences, premises, instructors, vehicles, learner eligibility and statutory records for ' +
             escapeHTML(school.name || currentSchool.name) + '.</p></div><a class="dims-btn dims-btn-light" href="schools.html">Update school profile</a></div>' +
-            '<div class="dims-message show warning">This is a DIMS readiness dashboard, not an NTSA certification or live NTSA status check. Requirements reported as new late-2026 enforcement items are shown as evidence checks pending confirmation of the applicable NTSA circular.</div>' +
+            '<div class="dims-message show warning">This is a DIMS readiness dashboard, not an NTSA certification or live NTSA status check. The 2020 Rules and late-2026 portal enforcement are subject to ongoing court proceedings; a reported 18 December 2026 order directed portal restoration pending a further hearing. Confirm current court orders and NTSA circulars before treating disputed new conditions as final.</div>' +
             '<div class="dims-grid">' +
             card("School licence", schoolLicenceOk ? "Recorded / current" : "Missing or expired", school.ntsa_licence_expiry_date ? "Expiry: " + school.ntsa_licence_expiry_date : "Add the NTSA licence number and expiry date.", schoolLicenceOk ? "" : "danger") +
             card("Branch licences", branchLicensed + " / " + branches.length, "Each operating branch should have its own licence evidence.", branchLicensed === branches.length && branches.length ? "" : "warning") +
@@ -3026,7 +3026,7 @@ ${schoolRoleCanManage() ? `
             '<div class="dims-panel"><div class="dims-panel-header"><h2>Branch readiness</h2></div><div class="dims-table-wrap"><table class="dims-table"><thead><tr><th>Branch</th><th>Licence</th><th>Active instructors</th><th>Training vehicles</th></tr></thead><tbody>' +
             branchRows + '</tbody></table></div><div class="dims-panel-body"><p>Late-2026 reports describe a two-instructor minimum per branch. DIMS will flag staffing for review; confirm the current NTSA notice before treating this as a binding statutory threshold.</p></div></div>' +
             '<div class="dims-panel"><div class="dims-panel-header"><h2>Fleet and statutory reporting</h2></div><div class="dims-panel-body">' +
-            statusLine("Vehicle ownership evidence", ownershipEvidence === vehicles.length && vehicles.length > 0, ownershipEvidence + " of " + vehicles.length + " vehicles have ownership evidence recorded.") +
+            statusLine("Vehicle ownership evidence", ownershipEvidence === vehicles.length && vehicles.length > 0, ownershipEvidence + " of " + vehicles.length + " vehicles have ownership evidence marked. Late-2026 reporting describes company-name logbooks; confirm the applicable NTSA notice and any accepted leasing exceptions.") +
             statusLine("Annual return for " + lastYear, returnReady, returnRecord ? "Status: " + returnRecord.status + (returnRecord.ntsa_reference ? " · Ref: " + returnRecord.ntsa_reference : "") : "No annual return record exists for " + lastYear + ".") +
             statusLine("Fatal incident notifications", overdueFatal === 0, overdueFatal + " fatal incident(s) appear unreported beyond 24 hours.") +
             '</div></div>' +
