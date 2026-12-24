@@ -4,7 +4,7 @@
 **Reviewed:** 24 December 2026  
 **Regulatory baseline:** Traffic (Driving Schools, Driving Instructors and Driving Licences) Rules, 2020 (L.N. No. 28 of 2020), the prescribed curriculum in the Rules, NTSA's 2026 Citizen Service Delivery Charter, and publicly reported NTSA operational enforcement in late 2026.
 
-> This is a product compliance mapping, not a legal opinion or an NTSA approval. The 2020 Rules have a complex parliamentary/court history: the National Assembly Committee report records a court stay and later recommends adoption subject to amendments. Confirm the currently gazetted consolidated instrument and any later NTSA circulars with NTSA before treating disputed/new operational conditions as statutory law.
+> This is a product compliance mapping, not a legal opinion or an NTSA approval. The 2020 Rules were subject to a 2022 court stay; the parliamentary committee exit report later records National Assembly approval and restoration of NTSA services. Confirm the currently gazetted consolidated instrument and any later NTSA circulars with NTSA before treating disputed/new operational conditions as statutory law.
 
 ## 1. Requirements mapped to DIMS
 
@@ -17,7 +17,7 @@
 | Instructors | Keep a register of instructors and copies/verification of valid NTSA instructor licences; track head instructor, category competence, underlying driving licence, experience and qualifications. | 2020 Rules, Rules 8, 16–21 | dims_instructors qualification and branch fields; instructor form now captures licence, category, qualification and medical-expiry details; evidence verification remains |
 | Instructor staffing | Baseline 2020 Rule 8 requires a head instructor and at least one other instructor per school. Late-2026 reporting describes a two-instructor minimum per branch. Treat branch-level enforcement as an NTSA operational check pending confirmation of the current circular. | 2020 Rule 8; late-2026 press reports | DIMS should calculate and flag staffing by branch; do not silently treat a press report as a gazetted amendment |
 | Training vehicles | Register vehicles by branch and training category; retain inspection certificate, comprehensive insurance with driving-school endorsement, ownership/logbook evidence, maintenance and roadworthiness records. | 2020 Rules, Rules 5, 9, 12 and 24; late-2026 reporting on company ownership | dims_vehicles, dims_vehicle_maintenance; fleet form and maintenance register are available; evidence upload/verification remains |
-| Learner eligibility | Record learner identity, category, PDL reference and validity, and required medical certificate evidence before practical road instruction / test progression. | 2020 Rules, Rules 27–30 and prescribed curriculum; NTSA late-2026 reporting | dims_students PDL/medical fields; student form captures PDL and medical evidence; public-road PDL gate is active |
+| Learner eligibility | Record learner identity, category and PDL reference/validity before public-road practical instruction. A medical certificate accompanies the NTSA driving-test application under Rule 30(4); do not treat it as a universal pre-enrolment condition. | 2020 Rules, Rules 27–30 and Fourth Schedule; December 2026 NTSA medical notice/reporting | dims_students PDL/medical fields; student form captures PDL and medical evidence; public-road PDL gate is active |
 | Curriculum delivery | Track prescribed curriculum/module, theory and practical sessions, location/environment, instructor, duration and learner progress. | 2020 Rules, Rule 23 and Fourth Schedule | dims_courses, dims_lessons curriculum fields; curriculum module and lesson forms are available |
 | Attendance | Maintain an individual attendance register. Curriculum sets a minimum 90% attendance threshold and 100% attendance for practical classes. Online theory requires attendance and assessment records. | 2020 Rules, Fourth Schedule, curriculum sections 1.4.3–1.4.4 | dims_attendance; attendance register form is available; percentage calculations and learner progress UI remain |
 | Continuous / internal assessment | Record continuous theory assessments at prescribed intervals, question counts, marks, module tests, practical yard and road tests, defined routes and checklists. Do not present a learner for NTSA testing before required internal passes. | 2020 Rules, Fourth Schedule, sections 1.4.3–1.5 | dims_assessments; assessment form is available; eligibility calculation and test report UI remain |
@@ -31,8 +31,8 @@
 The Rules' prescribed curriculum should be loaded from the authoritative current NTSA curriculum version, not invented or hard-coded from generic lesson templates. The 2020 Rules' Fourth Schedule includes these controls:
 
 - At least 90% attendance across lessons; 100% attendance for practical classes.
-- Theory continuous assessment after each 40 hours of training; the cited schedule specifies at least 50 multiple-choice questions.
-- Learner must complete the first four units and at least four hours of manoeuvring-yard practical training, and pass the required internal assessment, before PDL progression as prescribed.
+- Theory continuous assessment after each 40 hours of training; at least 50 multiple-choice questions, with at least 35 correct answers to pass.
+- Before PDL issuance, test the learner on the first four units and record at least four hours of manoeuvring-yard practical training, with the prescribed pass evidence.
 - No public-road practical training before the learner has a valid PDL.
 - Yard training and assessment precede public-road training/testing.
 - Internal practical test has yard and on-road components, a defined route and an assessment checklist.
