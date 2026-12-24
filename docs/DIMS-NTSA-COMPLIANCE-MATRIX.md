@@ -74,3 +74,13 @@ Existing school, student, instructor, vehicle, lesson, payment and membership ro
 - Do not expose director/learner ID numbers or medical documents to unrelated users; use restricted storage and least-privilege access.
 - Do not auto-block historical data entry when a requirement changes; apply effective-dated rules and preserve audit history.
 - DIMS is a school operations/compliance record system. It is not an NTSA portal and must not claim to issue PDLs, driving licences or certificates of competence.
+\n\n## Learner progression and internal test-readiness
+
+The database now exposes `public.dims_student_progress` as a SECURITY INVOKER view, preserving source-table RLS. It reports each learner's theory/practical attendance percentages, attended training-yard minutes, completion of curriculum modules 1–4, valid PDL and medical evidence, aggregate internal assessment score, internal-final pass, training completion date, and missing readiness items.
+
+- PDL application training check: first four curriculum modules recorded as completed and attended, plus at least 240 completed training-yard minutes.
+- Public-road practical training: valid PDL recorded; the existing lesson trigger also checks the completed four-hour yard prerequisite.
+- Internal school test-readiness checklist: active learner, at least 90% theory attendance, 100% practical attendance, first four modules, four hours of attended yard practice, valid PDL and test medical evidence, recorded training completion, at least 70% aggregate internal score, passed internal final, and at least 80% performance-report score.
+- Performance-report score and training completion date are recorded on the student record. These are school-entered evidence fields, not NTSA portal data.
+- Readiness is advisory and does not certify NTSA approval or replace the current official test-application workflow. Attendance and curriculum mapping must be accurately configured by each school.
+
