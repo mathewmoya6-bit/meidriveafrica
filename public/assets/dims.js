@@ -2940,12 +2940,15 @@ ${schoolRoleCanManage() ? `
         const returnReady = !!returnRecord && ["submitted", "acknowledged"].includes(returnRecord.status);
 
         const branchRows = branches.length ? branches.map(function (b) {
-            const branchStaff = activeInstructors.filter(function (i) { return i.branch_id === b.id; });
+            const branchStaff = activeInstructors.filter(function (i) {
+                return i.branch_id === b.id && !!i.instructor_licence_number && isCurrent(i.licence_expiry);
+            });
             const branchVehicles = vehicles.filter(function (v) { return v.branch_id === b.id && v.status !== "inactive"; });
             const licenceOk = !!b.ntsa_branch_licence_number && isCurrent(b.ntsa_licence_expiry_date);
             return '<tr><td>' + escapeHTML(b.branch_name) + '</td><td>' +
                 (licenceOk ? '<span class="dims-status">Valid licence recorded</span>' : '<span class="dims-status warning">Licence evidence missing/expired</span>') +
-                '</td><td>' + branchStaff.length + '</td><td>' + branchVehicles.length + '</td></tr>';
+                '</td><td>' + branchStaff.length + (branchStaff.length < 2 ? ' <span class="dims-status warning">Below reported 2</span>' : '') +
+                '</td><td>' + branchVehicles.length + '</td></tr>';
         }).join("") : '<tr><td colspan="4">No branches registered yet.</td></tr>';
 
         holder.innerHTML =
@@ -2958,12 +2961,13 @@ ${schoolRoleCanManage() ? `
             card("Licensed instructors", licensedInstructors + " / " + activeInstructors.length, "Active instructors with recorded, current NTSA instructor licences.", licensedInstructors === activeInstructors.length && activeInstructors.length ? "" : "warning") +
             card("Compliant training vehicles", validVehicles + " / " + vehicles.length, "Comprehensive insurance, driving-school endorsement and current inspection.", validVehicles === vehicles.length && vehicles.length ? "" : "warning") +
             card("Learners with valid PDL", learnersWithPdl + " / " + activeStudents.length, "Check before practical public-road instruction.", learnersWithPdl === activeStudents.length && activeStudents.length ? "" : "warning") +
-            card("Learners with medical evidence", learnersWithMedical + " / " + activeStudents.length, "Medical evidence is tracked separately; do not store diagnoses here.", learnersWithMedical === activeStudents.length && activeStudents.length ? "" : "warning") +
+            card("Learner medical evidence on file", learnersWithMedical + " / " + activeStudents.length, "Medical certificate is required with the driving-test application; not an enrolment gate by itself.", "") +
             card("Attendance records", attendance.length, "Theory and practical registers recorded.", attendance.length ? "" : "warning") +
             card("Internal assessments", assessments.length, "Theory, yard, road and internal final assessment records.", assessments.length ? "" : "warning") +
             '</div>' +
             '<div class="dims-panel"><div class="dims-panel-header"><h2>School and premises evidence</h2></div><div class="dims-panel-body">' +
             statusLine("Registered legal entity", !!school.legal_entity_type && !!school.registration_number, "Record legal entity type and registration number.") +
+            statusLine("Limited-company status (late-2026 NTSA check)", school.legal_entity_type === "limited_company", "Recent NTSA enforcement reporting describes limited-company registration; confirm the applicable notice and transition arrangements.") +
             statusLine("KRA PIN", !!school.kra_pin, "Record the driving school's KRA PIN.") +
             statusLine("School NTSA licence", schoolLicenceOk, "Licence number and unexpired date are required for readiness.") +
             statusLine("Premises and facility checklist", branches.length > 0 && branches.every(function (b) { return b.reception_waiting_area && b.administration_office && b.theory_classroom && b.separate_sanitary_facilities && b.model_town_board && b.approved_road_sign_materials && b.ict_teaching_equipment; }), "Complete the facilities checklist for each branch.") +
@@ -2979,7 +2983,9 @@ ${schoolRoleCanManage() ? `
             statusLine("Theory attendance register", attendance.some(function (a) { return a.lesson_type === "theory"; }), "Maintain individual attendance and compute the prescribed threshold from session records.") +
             statusLine("Practical attendance register", attendance.some(function (a) { return a.lesson_type === "practical"; }), "Practical attendance must be tracked separately.") +
             statusLine("Internal tests", assessments.length > 0, "Keep theory scores, yard/on-road checklists and defined test routes.") +
-            statusLine("Learner PDL before public-road practical", learnersWithPdl === activeStudents.length && activeStudents.length > 0, "A later implementation step will enforce this at lesson booking.") +
+            statusLine("Head instructor and another instructor", activeInstructors.some(function (i) { return i.is_head_instructor; }) && activeInstructors.some(function (i) { return !i.is_head_instructor; }), "2020 Rule 8 baseline: a head instructor and at least one other instructor at the school.") +
+            statusLine("Learner medical certificate for test application", learnersWithMedical > 0, "Rule 30(4) requires the medical certificate with the driving-test application; do not block initial enrolment solely for missing medical evidence.") +
+            statusLine("Learner PDL before public-road practical", learnersWithPdl === activeStudents.length && activeStudents.length > 0, "Database blocks public-road practical lessons without a valid recorded PDL and four hours of completed, attended yard training.") +
             '</div></div>';
 
         if (schoolRoleCanManage()) {
