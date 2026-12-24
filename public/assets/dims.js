@@ -2874,7 +2874,8 @@ ${schoolRoleCanManage() ? `
             db.from("dims_attendance").select("id,lesson_type,attendance_status,duration_minutes").eq("school_id", schoolId),
             db.from("dims_assessments").select("id,assessment_type,passed,score_percent").eq("school_id", schoolId),
             db.from("dims_annual_returns").select("id,reporting_year,status,due_date,submitted_at,ntsa_reference").eq("school_id", schoolId).order("reporting_year", { ascending: false }).limit(3),
-            db.from("dims_incident_reports").select("id,incident_at,fatalities,reported_to_ntsa_at,status").eq("school_id", schoolId)
+            db.from("dims_incident_reports").select("id,incident_at,fatalities,reported_to_ntsa_at,status").eq("school_id", schoolId),
+            db.from("dims_school_documents").select("id,branch_id,document_type,verification_status,expiry_date").eq("school_id", schoolId).in("document_type", ["ntsa_driving_school_licence", "ntsa_branch_driving_school_licence"])
         ]);
 
         const failure = results.find(function (r) { return r.error; });
@@ -2892,6 +2893,7 @@ ${schoolRoleCanManage() ? `
         const assessments = results[6].data || [];
         const returns = results[7].data || [];
         const incidents = results[8].data || [];
+        const licenceDocs = results[9].data || [];
         const today = new Date().toISOString().slice(0, 10);
 
         function isCurrent(date) {
@@ -2909,9 +2911,18 @@ ${schoolRoleCanManage() ? `
                 (ok ? "Recorded" : "Action required") + '</strong><small>' + escapeHTML(note) + '</small></div>';
         }
 
-        const schoolLicenceOk = !!school.ntsa_school_licence_number && isCurrent(school.ntsa_licence_expiry_date);
+        const schoolLicenceDocVerified = licenceDocs.some(function (doc) {
+            return !doc.branch_id && doc.document_type === "ntsa_driving_school_licence" &&
+                doc.verification_status === "verified" && (!doc.expiry_date || isCurrent(doc.expiry_date));
+        });
+        const schoolLicenceOk = !!school.ntsa_school_licence_number &&
+            isCurrent(school.ntsa_licence_expiry_date) && schoolLicenceDocVerified;
         const branchLicensed = branches.filter(function (b) {
-            return !!b.ntsa_branch_licence_number && isCurrent(b.ntsa_licence_expiry_date);
+            return !!b.ntsa_branch_licence_number && isCurrent(b.ntsa_licence_expiry_date) &&
+                licenceDocs.some(function (doc) {
+                    return doc.branch_id === b.id && doc.document_type === "ntsa_branch_driving_school_licence" &&
+                        doc.verification_status === "verified" && (!doc.expiry_date || isCurrent(doc.expiry_date));
+                });
         }).length;
         const activeInstructors = instructors.filter(function (i) { return i.status === "active"; });
         const licensedInstructors = activeInstructors.filter(function (i) {
@@ -2944,7 +2955,11 @@ ${schoolRoleCanManage() ? `
                 return i.branch_id === b.id && !!i.instructor_licence_number && isCurrent(i.licence_expiry);
             });
             const branchVehicles = vehicles.filter(function (v) { return v.branch_id === b.id && v.status !== "inactive"; });
-            const licenceOk = !!b.ntsa_branch_licence_number && isCurrent(b.ntsa_licence_expiry_date);
+            const licenceOk = !!b.ntsa_branch_licence_number && isCurrent(b.ntsa_licence_expiry_date) &&
+                licenceDocs.some(function (doc) {
+                    return doc.branch_id === b.id && doc.document_type === "ntsa_branch_driving_school_licence" &&
+                        doc.verification_status === "verified" && (!doc.expiry_date || isCurrent(doc.expiry_date));
+                });
             return '<tr><td>' + escapeHTML(b.branch_name) + '</td><td>' +
                 (licenceOk ? '<span class="dims-status">Valid licence recorded</span>' : '<span class="dims-status warning">Licence evidence missing/expired</span>') +
                 '</td><td>' + branchStaff.length + (branchStaff.length < 2 ? ' <span class="dims-status warning">Below reported 2</span>' : '') +
