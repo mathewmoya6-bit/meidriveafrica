@@ -91,6 +91,12 @@
                 ["branch_id", "Branch", "relation", false, "dims_school_branches", "branch_name"],
                 ["category", "Training category", "select", false, LICENCE_CATEGORIES],
                 ["training_categories", "Approved training categories (comma separated)", "text"],
+                ["transmission_type", "Transmission type", "select", true, ["manual", "automatic", "motorcycle", "other"]],
+                ["dual_control_brakes", "Dual-control brakes fitted", "checkbox"],
+                ["dual_control_clutch", "Dual-control clutch fitted (manual vehicles)", "checkbox"],
+                ["training_vehicle_signage", "Driving-school signage displayed", "checkbox"],
+                ["roadworthy_verified", "Roadworthiness verified", "checkbox"],
+                ["vehicle_category_approved", "Vehicle category covered by school licence", "checkbox"],
                 ["year", "Year of manufacture", "number"],
                 ["registered_owner", "Registered owner", "text"],
                 ["school_ownership_verified", "Ownership evidence verified", "checkbox"],
@@ -2362,12 +2368,21 @@ ${schoolRoleCanManage() ? `
                     ["premises_agreement_expiry", "Premises agreement expiry", "date"],
                     ["classroom_capacity", "Classroom capacity", "number"],
                     ["classroom_area_sqm", "Classroom area (m²)", "number"],
+                    ["theory_classrooms_count", "Number of theory classrooms", "number"],
+                    ["model_town_boards_count", "Number of model town boards", "number"],
                     ["training_yard_area_acres", "Training yard area (acres)", "number"],
+                    ["training_yard_location", "Training / manoeuvring yard location", "text"],
                     ["reception_waiting_area", "Reception / waiting area", "checkbox"],
                     ["administration_office", "Administration office", "checkbox"],
                     ["theory_classroom", "Theory classroom", "checkbox"],
                     ["separate_sanitary_facilities", "Separate sanitary facilities", "checkbox"],
+                    ["male_toilets_available", "Men's toilets available", "checkbox"],
+                    ["female_toilets_available", "Women's toilets available", "checkbox"],
                     ["model_town_board", "Model town board", "checkbox"],
+                    ["approved_model_town_design_confirmed", "Model town board design approved", "checkbox"],
+                    ["model_town_boards_count", "Number of model town boards", "number"],
+                    ["road_sign_posters_available", "Road-sign posters available", "checkbox"],
+                    ["approved_road_sign_design_confirmed", "Road-sign poster design approved", "checkbox"],
                     ["approved_road_sign_materials", "Approved road-sign teaching materials", "checkbox"],
                     ["ict_teaching_equipment", "ICT teaching equipment", "checkbox"],
                     ["training_yard_available", "Training / manoeuvring yard", "checkbox"],
@@ -2869,7 +2884,7 @@ ${schoolRoleCanManage() ? `
             db.from("dims_schools").select("*").eq("id", schoolId).maybeSingle(),
             db.from("dims_school_branches").select("*").eq("school_id", schoolId).order("branch_name"),
             db.from("dims_instructors").select("id,branch_id,is_head_instructor,instructor_licence_number,licence_expiry,driving_licence_number,instructor_test_passed,medical_certificate_expiry,status").eq("school_id", schoolId),
-            db.from("dims_vehicles").select("id,branch_id,registration_number,insurance_expiry,inspection_expiry,comprehensive_insurance,driving_school_endorsement,school_ownership_verified,status").eq("school_id", schoolId),
+            db.from("dims_vehicles").select("id,branch_id,registration_number,insurance_expiry,inspection_expiry,comprehensive_insurance,driving_school_endorsement,school_ownership_verified,transmission_type,dual_control_brakes,dual_control_clutch,training_vehicle_signage,roadworthy_verified,vehicle_category_approved,status").eq("school_id", schoolId),
             db.from("dims_students").select("id,status,pdl_number,pdl_expiry_date,medical_certificate_reference,medical_certificate_expiry").eq("school_id", schoolId),
             db.from("dims_attendance").select("id,lesson_type,attendance_status,duration_minutes").eq("school_id", schoolId),
             db.from("dims_assessments").select("id,assessment_type,passed,score_percent").eq("school_id", schoolId),
@@ -2929,9 +2944,13 @@ ${schoolRoleCanManage() ? `
             return !!i.instructor_licence_number && isCurrent(i.licence_expiry);
         }).length;
         const validVehicles = vehicles.filter(function (v) {
+            const dualControlsOk = v.transmission_type === "motorcycle" ||
+                (["manual", "automatic"].includes(v.transmission_type) &&
+                 v.dual_control_brakes && (v.transmission_type !== "manual" || v.dual_control_clutch));
             return v.status !== "inactive" && v.comprehensive_insurance &&
                 v.driving_school_endorsement && isCurrent(v.insurance_expiry) &&
-                isCurrent(v.inspection_expiry);
+                isCurrent(v.inspection_expiry) && v.vehicle_category_approved &&
+                v.training_vehicle_signage && v.roadworthy_verified && dualControlsOk;
         }).length;
         const ownershipEvidence = vehicles.filter(function (v) { return v.school_ownership_verified; }).length;
         const activeStudents = students.filter(function (s) { return s.status === "active"; });
@@ -2985,7 +3004,16 @@ ${schoolRoleCanManage() ? `
             statusLine("Limited-company status (late-2026 NTSA check)", school.legal_entity_type === "limited_company", "Recent NTSA enforcement reporting describes limited-company registration; confirm the applicable notice and transition arrangements.") +
             statusLine("KRA PIN", !!school.kra_pin, "Record the driving school's KRA PIN.") +
             statusLine("School NTSA licence", schoolLicenceOk, "Licence number and unexpired date are required for readiness.") +
-            statusLine("Premises and facility checklist", branches.length > 0 && branches.every(function (b) { return b.reception_waiting_area && b.administration_office && b.theory_classroom && b.separate_sanitary_facilities && b.model_town_board && b.approved_road_sign_materials && b.ict_teaching_equipment; }), "Complete the facilities checklist for each branch.") +
+            statusLine("Premises and facility checklist", branches.length > 0 && branches.every(function (b) {
+                return b.reception_waiting_area && b.administration_office && b.theory_classroom &&
+                    Number(b.classroom_capacity) >= 4 && Number(b.classroom_area_sqm) >= 4 &&
+                    b.male_toilets_available && b.female_toilets_available &&
+                    Number(b.theory_classrooms_count) >= 1 &&
+                    Number(b.model_town_boards_count) >= Number(b.theory_classrooms_count) &&
+                    b.road_sign_posters_available && b.approved_model_town_design_confirmed &&
+                    b.approved_road_sign_design_confirmed && b.ict_teaching_equipment &&
+                    b.training_yard_available && !!b.training_yard_location;
+            }), "Rule 7 checklist: reception, administration office, at least four classroom seats with one square metre per student, separate men's/women's toilets, one approved model town board per classroom, approved road-sign posters, ICT resources and a training yard.") +
             '</div></div>' +
             '<div class="dims-panel"><div class="dims-panel-header"><h2>Branch readiness</h2></div><div class="dims-table-wrap"><table class="dims-table"><thead><tr><th>Branch</th><th>Licence</th><th>Active instructors</th><th>Training vehicles</th></tr></thead><tbody>' +
             branchRows + '</tbody></table></div><div class="dims-panel-body"><p>Late-2026 reports describe a two-instructor minimum per branch. DIMS will flag staffing for review; confirm the current NTSA notice before treating this as a binding statutory threshold.</p></div></div>' +
