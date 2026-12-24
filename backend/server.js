@@ -7,6 +7,7 @@ const morgan = require('morgan');
 
 const rateLimiter = require('./middleware/rateLimiter');
 const paymentsRouter = require('./routes/payments');
+const dimsNotificationsRouter = require('./routes/dims-notifications');
 const { isConfigured: supabaseConfigured, checkSupabaseConnection } = require('./config/supabase');
 
 const app = express();
@@ -84,6 +85,7 @@ app.get('/api/supabase/health', async (req, res) => {
 });
 
 app.use('/api/payments', paymentsRouter);
+app.use('/api/internal/dims-compliance-notifications', dimsNotificationsRouter);
 
 // -----------------------------------------------------
 // 404 and error handlers
