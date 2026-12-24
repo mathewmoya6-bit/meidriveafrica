@@ -1673,6 +1673,7 @@ ${schoolRoleCanManage() ? `
                 issue_date: issueDate,
                 expiry_date: expiryDate,
                 file_name: file.name,
+                original_filename: file.name,
                 storage_path: uploadedPath,
                 mime_type: file.type,
                 file_size: file.size,
