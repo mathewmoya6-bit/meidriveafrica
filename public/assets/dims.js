@@ -37,6 +37,8 @@
                 ["pdl_expiry_date", "PDL expiry date", "date"],
                 ["medical_certificate_reference", "Medical certificate reference", "text"],
                 ["medical_certificate_expiry", "Medical certificate expiry", "date"],
+                ["training_completed_at", "Approved training programme completion date", "date"],
+                ["performance_report_score_percent", "Performance report score (%)", "number"],
                 ["ntsa_test_booking_reference", "NTSA test booking reference", "text"],
                 ["enrollment_date", "Enrollment date", "date"],
                 ["status", "Status", "select", true,
@@ -457,6 +459,8 @@
             await renderSchools();
         } else if (currentPage === "compliance") {
             await renderComplianceDashboard();
+        } else if (currentPage === "progression") {
+            await renderProgression();
         } else if (TABLES[currentPage]) {
             await renderTablePage(currentPage);
         } else {
@@ -513,6 +517,7 @@
 
         const links = [
             ["dashboard", "▦", "Dashboard", "index.html"],
+            ["progression", "✓", "Learner progression", "progression.html"],
             ["students", "♙", "Students", "students.html"],
             ["instructors", "♟", "Instructors", "instructors.html"],
             ["vehicles", "▣", "Fleet", "fleet.html"],
@@ -622,6 +627,7 @@
 
     function pageTitle() {
         if (currentPage === "dashboard") return "Dashboard";
+        if (currentPage === "progression") return "Learner Progression";
         if (currentPage === "schools") return "School Profile";
 
         return TABLES[currentPage]?.title || "DIMS";
@@ -3081,6 +3087,96 @@ ${schoolRoleCanManage() ? `
                 });
             });
         }
+    }
+
+    /* =====================================================
+       LEARNER PROGRESSION AND TEST READINESS
+       ===================================================== */
+
+    async function renderProgression() {
+        const holder = $("#dims-page-content");
+        holder.innerHTML = `
+            <div class="dims-welcome">
+                <div>
+                    <h2>NTSA learner progression</h2>
+                    <p>Track curriculum completion, attendance, PDL, assessments and test-application evidence.</p>
+                </div>
+                <a class="dims-btn dims-btn-primary" href="students.html">Update learner records</a>
+            </div>
+            <div class="dims-message show warning">
+                Readiness is an internal school checklist, not an NTSA decision or live NTSA portal confirmation. Confirm the current applicable NTSA requirements before submitting a test application.
+            </div>
+            <div class="dims-panel">
+                <div class="dims-panel-header"><h2>Learner readiness register</h2>
+                    <button id="dims-progression-refresh" type="button" class="dims-btn dims-btn-light">Refresh</button>
+                </div>
+                <div class="dims-panel-body" id="dims-progression-list">Loading learner progress…</div>
+            </div>`;
+
+        const load = async () => {
+            const target = $("#dims-progression-list");
+            target.textContent = "Loading learner progress…";
+            const { data, error } = await db
+                .from("dims_student_progress")
+                .select("*")
+                .eq("school_id", currentSchool.id)
+                .order("full_name", { ascending: true });
+
+            if (error) {
+                target.innerHTML = `<div class="dims-message show error">${escapeHTML(error.message)}</div>`;
+                return;
+            }
+
+            const rows = data || [];
+            const ready = rows.filter(row => row.internal_ntsa_test_ready).length;
+            const pdlReady = rows.filter(row => row.pdl_application_training_ready).length;
+            const stat = document.createElement("div");
+            stat.className = "dims-grid";
+            stat.innerHTML = [
+                ["Learners", rows.length, "Active school learner records"],
+                ["PDL training prerequisites", pdlReady, "First four units and four-hour yard training"],
+                ["Internal test-ready", ready, "All configured evidence checks passed"]
+            ].map(item => `<div class="dims-stat"><div class="dims-stat-label">${item[0]}</div><div class="dims-stat-value">${item[1]}</div><div class="dims-stat-note">${item[2]}</div></div>`).join("");
+
+            if (!rows.length) {
+                target.innerHTML = '<div class="dims-empty">No learner records are available yet. Register learners, add curriculum modules, record lessons and attendance, then refresh this page.</div>';
+                target.prepend(stat);
+                return;
+            }
+
+            const table = document.createElement("div");
+            table.className = "dims-table-wrap";
+            table.innerHTML = `
+                <table class="dims-table">
+                    <thead><tr>
+                        <th>Learner</th><th>Category</th><th>Theory attendance</th>
+                        <th>Practical attendance</th><th>First 4 units</th><th>Yard hours</th>
+                        <th>Internal score</th><th>PDL / Medical</th><th>Test readiness</th><th>Outstanding items</th>
+                    </tr></thead>
+                    <tbody>${rows.map(row => {
+                        const gaps = Array.isArray(row.ntsa_test_readiness_gaps) ? row.ntsa_test_readiness_gaps : [];
+                        const readyBadge = row.internal_ntsa_test_ready
+                            ? '<span class="dims-status">Ready for school review</span>'
+                            : '<span class="dims-status warning">Not yet ready</span>';
+                        return `<tr>
+                            <td><strong>${escapeHTML(row.full_name)}</strong><br><small>${escapeHTML(row.admission_number || "")}</small></td>
+                            <td>${escapeHTML(row.licence_category || "—")}</td>
+                            <td>${Number(row.theory_attendance_percent || 0).toFixed(1)}% <small>(${row.theory_present}/${row.theory_sessions})</small></td>
+                            <td>${Number(row.practical_attendance_percent || 0).toFixed(1)}% <small>(${row.practical_present}/${row.practical_sessions})</small></td>
+                            <td>${row.first_four_modules_completed}/4</td>
+                            <td>${(Number(row.completed_yard_minutes || 0)/60).toFixed(1)} / 4</td>
+                            <td>${row.aggregate_internal_score_percent == null ? "—" : Number(row.aggregate_internal_score_percent).toFixed(1) + "%"}</td>
+                            <td>${row.pdl_valid ? "PDL valid" : "PDL missing/expired"}<br>${row.medical_certificate_valid ? "Medical valid" : "Medical missing/expired"}</td>
+                            <td>${readyBadge}</td>
+                            <td>${gaps.length ? gaps.map(gap => escapeHTML(gap)).join("<br>") : "No outstanding items"}</td>
+                        </tr>`;
+                    }).join("")}</tbody>
+                </table>`;
+            target.replaceChildren(stat, table);
+        };
+
+        $("#dims-progression-refresh")?.addEventListener("click", load);
+        await load();
     }
 
     /* =====================================================
