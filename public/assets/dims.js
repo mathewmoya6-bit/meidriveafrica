@@ -180,7 +180,7 @@
                 ["lesson_type", "Lesson type", "select", true, ["theory", "practical"]],
                 ["training_environment", "Training environment", "select", false, ["classroom", "online_theory", "training_yard", "public_road"]],
                 ["attendance_status", "Attendance status", "select", true, ["present", "absent", "excused"]],
-                ["duration_minutes", "Attended duration (minutes)", "number"],
+                ["duration_minutes", "Attended duration (minutes)", "number", true],
                 ["notes", "Notes", "textarea"]
             ],
             columns: ["attendance_date", "student_id", "lesson_type", "training_environment", "attendance_status", "duration_minutes"]
@@ -3264,7 +3264,6 @@ ${schoolRoleCanManage() ? `
         const defaultValues = {
             minimum_theory_attendance_percent: "90",
             minimum_practical_attendance_percent: "100",
-            duration_minutes: "0",
             learner_count: "0",
             instructor_count: "0",
             vehicle_count: "0",
