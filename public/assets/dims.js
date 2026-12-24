@@ -143,6 +143,136 @@
             ]
         },
 
+        courses: {
+            title: "Curriculum",
+            singular: "Course / module",
+            table: "dims_courses",
+            description: "Maintain the school's approved curriculum modules and time allocations.",
+            fields: [
+                ["course_name", "Module / course name", "text", true],
+                ["licence_category", "Licence category", "select", false, LICENCE_CATEGORIES],
+                ["branch_id", "Branch", "relation", false, "dims_school_branches", "branch_name"],
+                ["curriculum_code", "Curriculum code", "text"],
+                ["curriculum_version", "Curriculum version", "text"],
+                ["module_order", "Module order", "number"],
+                ["duration_hours", "Total allocated hours", "number"],
+                ["theory_hours", "Theory hours", "number"],
+                ["practical_hours", "Practical hours", "number"],
+                ["minimum_theory_attendance_percent", "Minimum theory attendance %", "number"],
+                ["minimum_practical_attendance_percent", "Minimum practical attendance %", "number"],
+                ["fee", "Course fee (KES)", "number"],
+                ["status", "Status", "select", false, ["active", "inactive"]],
+                ["description", "Description", "textarea"]
+            ],
+            columns: ["course_name", "licence_category", "curriculum_code", "curriculum_version", "duration_hours", "status"]
+        },
+
+        attendance: {
+            title: "Attendance register",
+            singular: "Attendance record",
+            table: "dims_attendance",
+            description: "Record individual theory and practical learner attendance.",
+            fields: [
+                ["student_id", "Student", "relation", true, "dims_students", "full_name"],
+                ["branch_id", "Branch", "relation", false, "dims_school_branches", "branch_name"],
+                ["lesson_id", "Lesson", "relation", false, "dims_lessons", "lesson_date"],
+                ["attendance_date", "Attendance date", "date", true],
+                ["lesson_type", "Lesson type", "select", true, ["theory", "practical"]],
+                ["training_environment", "Training environment", "select", false, ["classroom", "online_theory", "training_yard", "public_road"]],
+                ["attendance_status", "Attendance status", "select", true, ["present", "absent", "excused"]],
+                ["duration_minutes", "Attended duration (minutes)", "number"],
+                ["notes", "Notes", "textarea"]
+            ],
+            columns: ["attendance_date", "student_id", "lesson_type", "training_environment", "attendance_status", "duration_minutes"]
+        },
+
+        assessments: {
+            title: "Internal assessments",
+            singular: "Assessment",
+            table: "dims_assessments",
+            description: "Record continuous theory tests, module tests, yard tests and road tests.",
+            fields: [
+                ["student_id", "Student", "relation", true, "dims_students", "full_name"],
+                ["branch_id", "Branch", "relation", false, "dims_school_branches", "branch_name"],
+                ["course_id", "Curriculum module", "relation", false, "dims_courses", "course_name"],
+                ["instructor_id", "Instructor / assessor", "relation", false, "dims_instructors", "full_name"],
+                ["assessment_type", "Assessment type", "select", true, ["continuous_theory", "module_final_theory", "yard_practical", "road_practical", "internal_final"]],
+                ["curriculum_module_code", "Curriculum module code", "text"],
+                ["training_hours_completed", "Training hours completed", "number"],
+                ["questions_count", "Questions count", "number"],
+                ["correct_answers", "Correct answers", "number"],
+                ["score_percent", "Score (%)", "number"],
+                ["pass_threshold_percent", "Pass threshold (%)", "number"],
+                ["passed", "Assessment passed", "checkbox"],
+                ["test_route", "Defined test route", "text"],
+                ["assessment_checklist", "Assessment checklist (JSON)", "textarea"],
+                ["assessed_at", "Assessment date and time", "datetime-local"],
+                ["examiner_notes", "Assessor notes", "textarea"]
+            ],
+            columns: ["assessed_at", "student_id", "assessment_type", "score_percent", "passed", "test_route"]
+        },
+
+        maintenance: {
+            title: "Vehicle maintenance",
+            singular: "Maintenance record",
+            table: "dims_vehicle_maintenance",
+            description: "Keep service, maintenance and supporting-document history for each training vehicle.",
+            fields: [
+                ["vehicle_id", "Training vehicle", "relation", true, "dims_vehicles", "registration_number"],
+                ["service_date", "Service date", "date", true],
+                ["maintenance_type", "Maintenance / inspection type", "text", true],
+                ["odometer_km", "Odometer (km)", "number"],
+                ["service_provider", "Service provider", "text"],
+                ["next_service_due", "Next service due", "date"],
+                ["document_path", "Evidence document path", "text"],
+                ["cost_kes", "Cost (KES)", "number"],
+                ["notes", "Notes", "textarea"]
+            ],
+            columns: ["service_date", "vehicle_id", "maintenance_type", "odometer_km", "next_service_due", "cost_kes"]
+        },
+
+        annual_returns: {
+            title: "Annual returns",
+            singular: "Annual return",
+            table: "dims_annual_returns",
+            description: "Prepare and track the annual school activity return and NTSA acknowledgement.",
+            fields: [
+                ["reporting_year", "Reporting year", "number", true],
+                ["due_date", "Submission due date", "date", true],
+                ["status", "Return status", "select", true, ["draft", "ready", "submitted", "acknowledged", "overdue"]],
+                ["report_path", "Report document path", "text"],
+                ["learner_count", "Learner count", "number"],
+                ["instructor_count", "Instructor count", "number"],
+                ["vehicle_count", "Vehicle count", "number"],
+                ["internal_examination_count", "Internal examination count", "number"],
+                ["submitted_at", "Submitted at", "datetime-local"],
+                ["ntsa_reference", "NTSA acknowledgement reference", "text"],
+                ["notes", "Notes", "textarea"]
+            ],
+            columns: ["reporting_year", "due_date", "status", "submitted_at", "ntsa_reference"]
+        },
+
+        incidents: {
+            title: "Incident register",
+            singular: "Incident report",
+            table: "dims_incident_reports",
+            description: "Record school vehicle incidents and track urgent NTSA notifications.",
+            fields: [
+                ["branch_id", "Branch", "relation", false, "dims_school_branches", "branch_name"],
+                ["vehicle_id", "Vehicle", "relation", false, "dims_vehicles", "registration_number"],
+                ["incident_at", "Incident date and time", "datetime-local", true],
+                ["incident_type", "Incident type", "select", true, ["fatal", "injury", "damage", "near_miss", "other"]],
+                ["description", "Incident description", "textarea", true],
+                ["fatalities", "Fatalities", "number"],
+                ["injuries", "Injuries", "number"],
+                ["reported_to_ntsa_at", "Reported to NTSA at", "datetime-local"],
+                ["ntsa_reference", "NTSA report reference", "text"],
+                ["report_document_path", "Report document path", "text"],
+                ["status", "Status", "select", false, ["open", "reported", "under_review", "closed"]]
+            ],
+            columns: ["incident_at", "incident_type", "fatalities", "injuries", "reported_to_ntsa_at", "status"]
+        },
+
         payments: {
             title: "Finance",
             singular: "Payment",
@@ -381,6 +511,12 @@
             ["instructors", "♟", "Instructors", "instructors.html"],
             ["vehicles", "▣", "Fleet", "fleet.html"],
             ["lessons", "◷", "Lessons", "lessons.html"],
+            ["courses", "▤", "Curriculum", "courses.html"],
+            ["attendance", "✓", "Attendance", "attendance.html"],
+            ["assessments", "✎", "Assessments", "assessments.html"],
+            ["maintenance", "⚙", "Maintenance", "maintenance.html"],
+            ["annual_returns", "▣", "Annual returns", "annual-returns.html"],
+            ["incidents", "!", "Incidents", "incidents.html"],
             ["payments", "KSh", "Finance", "finance.html"],
             ["schools", "⌂", "School profile", "schools.html"],
             ["compliance", "✓", "NTSA compliance", "compliance.html"]
@@ -605,6 +741,11 @@
         if (!name) {
             showMessage("Enter the driving school name.", "error");
             return;
+        }
+
+        if (config.table === "dims_attendance") record.recorded_by = currentUser.id;
+        if (["dims_assessments", "dims_vehicle_maintenance", "dims_annual_returns", "dims_incident_reports"].includes(config.table)) {
+            record.created_by = currentUser.id;
         }
 
         const submitButton = formElement.querySelector(
@@ -3332,6 +3473,15 @@ ${schoolRoleCanManage() ? `
                         .map(item => item.trim())
                         .filter(Boolean)
                     : [];
+            }
+
+            if (name === "assessment_checklist") {
+                try {
+                    value = value ? JSON.parse(value) : {};
+                } catch (parseError) {
+                    showMessage("Assessment checklist must be valid JSON.", "error");
+                    return;
+                }
             }
 
             record[name] = value;
