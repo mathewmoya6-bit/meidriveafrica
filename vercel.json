@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/progression",
+      "destination": "/dims/progression.html"
+    },
+    {
+      "source": "/progression/",
+      "destination": "/dims/progression.html"
+    }
+  ]
+}
