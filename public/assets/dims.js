@@ -3149,7 +3149,7 @@ ${schoolRoleCanManage() ? `
             table.innerHTML = `
                 <table class="dims-table">
                     <thead><tr>
-                        <th>Learner</th><th>Category</th><th>Theory attendance</th>
+                        <th>Learner</th><th>Category</th><th>Overall attendance</th><th>Theory attendance</th>
                         <th>Practical attendance</th><th>First 4 units</th><th>Yard hours</th>
                         <th>Internal score</th><th>PDL / Medical</th><th>Test readiness</th><th>Outstanding items</th>
                     </tr></thead>
@@ -3161,6 +3161,7 @@ ${schoolRoleCanManage() ? `
                         return `<tr>
                             <td><strong>${escapeHTML(row.full_name)}</strong><br><small>${escapeHTML(row.admission_number || "")}</small></td>
                             <td>${escapeHTML(row.licence_category || "—")}</td>
+                            <td>${Number(row.overall_attendance_percent || 0).toFixed(1)}%</td>
                             <td>${Number(row.theory_attendance_percent || 0).toFixed(1)}% <small>(${row.theory_present}/${row.theory_sessions})</small></td>
                             <td>${Number(row.practical_attendance_percent || 0).toFixed(1)}% <small>(${row.practical_present}/${row.practical_sessions})</small></td>
                             <td>${row.first_four_modules_completed}/4</td>
