@@ -283,6 +283,8 @@
             await renderDashboard();
         } else if (currentPage === "schools") {
             await renderSchools();
+        } else if (currentPage === "compliance") {
+            await renderComplianceDashboard();
         } else if (TABLES[currentPage]) {
             await renderTablePage(currentPage);
         } else {
@@ -344,7 +346,8 @@
             ["vehicles", "▣", "Fleet", "fleet.html"],
             ["lessons", "◷", "Lessons", "lessons.html"],
             ["payments", "KSh", "Finance", "finance.html"],
-            ["schools", "⌂", "School profile", "schools.html"]
+            ["schools", "⌂", "School profile", "schools.html"],
+            ["compliance", "✓", "NTSA compliance", "compliance.html"]
         ];
 
         root.innerHTML = `
@@ -2644,6 +2647,135 @@ ${schoolRoleCanManage() ? `
         });
 
         adminActionsWired = true;
+    }
+
+    /* =====================================================
+       NTSA COMPLIANCE DASHBOARD
+       ===================================================== */
+
+    async function renderComplianceDashboard() {
+        const holder = $("#dims-page-content");
+        if (!holder || !currentSchool) return;
+
+        holder.innerHTML = '<div class="dims-panel"><div class="dims-panel-body">Checking school compliance records…</div></div>';
+
+        const schoolId = currentSchool.id;
+        const results = await Promise.all([
+            db.from("dims_schools").select("*").eq("id", schoolId).maybeSingle(),
+            db.from("dims_school_branches").select("*").eq("school_id", schoolId).order("branch_name"),
+            db.from("dims_instructors").select("id,branch_id,is_head_instructor,instructor_licence_number,licence_expiry,driving_licence_number,instructor_test_passed,medical_certificate_expiry,status").eq("school_id", schoolId),
+            db.from("dims_vehicles").select("id,branch_id,registration_number,insurance_expiry,inspection_expiry,comprehensive_insurance,driving_school_endorsement,school_ownership_verified,status").eq("school_id", schoolId),
+            db.from("dims_students").select("id,status,pdl_number,pdl_expiry_date,medical_certificate_reference,medical_certificate_expiry").eq("school_id", schoolId),
+            db.from("dims_attendance").select("id,lesson_type,attendance_status,duration_minutes").eq("school_id", schoolId),
+            db.from("dims_assessments").select("id,assessment_type,passed,score_percent").eq("school_id", schoolId),
+            db.from("dims_annual_returns").select("id,reporting_year,status,due_date,submitted_at,ntsa_reference").eq("school_id", schoolId).order("reporting_year", { ascending: false }).limit(3),
+            db.from("dims_incident_reports").select("id,incident_at,fatalities,reported_to_ntsa_at,status").eq("school_id", schoolId)
+        ]);
+
+        const failure = results.find(function (r) { return r.error; });
+        if (failure) {
+            holder.innerHTML = '<div class="dims-message show error">' + escapeHTML(failure.error.message || "Unable to load compliance records.") + '</div>';
+            return;
+        }
+
+        const school = results[0].data || {};
+        const branches = results[1].data || [];
+        const instructors = results[2].data || [];
+        const vehicles = results[3].data || [];
+        const students = results[4].data || [];
+        const attendance = results[5].data || [];
+        const assessments = results[6].data || [];
+        const returns = results[7].data || [];
+        const incidents = results[8].data || [];
+        const today = new Date().toISOString().slice(0, 10);
+
+        function isCurrent(date) {
+            return !!date && String(date).slice(0, 10) >= today;
+        }
+        function card(label, value, note, state) {
+            const cls = state === "danger" ? "danger" : state === "warning" ? "warning" : "";
+            return '<div class="dims-stat"><div class="dims-stat-label">' + escapeHTML(label) +
+                '</div><div class="dims-stat-value">' + escapeHTML(value) +
+                '</div><div class="dims-stat-note ' + cls + '">' + escapeHTML(note) + '</div></div>';
+        }
+        function statusLine(label, ok, note) {
+            return '<div class="dims-compliance-row"><span>' + escapeHTML(label) +
+                '</span><strong class="' + (ok ? "dims-compliance-ok" : "dims-compliance-missing") + '">' +
+                (ok ? "Recorded" : "Action required") + '</strong><small>' + escapeHTML(note) + '</small></div>';
+        }
+
+        const schoolLicenceOk = !!school.ntsa_school_licence_number && isCurrent(school.ntsa_licence_expiry_date);
+        const branchLicensed = branches.filter(function (b) {
+            return !!b.ntsa_branch_licence_number && isCurrent(b.ntsa_licence_expiry_date);
+        }).length;
+        const activeInstructors = instructors.filter(function (i) { return i.status === "active"; });
+        const licensedInstructors = activeInstructors.filter(function (i) {
+            return !!i.instructor_licence_number && isCurrent(i.licence_expiry);
+        }).length;
+        const validVehicles = vehicles.filter(function (v) {
+            return v.status !== "inactive" && v.comprehensive_insurance &&
+                v.driving_school_endorsement && isCurrent(v.insurance_expiry) &&
+                isCurrent(v.inspection_expiry);
+        }).length;
+        const ownershipEvidence = vehicles.filter(function (v) { return v.school_ownership_verified; }).length;
+        const activeStudents = students.filter(function (s) { return s.status === "active"; });
+        const learnersWithPdl = activeStudents.filter(function (s) {
+            return !!s.pdl_number && isCurrent(s.pdl_expiry_date);
+        }).length;
+        const learnersWithMedical = activeStudents.filter(function (s) {
+            return !!s.medical_certificate_reference && isCurrent(s.medical_certificate_expiry);
+        }).length;
+        const overdueFatal = incidents.filter(function (i) {
+            return Number(i.fatalities || 0) > 0 && !i.reported_to_ntsa_at &&
+                (Date.now() - new Date(i.incident_at).getTime()) > 24 * 60 * 60 * 1000;
+        }).length;
+        const latestReturn = returns[0];
+        const lastYear = new Date().getFullYear() - 1;
+        const returnRecord = returns.find(function (r) { return Number(r.reporting_year) === lastYear; });
+        const returnReady = !!returnRecord && ["submitted", "acknowledged"].includes(returnRecord.status);
+
+        const branchRows = branches.length ? branches.map(function (b) {
+            const branchStaff = activeInstructors.filter(function (i) { return i.branch_id === b.id; });
+            const branchVehicles = vehicles.filter(function (v) { return v.branch_id === b.id && v.status !== "inactive"; });
+            const licenceOk = !!b.ntsa_branch_licence_number && isCurrent(b.ntsa_licence_expiry_date);
+            return '<tr><td>' + escapeHTML(b.branch_name) + '</td><td>' +
+                (licenceOk ? '<span class="dims-status">Valid licence recorded</span>' : '<span class="dims-status warning">Licence evidence missing/expired</span>') +
+                '</td><td>' + branchStaff.length + '</td><td>' + branchVehicles.length + '</td></tr>';
+        }).join("") : '<tr><td colspan="4">No branches registered yet.</td></tr>';
+
+        holder.innerHTML =
+            '<div class="dims-welcome"><div><h2>NTSA compliance overview</h2><p>Track licences, premises, instructors, vehicles, learner eligibility and statutory records for ' +
+            escapeHTML(school.name || currentSchool.name) + '.</p></div><a class="dims-btn dims-btn-light" href="schools.html">Update school profile</a></div>' +
+            '<div class="dims-message show warning">This is a DIMS readiness dashboard, not an NTSA certification or live NTSA status check. Requirements reported as new late-2026 enforcement items are shown as evidence checks pending confirmation of the applicable NTSA circular.</div>' +
+            '<div class="dims-grid">' +
+            card("School licence", schoolLicenceOk ? "Recorded / current" : "Missing or expired", school.ntsa_licence_expiry_date ? "Expiry: " + school.ntsa_licence_expiry_date : "Add the NTSA licence number and expiry date.", schoolLicenceOk ? "" : "danger") +
+            card("Branch licences", branchLicensed + " / " + branches.length, "Each operating branch should have its own licence evidence.", branchLicensed === branches.length && branches.length ? "" : "warning") +
+            card("Licensed instructors", licensedInstructors + " / " + activeInstructors.length, "Active instructors with recorded, current NTSA instructor licences.", licensedInstructors === activeInstructors.length && activeInstructors.length ? "" : "warning") +
+            card("Compliant training vehicles", validVehicles + " / " + vehicles.length, "Comprehensive insurance, driving-school endorsement and current inspection.", validVehicles === vehicles.length && vehicles.length ? "" : "warning") +
+            card("Learners with valid PDL", learnersWithPdl + " / " + activeStudents.length, "Check before practical public-road instruction.", learnersWithPdl === activeStudents.length && activeStudents.length ? "" : "warning") +
+            card("Learners with medical evidence", learnersWithMedical + " / " + activeStudents.length, "Medical evidence is tracked separately; do not store diagnoses here.", learnersWithMedical === activeStudents.length && activeStudents.length ? "" : "warning") +
+            card("Attendance records", attendance.length, "Theory and practical registers recorded.", attendance.length ? "" : "warning") +
+            card("Internal assessments", assessments.length, "Theory, yard, road and internal final assessment records.", assessments.length ? "" : "warning") +
+            '</div>' +
+            '<div class="dims-panel"><div class="dims-panel-header"><h2>School and premises evidence</h2></div><div class="dims-panel-body">' +
+            statusLine("Registered legal entity", !!school.legal_entity_type && !!school.registration_number, "Record legal entity type and registration number.") +
+            statusLine("KRA PIN", !!school.kra_pin, "Record the driving school's KRA PIN.") +
+            statusLine("School NTSA licence", schoolLicenceOk, "Licence number and unexpired date are required for readiness.") +
+            statusLine("Premises and facility checklist", branches.length > 0 && branches.every(function (b) { return b.reception_waiting_area && b.administration_office && b.theory_classroom && b.separate_sanitary_facilities && b.model_town_board && b.approved_road_sign_materials && b.ict_teaching_equipment; }), "Complete the facilities checklist for each branch.") +
+            '</div></div>' +
+            '<div class="dims-panel"><div class="dims-panel-header"><h2>Branch readiness</h2></div><div class="dims-table-wrap"><table class="dims-table"><thead><tr><th>Branch</th><th>Licence</th><th>Active instructors</th><th>Training vehicles</th></tr></thead><tbody>' +
+            branchRows + '</tbody></table></div><div class="dims-panel-body"><p>Late-2026 reports describe a two-instructor minimum per branch. DIMS will flag staffing for review; confirm the current NTSA notice before treating this as a binding statutory threshold.</p></div></div>' +
+            '<div class="dims-panel"><div class="dims-panel-header"><h2>Fleet and statutory reporting</h2></div><div class="dims-panel-body">' +
+            statusLine("Vehicle ownership evidence", ownershipEvidence === vehicles.length && vehicles.length > 0, ownershipEvidence + " of " + vehicles.length + " vehicles have ownership evidence recorded.") +
+            statusLine("Annual return for " + lastYear, returnReady, returnRecord ? "Status: " + returnRecord.status + (returnRecord.ntsa_reference ? " · Ref: " + returnRecord.ntsa_reference : "") : "No annual return record exists for " + lastYear + ".") +
+            statusLine("Fatal incident notifications", overdueFatal === 0, overdueFatal + " fatal incident(s) appear unreported beyond 24 hours.") +
+            '</div></div>' +
+            '<div class="dims-panel"><div class="dims-panel-header"><h2>Training and learner progression</h2></div><div class="dims-panel-body">' +
+            statusLine("Theory attendance register", attendance.some(function (a) { return a.lesson_type === "theory"; }), "Maintain individual attendance and compute the prescribed threshold from session records.") +
+            statusLine("Practical attendance register", attendance.some(function (a) { return a.lesson_type === "practical"; }), "Practical attendance must be tracked separately.") +
+            statusLine("Internal tests", assessments.length > 0, "Keep theory scores, yard/on-road checklists and defined test routes.") +
+            statusLine("Learner PDL before public-road practical", learnersWithPdl === activeStudents.length && activeStudents.length > 0, "A later implementation step will enforce this at lesson booking.") +
+            '</div></div>';
     }
 
     /* =====================================================
