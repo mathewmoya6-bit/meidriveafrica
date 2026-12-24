@@ -2973,8 +2973,9 @@ ${schoolRoleCanManage() ? `
                 (Date.now() - new Date(i.incident_at).getTime()) > 24 * 60 * 60 * 1000;
         }).length;
         const latestReturn = returns[0];
-        const lastYear = new Date().getFullYear() - 1;
+        const lastYear = new Date().getFullYear();
         const returnRecord = returns.find(function (r) { return Number(r.reporting_year) === lastYear; });
+        const returnDueDate = returnRecord ? returnRecord.due_date : (lastYear + 1) + "-01-31";
         const returnReady = !!returnRecord && ["submitted", "acknowledged"].includes(returnRecord.status);
 
         const branchRows = branches.length ? branches.map(function (b) {
@@ -3027,7 +3028,7 @@ ${schoolRoleCanManage() ? `
             branchRows + '</tbody></table></div><div class="dims-panel-body"><p>Late-2026 reports describe a two-instructor minimum per branch. DIMS will flag staffing for review; confirm the current NTSA notice before treating this as a binding statutory threshold.</p></div></div>' +
             '<div class="dims-panel"><div class="dims-panel-header"><h2>Fleet and statutory reporting</h2></div><div class="dims-panel-body">' +
             statusLine("Vehicle ownership evidence", ownershipEvidence === vehicles.length && vehicles.length > 0, ownershipEvidence + " of " + vehicles.length + " vehicles have ownership evidence marked. Late-2026 reporting describes company-name logbooks; confirm the applicable NTSA notice and any accepted leasing exceptions.") +
-            statusLine("Annual return for " + lastYear, returnReady, returnRecord ? "Status: " + returnRecord.status + (returnRecord.ntsa_reference ? " · Ref: " + returnRecord.ntsa_reference : "") : "No annual return record exists for " + lastYear + ".") +
+            statusLine("Annual return for " + lastYear, returnReady, "Due by " + returnDueDate + " for the immediately preceding calendar year. " + (returnRecord ? "Status: " + returnRecord.status + (returnRecord.ntsa_reference ? " · Ref: " + returnRecord.ntsa_reference : "") : "Create the " + lastYear + " return record and prepare the report.") ) +
             statusLine("Fatal incident notifications", overdueFatal === 0, overdueFatal + " fatal incident(s) appear unreported beyond 24 hours.") +
             '</div></div>' +
             '<div class="dims-panel"><div class="dims-panel-header"><h2>Training and learner progression</h2></div><div class="dims-panel-body">' +
