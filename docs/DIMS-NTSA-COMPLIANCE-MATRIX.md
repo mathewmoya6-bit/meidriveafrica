@@ -84,3 +84,14 @@ The database now exposes `public.dims_student_progress` as a SECURITY INVOKER vi
 - Performance-report score and training completion date are recorded on the student record. These are school-entered evidence fields, not NTSA portal data.
 - Readiness is advisory and does not certify NTSA approval or replace the current official test-application workflow. Attendance and curriculum mapping must be accurately configured by each school.
 
+\n\n## Statutory deadline and retention alerts
+
+The compliance dashboard reads `public.dims_compliance_alerts`, a SECURITY INVOKER view with authenticated-only SELECT access. It provides:
+
+- Annual return alert for the current reporting year, with the 31 January following-year deadline when no due date has been entered; submitted/acknowledged returns are marked completed, and the dashboard flags the 45-day lead-in period.
+- Fatal-incident notification alert using the incident timestamp plus 24 hours. It identifies open, due-soon (last six hours), overdue, timely-reported and late-reported incidents.
+- Two-year retention review for attendance registers, internal assessments, vehicle maintenance records, school documents, instructor licence records, and vehicle insurance/inspection records.
+- Retention alerts are review/archive reminders only. DIMS never automatically deletes or overwrites records when the two-year minimum is reached.
+
+The view uses underlying-table RLS. Anonymous access is revoked and authenticated SELECT is granted. The alerts are calculated at query time; no background SMS/email delivery or NTSA portal submission is claimed by this implementation.
+
