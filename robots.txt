@@ -4,8 +4,6 @@ Disallow: /admin
 Disallow: /dashboard
 Disallow: /finance
 Disallow: /students
-Disallow: /login
-
 Disallow: /reset-password
 Disallow: /update-password
 Disallow: /api/
