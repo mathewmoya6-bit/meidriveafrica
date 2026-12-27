@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.meidriveafrica.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://www.meidriveafrica.com/about.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.meidriveafrica.com/schools.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.meidriveafrica.com/instructors.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.meidriveafrica.com/journal.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.meidriveafrica.com/about.html</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://www.meidriveafrica.com/journal.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://www.meidriveafrica.com/learner-handbook.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.meidriveafrica.com/lessons.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.meidriveafrica.com/quiz.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://www.meidriveafrica.com/schedule.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.meidriveafrica.com/quiz.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://www.meidriveafrica.com/privacy-policy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
